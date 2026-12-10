@@ -97,6 +97,15 @@ function alternatives(pattern: string): string[] {
   return out.filter((a) => a.trim())
 }
 
+/** Só endereço http(s) válido (o agente abre esse link no Chrome). */
+function webUrl(x: unknown): string | undefined {
+  if (typeof x !== 'string') return undefined
+  try {
+    const u = new URL(x.trim())
+    return u.protocol === 'https:' || u.protocol === 'http:' ? u.toString() : undefined
+  } catch { return undefined }
+}
+
 function profileOf(input: any, base: Profile, warnings: string[]): Profile {
   const p = isObj(input) ? input : {}
   const hcIn = isObj(p.homeCity) ? p.homeCity : undefined
@@ -123,6 +132,10 @@ function profileOf(input: any, base: Profile, warnings: string[]): Profile {
     linkedin: list(s.linkedin, bs.linkedin, (o) => text(o.query, 200) && { query: text(o.query, 200)!, place: text(o.place, 120) ?? '', days: days(o.days), ...(typeof o.remote === 'boolean' ? { remote: o.remote } : {}) }),
     indeed: list(s.indeed, bs.indeed, (o) => text(o.q, 200) && { label: text(o.label, 80) ?? text(o.q, 80)!, country: /^[a-z]{2}$/i.test(String(o.country ?? '')) ? String(o.country).toLowerCase() : 'br', q: text(o.q, 200)!, l: text(o.l, 120) ?? '', days: days(o.days) }),
     google: list(s.google, bs.google, (o) => text(o.q, 300) && { label: text(o.label, 80) ?? text(o.q, 80)!, q: text(o.q, 300)! }),
+    custom: list(s.custom, bs.custom ?? [], (o) => {
+      const url = webUrl(o.url)
+      return url && { name: text(o.name, 40) ?? new URL(url).host, url }
+    }),
     glassdoor: list(s.glassdoor, bs.glassdoor, (o) => text(o.keyword, 120) && { label: text(o.label, 80) ?? text(o.keyword, 80)!, keyword: text(o.keyword, 120)!, days: days(o.days) }),
   }
   if (p.searches !== undefined && !s) warnings.push('searches ignorado (formato inválido)')

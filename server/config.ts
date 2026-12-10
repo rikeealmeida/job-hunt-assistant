@@ -20,6 +20,8 @@ export interface LinkedInSearch { query: string; place: string; days: number; re
 export interface IndeedSearch { label: string; country: string; q: string; l: string; days: number }
 export interface GoogleSearch { label: string; q: string }
 export interface GlassdoorSearch { label: string; keyword: string; days: number }
+/** Site extra lido no Chrome: nome e o endereço de uma busca já filtrada nesse site. */
+export interface CustomSearch { name: string; url: string }
 export interface Profile {
   name: string
   /** Quem é você, em uma frase (vai para o prompt base do tutor). */
@@ -31,7 +33,7 @@ export interface Profile {
   /** Que vagas o agente de navegador deve considerar relevantes. */
   jobFocus: string
   homeCity: HomeCity
-  searches: { linkedin: LinkedInSearch[]; indeed: IndeedSearch[]; google: GoogleSearch[]; glassdoor: GlassdoorSearch[] }
+  searches: { linkedin: LinkedInSearch[]; indeed: IndeedSearch[]; google: GoogleSearch[]; glassdoor: GlassdoorSearch[]; custom: CustomSearch[] }
 }
 
 export const CONFIG_DIR = process.env.JHA_CONFIG_DIR ? resolve(process.env.JHA_CONFIG_DIR) : join(APP_DIR, 'config')

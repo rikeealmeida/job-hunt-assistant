@@ -19,10 +19,17 @@ export interface ClaudeCall {
   chrome?: boolean
 }
 
+/** O agente do Chrome lê páginas de terceiros (texto que pode tentar dar ordens a ele). Só recebe o que a
+ * leitura precisa: abrir, ler, procurar, rolar e clicar (o Indeed e o Glassdoor abrem os detalhes por clique).
+ * JavaScript, formulários e envio de arquivos ficam proibidos explicitamente. */
+const CHROME = 'mcp__claude-in-chrome__'
+export const CHROME_READ_TOOLS = ['tabs_context_mcp', 'tabs_create_mcp', 'tabs_close_mcp', 'navigate', 'read_page', 'get_page_text', 'find', 'computer'].map((t) => CHROME + t)
+export const CHROME_BLOCKED_TOOLS = ['javascript_tool', 'form_input', 'file_upload', 'upload_image'].map((t) => CHROME + t)
+
 export function buildArgs(c: ClaudeCall): string[] {
   const a = ['-p', c.prompt, '--output-format', 'json', '--model', c.model, '--system-prompt', c.system]
   if (c.chrome) {
-    a.push('--chrome', '--allowedTools', 'mcp__claude-in-chrome__*', '--tools', '')
+    a.push('--chrome', '--tools', '', '--allowedTools', ...CHROME_READ_TOOLS, '--disallowedTools', ...CHROME_BLOCKED_TOOLS)
   } else {
     a.push('--strict-mcp-config', '--tools', (c.tools ?? []).join(','))
     if (c.tools?.length) a.push('--allowedTools', ...c.tools)

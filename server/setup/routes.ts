@@ -1,10 +1,12 @@
-// API da configuração guiada: /api/setup/status, /current, /suggest (Claude) e /save.
+// API da configuração guiada: /api/setup/status, /requirements, /current, /suggest (Claude) e /save.
 import { Hono } from 'hono'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { profile, resetConfig, weights } from '../config.ts'
 import { buildSuggestPrompt, extractJson, normalizeSetup } from './suggest.ts'
 import { saveSetup, setupStatus } from './store.ts'
+import { checkRequirements, execCommand, type Requirements } from './requirements.ts'
+import { chromePath } from '../jobs/prep.ts'
 
 type Suggest = (prompt: string, body: Record<string, any>, extra: { tools?: string[]; addDirs?: string[] }) => Promise<{ ok: boolean; text: string; model?: string }>
 
@@ -14,12 +16,13 @@ const pickWeights = (w: any) => ({
   junior: w.junior, mid: w.mid, senior: w.senior, staff: w.staff, management: w.management,
 })
 
-export function setupRoutes(o: { configDir: string; dataDir: string; onSaved: () => number; suggest: Suggest }) {
+export function setupRoutes(o: { configDir: string; dataDir: string; onSaved: () => number; suggest: Suggest; requirements?: () => Promise<Requirements> }) {
   const app = new Hono()
   const base = () => ({ profile: profile(), weights: weights() })
   const resumeFile = () => join(o.dataDir, 'resume.md')
 
   app.get('/status', (c) => c.json(setupStatus(o.configDir, o.dataDir)))
+  app.get('/requirements', async (c) => c.json(await (o.requirements ?? (() => checkRequirements(execCommand, chromePath)))()))
 
   app.get('/current', (c) => {
     const n = normalizeSetup({}, base())

@@ -4,12 +4,15 @@ import { upsertJobs, checkAlerts } from './service.ts'
 import { extractJson } from './linkedin.ts'
 import type { RawJob } from './types.ts'
 import { profile } from '../config.ts'
+import { slug } from './sources/queries.ts'
 
 // Indeed, Google Vagas e Glassdoor bloqueiam robôs (Cloudflare/403). Como o LinkedIn, são lidos pelo
 // Chrome do usuário (extensão Claude in Chrome), só leitura: o Claude abre as buscas e lê a lista.
-// As buscas vêm do perfil (config/profile.json → searches.indeed / google / glassdoor).
+// As buscas vêm do perfil (config/profile.json → searches.indeed / google / glassdoor), e a pessoa pode
+// acrescentar outros sites (searches.custom: nome + endereço de uma busca já filtrada).
 
-export type SiteId = 'indeed' | 'google' | 'glassdoor'
+/** 'indeed' | 'google' | 'glassdoor' ou 'x-<nome>' para os sites extras. */
+export type SiteId = string
 interface Site { label: string; source: string; searches: { label: string; url: string }[]; notes: string }
 
 export function indeedUrl(o: { country: string; q: string; l: string; days: number }): string {
@@ -35,7 +38,7 @@ export function googleJobsUrl(q: string): string {
   return u.toString()
 }
 
-export const BROWSER_SITES: Record<SiteId, Site> = {
+const BUILTIN: Record<'indeed' | 'google' | 'glassdoor', Site> = {
   indeed: {
     label: 'Indeed', source: 'Indeed',
     get searches() { return (profile().searches?.indeed ?? []).map((x) => ({ label: x.label, url: indeedUrl(x) })) },
@@ -44,7 +47,7 @@ export const BROWSER_SITES: Record<SiteId, Site> = {
   google: {
     label: 'Google Vagas', source: 'Google Vagas',
     get searches() { return (profile().searches?.google ?? []).map((x) => ({ label: x.label, url: googleJobsUrl(x.q) })) },
-    notes: 'É a aba "Vagas" do Google, que junta Gupy, Catho, LinkedIn, Indeed e páginas de carreira. Se houver filtro de data, escolha "Última semana". Clique no cartão para ver os detalhes no painel do lado (isso só abre o painel). Para "url", pegue o endereço (href) do link "Candidate-se em …" do painel **sem clicar nele**: use a leitura da página (read_page/find) para ver o href do link, ou um script que só leia o atributo href. Prefira o site da empresa ou a Gupy a agregadores. Nunca devolva um link do google.com como "url"; se não conseguir o link da vaga, deixe a vaga de fora.',
+    notes: 'É a aba "Vagas" do Google, que junta Gupy, Catho, LinkedIn, Indeed e páginas de carreira. Se houver filtro de data, escolha "Última semana". Clique no cartão para ver os detalhes no painel do lado (isso só abre o painel). Para "url", pegue o endereço (href) do link "Candidate-se em …" do painel **sem clicar nele**: use a leitura da página (read_page/find) para ver o href do link. Prefira o site da empresa ou a Gupy a agregadores. Nunca devolva um link do google.com como "url"; se não conseguir o link da vaga, deixe a vaga de fora.',
   },
   glassdoor: {
     label: 'Glassdoor', source: 'Glassdoor',
@@ -53,7 +56,22 @@ export const BROWSER_SITES: Record<SiteId, Site> = {
   },
 }
 
-const SOURCE_ID: Record<SiteId, (url: string) => string> = {
+export const customSiteId = (name: string) => `x-${slug(name)}`
+
+const CUSTOM_NOTES = 'Site escolhido pela pessoa. Abra o endereço da busca e leia a lista de vagas que aparece; se o site tiver paginação, leia no máximo 3 páginas. Para os detalhes, abra o cartão ou a página da vaga só para ler. Nunca clique em "Candidatar-se", "Aplicar" ou equivalente, nem preencha formulários. Se o site pedir login e o Chrome não estiver logado, ou bloquear o acesso, pare e informe em "error". O "url" de cada vaga é o link da própria vaga.'
+
+/** Sites lidos no Chrome: os de fábrica e os extras do perfil (searches.custom). */
+export function browserSites(): Record<SiteId, Site> {
+  const out: Record<SiteId, Site> = { ...BUILTIN }
+  for (const c of profile().searches?.custom ?? []) {
+    const id = customSiteId(c.name)
+    if (id === 'x-' || out[id]) continue
+    out[id] = { label: c.name, source: c.name, searches: [{ label: c.name, url: c.url }], notes: CUSTOM_NOTES }
+  }
+  return out
+}
+
+const SOURCE_ID: Record<string, (url: string) => string> = {
   indeed: (u) => /[?&](?:jk|vjk)=([a-z0-9]+)/i.exec(u)?.[1] ?? u,
   glassdoor: (u) => /[?&]jl=(\d+)/.exec(u)?.[1] ?? u,
   google: (u) => u,
@@ -71,10 +89,10 @@ function parseDate(v: unknown, now: Date): string {
 }
 
 export function toRawJobs(site: SiteId, jobs: any[], now = new Date()): RawJob[] {
-  const s = BROWSER_SITES[site]
+  const s = browserSites()[site]
   const useful = (u: string) => u.startsWith('http') && !(site === 'google' && /^https?:\/\/(www\.)?google\.[a-z.]+\//.test(u))
   return (jobs ?? []).filter((j) => j?.title && typeof j.url === 'string' && useful(j.url)).map((j) => ({
-    source: s.source, sourceId: SOURCE_ID[site](j.url), title: String(j.title), company: String(j.company ?? ''),
+    source: s.source, sourceId: (SOURCE_ID[site] ?? ((u: string) => u))(j.url), title: String(j.title), company: String(j.company ?? ''),
     location: `${j.location ?? ''}${j.workplace ? ` (${j.workplace})` : ''}`, url: j.url,
     description: `${j.workplace ?? ''}\n${j.description ?? ''}`.trim(), salaryText: j.salary || undefined,
     postedAt: parseDate(j.postedAt, now), remoteHint: /remote|remoto/i.test(`${j.workplace ?? ''} ${j.location ?? ''}`),
@@ -85,7 +103,7 @@ const running = new Set<SiteId>()
 export const browserRunning = () => [...running]
 
 export async function refreshBrowser(site: SiteId, jobId?: string) {
-  const s = BROWSER_SITES[site]
+  const s = browserSites()[site]
   if (!s) return { ok: false, text: 'site desconhecido' }
   if (running.has(site)) return { ok: false, text: `Já existe uma busca no ${s.label} em andamento.` }
   running.add(site)
@@ -110,6 +128,6 @@ export async function refreshBrowser(site: SiteId, jobId?: string) {
 
 export function lastBrowser(): Record<SiteId, any> {
   const out: any = {}
-  for (const k of Object.keys(BROWSER_SITES)) { const v = kvGet(`jobs.browser.${k}`); out[k] = v ? JSON.parse(v) : null }
+  for (const k of Object.keys(browserSites())) { const v = kvGet(`jobs.browser.${k}`); out[k] = v ? JSON.parse(v) : null }
   return out
 }

@@ -13,7 +13,7 @@
     "minMonthlyBrl": 5000
   },
   "searches": {
-    "_comment": "Searches the read-only browser agent opens (LinkedIn / Indeed / Google Jobs / Glassdoor via Claude in Chrome).",
+    "_comment": "Searches the read-only browser agent opens (LinkedIn / Indeed / Google Jobs / Glassdoor via Claude in Chrome). custom: other job sites you want read, as { \"name\": \"Gupy\", \"url\": \"<address of a search already filtered on that site>\" }.",
     "linkedin": [
       { "query": "mid-level or junior React TypeScript developer", "place": "Brazil", "days": 7, "remote": true },
       { "query": "mid-level Flutter developer", "place": "Brazil", "days": 7, "remote": true },
@@ -38,6 +38,7 @@
       { "label": "React", "keyword": "desenvolvedor react", "days": 7 },
       { "label": "Flutter", "keyword": "flutter", "days": 7 },
       { "label": "Node / TypeScript", "keyword": "desenvolvedor node", "days": 7 }
-    ]
+    ],
+    "custom": []
   }
 }

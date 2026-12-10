@@ -18,6 +18,13 @@ describe('setup routes', () => {
     expect(await (await app.request('/status')).json()).toMatchObject({ configured: false })
   })
 
+  it('GET /requirements reports Claude Code and Chrome', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'jha-setup-req-'))
+    const requirements = vi.fn(async () => ({ claude: { installed: true, version: '2.1.0', loggedIn: false }, chrome: { found: true } }))
+    const app = setupRoutes({ configDir: join(root, 'c'), dataDir: join(root, 'd'), onSaved: () => 0, suggest: vi.fn(), requirements })
+    expect(await (await app.request('/requirements')).json()).toEqual({ claude: { installed: true, version: '2.1.0', loggedIn: false }, chrome: { found: true } })
+  })
+
   it('POST /save validates, writes the files and rescores the jobs', async () => {
     const { app, dirs, onSaved } = make()
     const r = await post(app, '/save', {

@@ -9,7 +9,7 @@ const dirs = () => {
   return { config: join(root, 'config'), data: join(root, 'data') }
 }
 
-const profile = { name: 'Maria', stackSummary: 's', goal: 'g', learningNotes: 'l', jobFocus: 'f', homeCity: { name: '', aliases: [], minMonthlyBrl: 0 }, searches: { linkedin: [], indeed: [], google: [], glassdoor: [] } }
+const profile = { name: 'Maria', stackSummary: 's', goal: 'g', learningNotes: 'l', jobFocus: 'f', homeCity: { name: '', aliases: [], minMonthlyBrl: 0 }, searches: { linkedin: [], indeed: [], google: [], glassdoor: [], custom: [] } }
 const weights = { stackWeights: { Python: 10 }, extraStack: { Python: '\\bpython\\b' }, relevantTechPattern: 'python', relevantDescPattern: 'python', otherStackPattern: 'java', junior: 0, mid: 0, senior: 0, staff: 0, management: 0 }
 
 describe('setupStatus', () => {

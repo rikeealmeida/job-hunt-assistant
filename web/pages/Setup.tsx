@@ -10,7 +10,7 @@ interface Draft {
   profile: {
     name: string; stackSummary: string; goal: string; learningNotes: string; jobFocus: string
     homeCity: { name: string; state?: string; aliases: string[]; minMonthlyBrl: number }
-    searches: { linkedin: Row[]; indeed: Row[]; google: Row[]; glassdoor: Row[] }
+    searches: { linkedin: Row[]; indeed: Row[]; google: Row[]; glassdoor: Row[]; custom: Row[] }
   }
   weights: {
     stackWeights: Record<string, number>; extraStack: Record<string, string>
@@ -28,6 +28,7 @@ const SEARCHES: { key: keyof Draft['profile']['searches']; title: string; fields
   { key: 'indeed', title: 'Indeed', fields: [{ key: 'label', label: 'Nome', width: 170 }, { key: 'country', label: 'País', width: 60 }, { key: 'q', label: 'Busca' }, { key: 'l', label: 'Local', width: 140 }, { key: 'days', label: 'Dias', type: 'number', width: 70 }], blank: { label: '', country: 'br', q: '', l: 'Remoto', days: 7 } },
   { key: 'google', title: 'Google Jobs', fields: [{ key: 'label', label: 'Nome', width: 170 }, { key: 'q', label: 'Busca' }], blank: { label: '', q: '' } },
   { key: 'glassdoor', title: 'Glassdoor', fields: [{ key: 'label', label: 'Nome', width: 170 }, { key: 'keyword', label: 'Termo' }, { key: 'days', label: 'Dias', type: 'number', width: 70 }], blank: { label: '', keyword: '', days: 7 } },
+  { key: 'custom', title: 'Outros sites (faça a busca no site, já com os filtros, e cole o endereço da página de resultados)', fields: [{ key: 'name', label: 'Nome do site', width: 170 }, { key: 'url', label: 'Endereço da busca (https://…)' }], blank: { name: '', url: '' } },
 ]
 
 function Fieldset({ title, hint, children }: { title: string; hint?: ReactNode; children: ReactNode }) {
@@ -142,11 +143,11 @@ function Review({ draft, setDraft, onSaved }: { draft: Draft; setDraft: (d: Draf
         </div>
       </Fieldset>
 
-      <Fieldset title="Buscas no navegador" hint="O que o agente abre, só para ler, no LinkedIn, Indeed, Google Jobs e Glassdoor quando você clica em “Ler no Chrome”. Ele nunca se candidata por você.">
+      <Fieldset title="Buscas no navegador" hint="O que o agente abre, só para ler, no LinkedIn, Indeed, Google Jobs, Glassdoor e nos outros sites que você adicionar, quando você clica em “Ler no Chrome”. Cada site extra vira um item no menu. O agente nunca se candidata por você.">
         {SEARCHES.map((s) => (
           <div key={s.key} className="search-blk">
             <div className="label">{s.title}</div>
-            <RowsEditor rows={p.searches[s.key]} fields={s.fields} blank={s.blank} onChange={(rows) => setP({ searches: { ...p.searches, [s.key]: rows } })} />
+            <RowsEditor rows={p.searches[s.key] ?? []} fields={s.fields} blank={s.blank} onChange={(rows) => setP({ searches: { ...p.searches, [s.key]: rows } })} />
           </div>
         ))}
       </Fieldset>
@@ -185,6 +186,44 @@ function readFile(f: File): Promise<{ text?: string; pdf?: string }> {
       r.readAsText(f)
     }
   })
+}
+
+interface Requirements { claude: { installed: boolean; version: string | null; loggedIn: boolean | null }; chrome: { found: boolean } }
+
+/** O que a IA do app usa: o Claude Code da pessoa (conta e limite dela) e, para ler sites, o Chrome com a extensão. */
+function BeforeYouStart({ open }: { open: boolean }) {
+  const req = useFetch<Requirements>('/setup/requirements')
+  const r = req.data
+  const claudeOk = !!r?.claude.installed && r.claude.loggedIn !== false
+  return (
+    <details className="box setup-req" open={open || (!!r && !claudeOk)}>
+      <summary>
+        <b>Antes de começar</b>
+        <span className="muted"> · {!r ? 'conferindo…' : claudeOk ? `Claude Code ${r.claude.version ?? ''} pronto` : 'falta configurar o Claude Code'}</span>
+      </summary>
+      <ul className="req-list">
+        <li className={!r ? '' : claudeOk ? 'ok' : 'bad'}>
+          <span className="req-ico">{!r ? '…' : claudeOk ? '✔' : '!'}</span>
+          <div>
+            <b>Claude Code</b>{' '}
+            {!r ? 'conferindo…'
+              : !r.claude.installed ? <>não encontrado. Instale a <a href="https://docs.claude.com/en/docs/claude-code" target="_blank" rel="noreferrer">CLI do Claude Code</a> e faça login com a sua conta.</>
+              : r.claude.loggedIn === false ? <>instalado (v{r.claude.version}), mas sem login. Rode <code>claude</code> no terminal e entre com a sua conta.</>
+              : <>instalado (v{r.claude.version}){r.claude.loggedIn ? ' e logado' : ''}.</>}
+            <div className="muted small">Toda a IA do app (esta sugestão, planos de estudo, aulas, simulados e a leitura de sites) roda no Claude Code do seu computador, com a <b>sua</b> conta, e conta no limite de uso do seu plano. O app não tem chave própria nem servidor.</div>
+          </div>
+        </li>
+        <li className={r && !r.chrome.found ? 'warn' : ''}>
+          <span className="req-ico">◈</span>
+          <div>
+            <b>Google Chrome + extensão Claude in Chrome</b> <span className="muted">(opcional)</span>
+            {r && !r.chrome.found && <span className="amber"> · Chrome não encontrado neste computador.</span>}
+            <div className="muted small">Só para ler LinkedIn, Indeed, Google Vagas, Glassdoor e os sites que você adicionar. Deixe o Chrome aberto, com a extensão instalada e logado nesses sites. O agente só lê: nunca clica em candidatar nem envia nada. As outras fontes de vagas funcionam sem isso.</div>
+          </div>
+        </li>
+      </ul>
+    </details>
+  )
 }
 
 export default function Setup() {
@@ -235,6 +274,8 @@ export default function Setup() {
           <div className="row" style={{ marginTop: 10 }}><Link className="btn primary" to="/vagas">Ver vagas →</Link><Link className="btn ghost" to="/">Ir para Hoje</Link></div>
         </div>
       )}
+
+      <BeforeYouStart open={mode === 'start'} />
 
       {mode === 'start' && (
         <div className="setup-start">

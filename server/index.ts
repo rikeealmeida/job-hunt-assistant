@@ -23,7 +23,7 @@ import * as challenges from './challenges.ts'
 import * as jobs from './jobs/service.ts'
 import { browseJobs, parseBrowseQuery } from './jobs/browse.ts'
 import { refreshLinkedIn, lastLinkedIn, linkedinRunning } from './jobs/linkedin.ts'
-import { refreshBrowser, lastBrowser, browserRunning, BROWSER_SITES, type SiteId } from './jobs/browser.ts'
+import { refreshBrowser, lastBrowser, browserRunning, browserSites } from './jobs/browser.ts'
 import { getDb, kvGet, kvSet } from './db.ts'
 import { APP_DIR, DATA } from './paths.ts'
 import type { Lang, Problem } from '../shared/types.ts'
@@ -266,7 +266,7 @@ api.get('/behavioral', (c) => c.json(content.loadBehavioral().map((q) => ({ ...q
 // ---------- vagas ----------
 api.get('/jobs', (c) => {
   const status = (c.req.query('status') ?? 'new') as 'new' | 'applied' | 'discarded'
-  return c.json({ jobs: jobs.listJobs(status), last: jobs.lastRefresh(), refreshing: jobs.isRefreshing(), linkedin: lastLinkedIn(), linkedinRunning: linkedinRunning(), browser: lastBrowser(), browserRunning: browserRunning() })
+  return c.json({ jobs: jobs.listJobs(status), last: jobs.lastRefresh(), refreshing: jobs.isRefreshing(), linkedin: lastLinkedIn(), linkedinRunning: linkedinRunning(), browser: lastBrowser(), browserRunning: browserRunning(), browserSites: Object.entries(browserSites()).map(([id, s]) => ({ id, label: s.label })) })
 })
 api.get('/jobs/browse', (c) => c.json(browseJobs(parseBrowseQuery(c.req.query()))))
 api.post('/jobs/refresh', async (c) => c.json(await jobs.refreshOpenSources()))
@@ -275,8 +275,8 @@ api.post('/jobs/linkedin', async (c) => {
   return c.json(await refreshLinkedIn(b.jobId))
 })
 api.post('/jobs/browser/:site', async (c) => {
-  const site = c.req.param('site') as SiteId
-  if (!(site in BROWSER_SITES)) return c.json({ ok: false, text: 'site desconhecido' }, 400)
+  const site = c.req.param('site')
+  if (!(site in browserSites())) return c.json({ ok: false, text: 'site desconhecido' }, 400)
   const b = await c.req.json().catch(() => ({}))
   return c.json(await refreshBrowser(site, b.jobId))
 })

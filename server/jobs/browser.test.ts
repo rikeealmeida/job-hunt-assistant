@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { profile, resetConfig, setConfigOverride } from '../config.ts'
-import { BROWSER_SITES, indeedUrl, glassdoorUrl, googleJobsUrl, toRawJobs } from './browser.ts'
+import { browserSites, customSiteId, indeedUrl, glassdoorUrl, googleJobsUrl, toRawJobs } from './browser.ts'
 
 describe('links das buscas pelo Chrome', () => {
   it('Indeed: país, termo, local, dias e ordem por data', () => {
@@ -22,7 +22,7 @@ describe('links das buscas pelo Chrome', () => {
     expect(u.searchParams.get('q')).toBe('vagas desenvolvedor flutter remoto')
   })
   it('cada site tem buscas, todas https e sem dado pessoal', () => {
-    for (const s of Object.values(BROWSER_SITES)) {
+    for (const s of Object.values(browserSites())) {
       expect(s.searches.length).toBeGreaterThan(2)
       for (const x of s.searches) {
         expect(x.url.startsWith('https://')).toBe(true)
@@ -31,11 +31,11 @@ describe('links das buscas pelo Chrome', () => {
     }
   })
   it('as buscas vêm do perfil (config/profile.json → searches)', () => {
-    const hosts = BROWSER_SITES.indeed.searches.map((s) => new URL(s.url).host)
+    const hosts = browserSites().indeed.searches.map((s) => new URL(s.url).host)
     for (const c of ['br', 'ie', 'nl', 'pt']) expect(hosts).toContain(`${c}.indeed.com`)
-    expect(BROWSER_SITES.indeed.searches.some((s) => new URL(s.url).searchParams.get('l') === 'Campinas, SP')).toBe(true)
+    expect(browserSites().indeed.searches.some((s) => new URL(s.url).searchParams.get('l') === 'Campinas, SP')).toBe(true)
     setConfigOverride({ profile: { ...profile(), searches: { ...profile().searches, google: [{ label: 'Recife', q: 'vagas python Recife' }] } } })
-    expect(BROWSER_SITES.google.searches).toEqual([{ label: 'Recife', url: googleJobsUrl('vagas python Recife') }])
+    expect(browserSites().google.searches).toEqual([{ label: 'Recife', url: googleJobsUrl('vagas python Recife') }])
     resetConfig()
   })
 })
@@ -66,10 +66,41 @@ describe('resposta do Claude → vagas', () => {
     expect(out.map((j) => j.company)).toEqual(['B'])
   })
   it('Indeed: prompt pede para não abrir as páginas de vaga (evita a verificação do Cloudflare)', () => {
-    expect(BROWSER_SITES.indeed.notes).toMatch(/não abra as páginas de vaga/)
+    expect(browserSites().indeed.notes).toMatch(/não abra as páginas de vaga/)
   })
   it('"há N dias" vira a data certa', () => {
     const [g] = toRawJobs('google', [{ title: 'Dev', company: 'B', url: 'https://x.dev/1', postedAt: 'há 3 dias' }], new Date('2026-12-06T12:00:00Z'))
     expect(g.postedAt.slice(0, 10)).toBe('2026-12-03')
+  })
+})
+
+describe('sites extras escolhidos pela pessoa (searches.custom)', () => {
+  const withCustom = (custom: { name: string; url: string }[]) =>
+    setConfigOverride({ profile: { ...profile(), searches: { ...profile().searches, custom } } })
+
+  it('cada site vira um item próprio, com id estável que não colide com os de fábrica', () => {
+    withCustom([{ name: 'Gupy', url: 'https://portal.gupy.io/job-search/term=python' }, { name: 'Programathor', url: 'https://programathor.com.br/jobs-python' }])
+    const sites = browserSites()
+    expect(customSiteId('Gupy')).toBe('x-gupy')
+    expect(sites['x-gupy']).toMatchObject({ label: 'Gupy', source: 'Gupy', searches: [{ label: 'Gupy', url: 'https://portal.gupy.io/job-search/term=python' }] })
+    expect(sites['x-programathor'].label).toBe('Programathor')
+    expect(Object.keys(sites).slice(0, 3)).toEqual(['indeed', 'google', 'glassdoor'])
+    resetConfig()
+  })
+  it('as instruções lembram que é só leitura', () => {
+    withCustom([{ name: 'Gupy', url: 'https://portal.gupy.io/x' }])
+    expect(browserSites()['x-gupy'].notes).toMatch(/candidat/i)
+    resetConfig()
+  })
+  it('as vagas lidas levam o nome do site como fonte e o link como id', () => {
+    withCustom([{ name: 'Gupy', url: 'https://portal.gupy.io/x' }])
+    const [j] = toRawJobs('x-gupy', [{ title: 'Dev Python', company: 'Acme', url: 'https://acme.gupy.io/jobs/1' }])
+    expect(j).toMatchObject({ source: 'Gupy', sourceId: 'https://acme.gupy.io/jobs/1' })
+    resetConfig()
+  })
+  it('sem sites extras, só os de fábrica', () => {
+    withCustom([])
+    expect(Object.keys(browserSites())).toEqual(['indeed', 'google', 'glassdoor'])
+    resetConfig()
   })
 })

@@ -33,6 +33,8 @@ Demo data (fictional companies and listings).
 
 ## Setup
 
+The **Configuração** screen starts with a **Before you start** box that checks whether the Claude Code CLI is installed and logged in, and explains what needs the Chrome extension.
+
 ```bash
 pnpm install
 pnpm dev        # API on :4317, web on http://127.0.0.1:5317
@@ -79,6 +81,8 @@ The setup screen creates your base résumé for you. You can also write it yours
 ## Browser-based sources (LinkedIn, Indeed, Google Jobs, Glassdoor)
 
 These sites block automated access, so the app does not scrape them. When you click the button, it asks Claude Code to drive **your own Chrome** through the Claude in Chrome extension. It opens the searches from your profile and reads the result lists.
+
+You can add other job sites too. In **Configuração → Buscas no navegador → Outros sites**, give the site a name and paste the address of a search you already filtered on that site. Each one becomes its own item in the **Ler no Chrome** menu and is read the same way. Sites that need a login work if your Chrome is already logged in.
 
 The browser agent is **read-only**. Its instructions forbid clicking Apply/Easy Apply, Connect, Follow or Message, filling in forms, logging in or sending anything. **It never applies to jobs for you.** Every application is a manual step you take yourself.
 

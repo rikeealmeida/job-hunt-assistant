@@ -121,6 +121,26 @@ describe('normalizeSetup', () => {
     expect(uf('PE', '')).toBeUndefined()
   })
 
+  it('keeps extra sites only with an http(s) search address', () => {
+    const r = normalizeSetup({ profile: { searches: { custom: [
+      { name: ' Gupy ', url: 'https://portal.gupy.io/job-search/term=python' },
+      { name: 'Bad', url: 'javascript:alert(1)' },
+      { name: 'Ftp', url: 'ftp://x.com/jobs' },
+      { url: 'https://programathor.com.br/jobs-python' },
+      { name: 'No url' },
+    ] } } }, base())
+    expect(r.profile.searches.custom).toEqual([
+      { name: 'Gupy', url: 'https://portal.gupy.io/job-search/term=python' },
+      { name: 'programathor.com.br', url: 'https://programathor.com.br/jobs-python' },
+    ])
+  })
+
+  it('keeps the current extra sites when the suggestion does not mention them', () => {
+    const b = base()
+    b.profile.searches.custom = [{ name: 'Gupy', url: 'https://portal.gupy.io/x' }]
+    expect(normalizeSetup({ profile: { searches: { linkedin: [] } } }, b).profile.searches.custom).toEqual([{ name: 'Gupy', url: 'https://portal.gupy.io/x' }])
+  })
+
   it('accepts an empty home city to turn the feature off', () => {
     const r = normalizeSetup({ profile: { homeCity: { name: '', aliases: [] } } }, base())
     expect(r.profile.homeCity.name).toBe('')

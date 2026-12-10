@@ -649,3 +649,17 @@ input[type=number] { background: var(--raised); border: 1px solid var(--border2)
 @media (max-width: 900px) { .setup-start, .setup-grid, .sen-grid { grid-template-columns: 1fr; } .stack-r { grid-template-columns: 1fr 1fr 28px 32px; } }
 .stack-r input[type=range] { -webkit-appearance: none; appearance: none; height: 4px; border-radius: 4px; background: var(--border2); }
 .stack-r input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bright); cursor: pointer; }
+
+/* configuração: antes de começar */
+.setup-req { margin-bottom: 16px; }
+.setup-req summary { cursor: pointer; list-style: none; }
+.setup-req summary::-webkit-details-marker { display: none; }
+.setup-req summary::before { content: '▶'; display: inline-block; width: 16px; font-size: 9px; vertical-align: 2px; color: var(--muted); transition: transform .15s; }
+.setup-req[open] summary::before { transform: rotate(90deg); }
+.req-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 12px; }
+.req-list li { display: flex; gap: 10px; align-items: flex-start; line-height: 1.5; }
+.req-list .small { margin-top: 3px; }
+.req-ico { flex: none; width: 22px; height: 22px; border-radius: 999px; display: grid; place-items: center; font-size: 12px; background: var(--raised); color: var(--muted); border: 1px solid var(--border); }
+.req-list li.ok .req-ico { color: var(--pos); border-color: color-mix(in srgb, var(--pos) 45%, transparent); }
+.req-list li.bad .req-ico { color: var(--neg); border-color: color-mix(in srgb, var(--neg) 45%, transparent); }
+.req-list code { font-family: var(--mono); font-size: 12px; background: var(--raised); padding: 1px 5px; border-radius: 4px; }

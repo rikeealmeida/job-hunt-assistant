@@ -48,7 +48,9 @@ export default function Jobs() {
   const topMode = status === 'new' && !isFiltered(br.f) && br.f.sort === 'score'
 
   const okSources = sources.filter(([, v]: any) => v.ok).length
-  const browsers = [['linkedin', 'LinkedIn', d.linkedin], ['indeed', 'Indeed', d.browser?.indeed], ['google', 'Google Vagas', d.browser?.google], ['glassdoor', 'Glassdoor', d.browser?.glassdoor]] as const
+  // sites lidos no Chrome: os de fábrica e os que a pessoa adicionou na Configuração
+  const chromeSites: { id: string; label: string }[] = d.browserSites ?? [{ id: 'indeed', label: 'Indeed' }, { id: 'google', label: 'Google Vagas' }, { id: 'glassdoor', label: 'Glassdoor' }]
+  const browsers = [['linkedin', 'LinkedIn', d.linkedin], ...chromeSites.map((x) => [x.id, x.label, d.browser?.[x.id]])] as const
   const counts: Record<string, number | undefined> = { new: br.data?.total, discarded: status === 'discarded' ? d.jobs.length : undefined }
   const readDone = (r: any) => { gained(0, r.text?.slice(0, 160)); load() }
 
@@ -73,9 +75,11 @@ export default function Jobs() {
           {() => <>
             <div className="menu-note">O Claude abre o site no seu Chrome logado e só lê. Escolha o modelo ao lado.</div>
             <ClaudeAction variant="menuItem" icon="◈" label="LinkedIn" path="/jobs/linkedin" defaultModel="sonnet" body={() => ({})} onDone={readDone} />
-            {([['indeed', 'Indeed'], ['google', 'Google Vagas'], ['glassdoor', 'Glassdoor']] as const).map(([k, name]) => (
-              <ClaudeAction key={k} variant="menuItem" icon="◈" label={name} path={`/jobs/browser/${k}`} defaultModel="sonnet" body={() => ({})} onDone={readDone} />
+            {chromeSites.map(({ id, label }) => (
+              <ClaudeAction key={id} variant="menuItem" icon="◈" label={label} path={`/jobs/browser/${encodeURIComponent(id)}`} defaultModel="sonnet" body={() => ({})} onDone={readDone} />
             ))}
+            <div className="menu-sep" />
+            <Link className="menu-item" to="/configurar">＋ Adicionar outro site</Link>
           </>}
         </Menu>
       </div>

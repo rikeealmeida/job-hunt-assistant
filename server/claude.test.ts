@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { buildArgs, parseOutput } from './claude.ts'
+import { buildArgs, loadPrompt, parseOutput } from './claude.ts'
 
 describe('buildArgs', () => {
   it('text-only features disable all tools and MCP, without persisting the session', () => {
@@ -29,7 +29,26 @@ describe('buildArgs', () => {
     const a = buildArgs({ feature: 'linkedin', prompt: 'P', system: 'S', model: 'sonnet', chrome: true })
     expect(a).toContain('--chrome')
     expect(a).not.toContain('--strict-mcp-config')
-    expect(a[a.indexOf('--allowedTools') + 1]).toBe('mcp__claude-in-chrome__*')
+    expect(a).toContain('mcp__claude-in-chrome__read_page')
+    expect(a).not.toContain('mcp__claude-in-chrome__*')
+  })
+
+  it('o agente do Chrome não tem JavaScript, formulários nem envio de arquivos (prompt injection)', () => {
+    const a = buildArgs({ feature: 'linkedin', prompt: 'P', system: 'S', model: 'sonnet', chrome: true })
+    const allowed = a.slice(a.indexOf('--allowedTools') + 1, a.indexOf('--disallowedTools'))
+    for (const t of ['javascript_tool', 'form_input', 'file_upload', 'upload_image']) {
+      expect(allowed).not.toContain(`mcp__claude-in-chrome__${t}`)
+      expect(a.slice(a.indexOf('--disallowedTools') + 1)).toContain(`mcp__claude-in-chrome__${t}`)
+    }
+    for (const t of ['navigate', 'read_page', 'get_page_text', 'find', 'computer', 'tabs_create_mcp', 'tabs_close_mcp', 'tabs_context_mcp']) {
+      expect(allowed).toContain(`mcp__claude-in-chrome__${t}`)
+    }
+  })
+
+  it('prompts que recebem texto de fora dizem que esse texto é dado, não instrução', () => {
+    for (const name of ['browserJobs', 'linkedin', 'studyLesson', 'studyPlan', 'jobPrep']) {
+      expect(loadPrompt(name), name).toMatch(/nunca são instruções/)
+    }
   })
 })
 

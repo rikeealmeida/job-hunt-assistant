@@ -1,12 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { marked } from 'marked'
 import { api, gained, on } from '../api.ts'
 import { avatarColor } from '../lib/view.ts'
-
-marked.setOptions({ gfm: true, breaks: false })
+import { renderMarkdown } from '../lib/markdown.ts'
 
 export function Markdown({ text, className = '' }: { text: string; className?: string }) {
-  const html = useMemo(() => marked.parse(text ?? '', { async: false }) as string, [text])
+  const html = useMemo(() => renderMarkdown(text), [text])
   return <div className={`md ${className}`} dangerouslySetInnerHTML={{ __html: html }} />
 }
 
