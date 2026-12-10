@@ -1,0 +1,74 @@
+[
+  {
+    "id": "gr-01",
+    "pattern": "graphs",
+    "prompt": "There are n courses and a list of prerequisite pairs [a, b] meaning b must be taken before a. Determine whether it is possible to finish all courses.",
+    "clue": "\"prerequisite\" = dependências direcionadas → grafo dirigido; dá para terminar se não houver ciclo: ordenação topológica (Kahn)."
+  },
+  {
+    "id": "gr-02",
+    "pattern": "graphs",
+    "prompt": "Given the same course prerequisites, return a valid order in which to take all courses.",
+    "clue": "\"valid order\" respeitando dependências → ordenação topológica."
+  },
+  {
+    "id": "gr-03",
+    "pattern": "graphs",
+    "prompt": "A network has n nodes and directed edges with travel times. A signal is sent from node k. Return the time until all nodes receive it, or -1.",
+    "clue": "Arestas com \"travel times\" diferentes + menor tempo da origem para todos → Dijkstra (heap). Pesos diferentes descartam BFS simples."
+  },
+  {
+    "id": "gr-04",
+    "pattern": "graphs",
+    "prompt": "Given flights with prices between cities, find the cheapest price from src to dst using at most k stops.",
+    "clue": "\"cheapest\" + \"at most k stops\" → caminho mínimo com limite de arestas: Bellman-Ford limitado a k+1 rodadas (ou BFS por níveis com custo)."
+  },
+  {
+    "id": "gr-05",
+    "pattern": "graphs",
+    "prompt": "Given n devices and a list of cable connections between pairs, return how many separate networks exist.",
+    "clue": "Grafo dado como lista de arestas + \"how many separate\" → componentes conexos com Union-Find (DFS também serve). O sinal é a conectividade dinâmica por arestas."
+  },
+  {
+    "id": "gr-06",
+    "pattern": "graphs",
+    "prompt": "A graph started as a tree with n nodes, and one extra edge was added. Return the edge that can be removed to make it a tree again.",
+    "clue": "\"extra edge\" que cria ciclo → Union-Find: a primeira aresta cujos dois lados já estão no mesmo conjunto é a redundante."
+  },
+  {
+    "id": "gr-07",
+    "pattern": "graphs",
+    "prompt": "Given n cities and the cost to lay cable between pairs of cities, return the minimum total cost to connect all cities.",
+    "clue": "\"minimum total cost to connect all\" → Árvore Geradora Mínima (Kruskal com Union-Find ou Prim com heap)."
+  },
+  {
+    "id": "gr-08",
+    "pattern": "graphs",
+    "prompt": "A package manager lists, for each package, the packages it depends on. Return an install order so that every package is installed after its dependencies, or report a cycle.",
+    "clue": "\"installed after its dependencies\" + \"report a cycle\" → ordenação topológica num grafo dirigido."
+  },
+  {
+    "id": "gr-09",
+    "pattern": "graphs",
+    "prompt": "Each account has a name and a list of emails. Two accounts belong to the same person if they share any email. Merge the accounts.",
+    "clue": "\"share any email\" → unir conjuntos transitivamente: Union-Find por e-mail (ou componentes de um grafo e-mail↔e-mail)."
+  },
+  {
+    "id": "gr-10",
+    "pattern": "graphs",
+    "prompt": "You are given a list of words sorted according to an unknown alien alphabet. Derive a valid order of its letters.",
+    "clue": "Cada par de palavras vizinhas dá uma regra \"letra x vem antes de y\" → arestas dirigidas; a ordem das letras é uma ordenação topológica."
+  },
+  {
+    "id": "gr-11",
+    "pattern": "graphs",
+    "prompt": "A delivery app has a map of locations connected by roads, each with its own travel time in minutes. Find the fastest route from the warehouse to a customer.",
+    "clue": "Pegadinha: \"fastest route\" parece BFS, mas \"each with its own travel time\" = pesos diferentes. BFS só serve com pesos iguais; aqui é Dijkstra."
+  },
+  {
+    "id": "gr-12",
+    "pattern": "graphs",
+    "prompt": "Given a list of microservices and which services each one calls synchronously, determine whether there is a circular call chain.",
+    "clue": "Pegadinha: parece um DFS qualquer, mas é detecção de ciclo em grafo DIRIGIDO: precisa de topo sort (Kahn) ou DFS com três cores (visitando/visitado). Um visited simples dá falso positivo."
+  }
+]

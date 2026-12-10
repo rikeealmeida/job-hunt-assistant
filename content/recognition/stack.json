@@ -1,0 +1,74 @@
+[
+  {
+    "id": "st-01",
+    "pattern": "stack",
+    "prompt": "Given a string containing only the characters ()[]{}, determine whether every bracket is closed by the correct type in the correct order.",
+    "clue": "\"closed in the correct order\" → o último aberto é o primeiro a fechar (LIFO): empilhe aberturas e confira o topo a cada fechamento."
+  },
+  {
+    "id": "st-02",
+    "pattern": "stack",
+    "prompt": "Given a list of daily temperatures, return for each day how many days you must wait until a warmer temperature. Use 0 if there is none.",
+    "clue": "\"for each day ... until a warmer\" → \"próximo maior à direita\": stack monotônica decrescente de índices; quem for superado é desempilhado e respondido."
+  },
+  {
+    "id": "st-03",
+    "pattern": "stack",
+    "prompt": "Evaluate an arithmetic expression given in Reverse Polish Notation, such as [\"2\",\"1\",\"+\",\"3\",\"*\"].",
+    "clue": "\"Reverse Polish Notation\" → números vão para a pilha; cada operador desempilha dois operandos e empilha o resultado."
+  },
+  {
+    "id": "st-04",
+    "pattern": "stack",
+    "prompt": "Simplify a Unix-style absolute file path, resolving \".\", \"..\" and repeated slashes, e.g. \"/a/./b/../../c/\" becomes \"/c\".",
+    "clue": "\"..\" desfaz o último diretório → pilha de diretórios: \"..\" faz pop, nome faz push."
+  },
+  {
+    "id": "st-05",
+    "pattern": "stack",
+    "prompt": "Design a stack that supports push, pop, top, and retrieving the minimum element, all in O(1) time.",
+    "clue": "\"retrieving the minimum ... O(1)\" numa estrutura LIFO → pilha auxiliar guardando o mínimo atual em cada nível."
+  },
+  {
+    "id": "st-06",
+    "pattern": "stack",
+    "prompt": "Given bar heights of a histogram, each of width 1, return the area of the largest rectangle that fits inside it.",
+    "clue": "\"largest rectangle\" em histograma → para cada barra, você precisa do \"menor anterior\" e do \"menor seguinte\": stack monotônica crescente."
+  },
+  {
+    "id": "st-07",
+    "pattern": "stack",
+    "prompt": "Decode a string like \"3[a2[c]]\" into \"accaccacc\", where k[...] means the content is repeated k times, and brackets can be nested.",
+    "clue": "\"brackets can be nested\" → aninhamento = pilha: ao ver \"[\" empilhe o contexto (string atual e k), ao ver \"]\" desempilhe e repita."
+  },
+  {
+    "id": "st-08",
+    "pattern": "stack",
+    "prompt": "Repeatedly remove pairs of adjacent equal characters from a string until no such pair remains, e.g. \"abbaca\" becomes \"ca\".",
+    "clue": "\"repeatedly remove adjacent\" → remover um par pode criar outro par adjacente; a pilha resolve: se o topo é igual ao caractere atual, pop; senão push."
+  },
+  {
+    "id": "st-09",
+    "pattern": "stack",
+    "prompt": "Implement a basic calculator that evaluates a string expression containing non-negative integers, \"+\", \"-\", spaces, and parentheses.",
+    "clue": "\"parentheses\" numa expressão → ao abrir \"(\", salve na pilha o resultado parcial e o sinal; ao fechar, desempilhe e combine."
+  },
+  {
+    "id": "st-10",
+    "pattern": "stack",
+    "prompt": "Given a string of digits representing a number and an integer k, remove exactly k digits so the remaining number is as small as possible.",
+    "clue": "Pegadinha: parece guloso ou two pointers, mas a regra \"remova um dígito maior que vem antes de um menor\" é exatamente uma stack monotônica crescente."
+  },
+  {
+    "id": "st-11",
+    "pattern": "stack",
+    "prompt": "Asteroids move along a line: positive values move right, negative move left, and the absolute value is the size. When two meet, the smaller explodes (both if equal). Return the asteroids that survive.",
+    "clue": "Pegadinha: elementos \"se encontrando\" lembram two pointers, mas uma colisão pode encadear com o anterior sobrevivente → pilha: cada asteroide indo à esquerda colide com o topo enquanto o topo for positivo."
+  },
+  {
+    "id": "st-12",
+    "pattern": "stack",
+    "prompt": "Given two sequences pushed and popped, return whether they could be the result of a sequence of push and pop operations on an initially empty stack.",
+    "clue": "\"push and pop operations\" → simule com uma pilha real: empilhe na ordem de pushed e desempilhe enquanto o topo bate com o próximo de popped."
+  }
+]

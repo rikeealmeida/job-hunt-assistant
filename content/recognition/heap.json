@@ -1,0 +1,74 @@
+[
+  {
+    "id": "hp-01",
+    "pattern": "heap",
+    "prompt": "Given a server error log, return the k most frequent error codes.",
+    "clue": "\"k most frequent\" → conte com hashmap e mantenha um min-heap de tamanho k: O(n log k)."
+  },
+  {
+    "id": "hp-02",
+    "pattern": "heap",
+    "prompt": "A game leaderboard receives scores one at a time. After each new score, report the k-th highest score so far.",
+    "clue": "\"k-th highest\" + scores chegando um a um (stream) → min-heap de tamanho k; o topo é sempre a resposta."
+  },
+  {
+    "id": "hp-03",
+    "pattern": "heap",
+    "prompt": "k servers each produce a sorted log file. Merge all of them into a single sorted stream.",
+    "clue": "\"k ... sorted\" para mesclar → min-heap com o próximo item de cada lista: O(N log k)."
+  },
+  {
+    "id": "hp-04",
+    "pattern": "heap",
+    "prompt": "Numbers arrive one at a time from a sensor. At any moment, return the median of all values seen so far.",
+    "clue": "\"median\" + \"arrive one at a time\" → dois heaps: max-heap para a metade menor e min-heap para a maior, equilibrados."
+  },
+  {
+    "id": "hp-05",
+    "pattern": "heap",
+    "prompt": "Given the coordinates of available delivery drivers and a restaurant, return the k drivers closest to the restaurant.",
+    "clue": "\"k closest\" → max-heap de tamanho k pela distância, descartando o mais distante quando passar de k."
+  },
+  {
+    "id": "hp-06",
+    "pattern": "heap",
+    "prompt": "You have ropes of different lengths. Joining two ropes costs the sum of their lengths. Return the minimum total cost to join all ropes into one.",
+    "clue": "Sempre juntar os DOIS MENORES a cada passo → precisa extrair o mínimo repetidamente de um conjunto que muda: min-heap."
+  },
+  {
+    "id": "hp-07",
+    "pattern": "heap",
+    "prompt": "Rearrange the characters of a string so that no two adjacent characters are the same, or return an empty string if impossible.",
+    "clue": "Guloso: sempre use o caractere com mais ocorrências restantes (que não seja o anterior) → max-heap por frequência."
+  },
+  {
+    "id": "hp-08",
+    "pattern": "heap",
+    "prompt": "A CPU receives tasks with arrival times and processing durations. Whenever idle, it starts the available task with the shortest duration. Return the order in which tasks are processed.",
+    "clue": "\"whenever idle, starts the available task with the shortest\" → priority queue das tarefas disponíveis, ordenada pela duração."
+  },
+  {
+    "id": "hp-09",
+    "pattern": "heap",
+    "prompt": "A hotel search returns millions of results streaming in. Return the 20 cheapest prices without storing all results.",
+    "clue": "\"20 cheapest\" + \"without storing all\" → max-heap de tamanho 20: memória O(k), tempo O(n log k)."
+  },
+  {
+    "id": "hp-10",
+    "pattern": "heap",
+    "prompt": "Given an unsorted array of integers and k, return the k-th largest element.",
+    "clue": "Pegadinha: dá para ordenar (O(n log n)), mas \"k-th largest\" pede min-heap de tamanho k: O(n log k). (Quickselect também é uma opção.)"
+  },
+  {
+    "id": "hp-11",
+    "pattern": "heap",
+    "prompt": "A cinema app assigns seats numbered 1 to n. reserve() must always give the lowest-numbered free seat, and unreserve(seat) can free any seat at any time.",
+    "clue": "Pegadinha: parece um Set de lugares livres, mas \"always the lowest-numbered free\" com inserções arbitrárias pede o mínimo dinâmico → min-heap."
+  },
+  {
+    "id": "hp-12",
+    "pattern": "heap",
+    "prompt": "Given n project ideas with required capital and profit, and starting capital w, pick at most k projects (one at a time, profit adds to capital) to maximize final capital.",
+    "clue": "A cada passo: \"dos projetos que eu posso pagar, pegue o de maior lucro\" → min-heap por capital para liberar os acessíveis + max-heap por lucro para escolher."
+  }
+]

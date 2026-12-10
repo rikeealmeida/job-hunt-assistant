@@ -1,0 +1,130 @@
+{
+  "id": "binary-search",
+  "title": "Binary Search",
+  "order": 4,
+  "core": false,
+  "summary": "Se existe uma condição monotônica (false...false, true...true) sobre índices ou sobre o espaço de respostas, corte o intervalo pela metade a cada passo até achar a fronteira.",
+  "clues": [
+    "array **ordenado** (ou **rotacionado**) e pedem algo melhor que O(n)",
+    "restrição explícita de **O(log n)**",
+    "\"**primeira/última** posição\", \"menor índice tal que\", \"ponto de inserção\"",
+    "\"**mínimo** valor que ainda funciona\" / \"**máximo** que não estoura\" (busca na resposta)",
+    "existe uma função **monotônica**: se a velocidade/capacidade X funciona, qualquer valor maior também funciona",
+    "n ou o intervalo de valores é **enorme** (ex.: até 10⁹), impossível testar um a um"
+  ],
+  "template": {
+    "ts": "// Binary Search \"lower bound\": primeiro índice onde ok(i) é true.\n// Funciona sempre que ok é MONOTÔNICO: false, false, ..., true, true.\nfunction firstTrue(lo: number, hi: number, ok: (i: number) => boolean): number {\n  let ans = -1\n  while (lo <= hi) {\n    const mid = lo + Math.floor((hi - lo) / 2) // evita overflow em outras linguagens\n    if (ok(mid)) {\n      ans = mid // candidato; tenta achar um ainda mais à esquerda\n      hi = mid - 1\n    } else {\n      lo = mid + 1 // tudo até mid é false: descarta\n    }\n  }\n  return ans\n}\n\n// Uso 1: primeira posição com nums[i] >= target num array ordenado.\nfunction lowerBound(nums: number[], target: number): number {\n  return firstTrue(0, nums.length - 1, (i) => nums[i] >= target)\n}\n\n// Uso 2: \"busca na resposta\" — menor velocidade que termina em <= h horas.\nfunction minSpeed(piles: number[], h: number): number {\n  const hoursAt = (speed: number) => piles.reduce((t, p) => t + Math.ceil(p / speed), 0)\n  return firstTrue(1, Math.max(...piles), (speed) => hoursAt(speed) <= h)\n}\n",
+    "dart": "// Binary Search \"lower bound\": primeiro índice onde ok(i) é true.\n// Funciona sempre que ok é MONOTÔNICO: false, false, ..., true, true.\nint firstTrue(int lo, int hi, bool Function(int) ok) {\n  var ans = -1;\n  while (lo <= hi) {\n    final mid = lo + (hi - lo) ~/ 2; // divisão inteira, sem overflow\n    if (ok(mid)) {\n      ans = mid; // candidato; tenta achar um ainda mais à esquerda\n      hi = mid - 1;\n    } else {\n      lo = mid + 1; // tudo até mid é false: descarta\n    }\n  }\n  return ans;\n}\n\n// Uso 1: primeira posição com nums[i] >= target num array ordenado.\nint lowerBound(List<int> nums, int target) =>\n    firstTrue(0, nums.length - 1, (i) => nums[i] >= target);\n\n// Uso 2: \"busca na resposta\" — menor velocidade que termina em <= h horas.\nint minSpeed(List<int> piles, int h) {\n  int hoursAt(int speed) =>\n      piles.fold(0, (t, p) => t + (p + speed - 1) ~/ speed); // ceil inteiro\n  final maxPile = piles.reduce((a, b) => a > b ? a : b);\n  return firstTrue(1, maxPile, (speed) => hoursAt(speed) <= h);\n}\n",
+    "cs": "public class BinarySearchTemplate\n{\n    // Binary Search \"lower bound\": primeiro índice onde ok(i) é true.\n    // Funciona sempre que ok é MONOTÔNICO: false, false, ..., true, true.\n    public int FirstTrue(int lo, int hi, Func<int, bool> ok)\n    {\n        int ans = -1;\n        while (lo <= hi)\n        {\n            int mid = lo + (hi - lo) / 2; // evita overflow de (lo + hi) / 2\n            if (ok(mid))\n            {\n                ans = mid; // candidato; tenta achar um ainda mais à esquerda\n                hi = mid - 1;\n            }\n            else\n            {\n                lo = mid + 1; // tudo até mid é false: descarta\n            }\n        }\n        return ans;\n    }\n\n    // Uso 1: primeira posição com nums[i] >= target num array ordenado.\n    public int LowerBound(int[] nums, int target)\n    {\n        return FirstTrue(0, nums.Length - 1, i => nums[i] >= target);\n    }\n\n    // Uso 2: \"busca na resposta\" — menor velocidade que termina em <= h horas.\n    public int MinSpeed(int[] piles, int h)\n    {\n        long HoursAt(int speed) => piles.Sum(p => (long)((p + speed - 1) / speed)); // teto de p / speed\n        return FirstTrue(1, piles.Max(), speed => HoursAt(speed) <= h);\n    }\n}\n"
+  },
+  "bigO": "O(log n) tempo, O(1) espaço",
+  "bigOWhy": "Cada iteração descarta metade do intervalo: n → n/2 → n/4 ... chega a 1 em log₂ n passos. Na busca na resposta: O(log R) × custo de testar cada candidato.",
+  "quiz": [
+    {
+      "q": "\"Ache a MENOR capacidade do caminhão para entregar todos os pacotes em até D dias.\" Qual a pista para binary search?",
+      "options": [
+        "\"menor\" → heap",
+        "Se a capacidade C funciona, toda capacidade maior também funciona (monotônico) → busca na resposta",
+        "\"dias\" → sliding window",
+        "\"pacotes\" → greedy puro, sem busca"
+      ],
+      "answer": 1,
+      "why": "Não há array ordenado, mas o espaço de respostas é monotônico. Faça binary search em C e teste cada candidato com uma simulação O(n): O(n log R)."
+    },
+    {
+      "q": "Array ordenado com duplicatas: [1,3,3,5,5,5,8]. Para achar a PRIMEIRA ocorrência de 5, ao encontrar nums[mid] == 5 você deve:",
+      "options": [
+        "Retornar mid imediatamente",
+        "Guardar mid como candidato e continuar à esquerda (hi = mid - 1)",
+        "Continuar à direita (lo = mid + 1)",
+        "Fazer busca linear a partir de mid"
+      ],
+      "answer": 1,
+      "why": "mid pode não ser o primeiro. Guarde o candidato e continue procurando à esquerda. A busca linear degradaria para O(n) com muitas duplicatas."
+    },
+    {
+      "q": "Busca na resposta em [1, 10⁹], e cada teste percorre um array de n elementos. Complexidade total?",
+      "options": [
+        "O(log n)",
+        "O(n)",
+        "O(n log 10⁹) ≈ O(30·n)",
+        "O(n · 10⁹)"
+      ],
+      "answer": 2,
+      "why": "São ~30 iterações (log₂ 10⁹ ≈ 30), cada uma com um teste O(n). Testar cada valor seria O(n · 10⁹)."
+    }
+  ],
+  "trace": {
+    "title": "Primeira posição do 5 (lower bound)",
+    "array": [
+      1,
+      3,
+      3,
+      5,
+      5,
+      5,
+      5,
+      8,
+      9,
+      11,
+      14,
+      20
+    ],
+    "steps": [
+      {
+        "pointers": {
+          "lo": 0,
+          "hi": 11
+        },
+        "range": [
+          0,
+          11
+        ],
+        "note": "Buscar o primeiro índice com valor >= 5. Intervalo inteiro, ans=-1."
+      },
+      {
+        "pointers": {
+          "lo": 0,
+          "hi": 11,
+          "mid": 5
+        },
+        "range": [
+          0,
+          11
+        ],
+        "note": "mid=5, valor 5 >= 5: candidato! ans=5. Pode haver outro antes → hi=4."
+      },
+      {
+        "pointers": {
+          "lo": 0,
+          "hi": 4,
+          "mid": 2
+        },
+        "range": [
+          0,
+          4
+        ],
+        "note": "mid=2, valor 3 < 5: tudo até o índice 2 é pequeno demais → lo=3."
+      },
+      {
+        "pointers": {
+          "lo": 3,
+          "hi": 4,
+          "mid": 3
+        },
+        "range": [
+          3,
+          4
+        ],
+        "note": "mid=3, valor 5 >= 5: candidato melhor, ans=3 → hi=2."
+      },
+      {
+        "pointers": {
+          "lo": 3,
+          "hi": 2
+        },
+        "note": "lo > hi: intervalo vazio. Resposta: 3. Foram 3 comparações num array de 12."
+      }
+    ]
+  }
+}

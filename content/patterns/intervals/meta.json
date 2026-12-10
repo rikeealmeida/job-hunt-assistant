@@ -1,0 +1,122 @@
+{
+  "id": "intervals",
+  "title": "Intervals",
+  "order": 10,
+  "core": false,
+  "summary": "Ordene os intervalos pelo início e varra uma vez. Depois de ordenados, só é preciso comparar cada intervalo com o último que você guardou.",
+  "clues": [
+    "entrada é uma lista de **pares [start, end]** (reuniões, reservas, horários, faixas)",
+    "\"**merge** overlapping\", \"insert a new interval\", \"remove overlaps\"",
+    "\"**minimum number of rooms/platforms/servers**\" ao mesmo tempo (pico de sobreposição)",
+    "\"can a person attend all meetings?\" → existe alguma sobreposição?",
+    "\"minimum arrows/removals so that no intervals overlap\" (guloso por fim)",
+    "\"free time\", \"gaps\", interseção entre duas listas de horários"
+  ],
+  "template": {
+    "ts": "// Merge intervals: ordenar pelo início e varrer, fundindo com o último resultado.\nfunction mergeIntervals(intervals: number[][]): number[][] {\n  if (intervals.length === 0) return []\n  // 1) Ordene por início (cópia, para não mutar a entrada)\n  const sorted = [...intervals].sort((a, b) => a[0] - b[0])\n  const merged: number[][] = [[...sorted[0]]]\n\n  for (let i = 1; i < sorted.length; i++) {\n    const [start, end] = sorted[i]\n    const last = merged[merged.length - 1]\n    if (start <= last[1]) {\n      // 2) Sobrepõe (ou encosta, se \"<=\"): estende o fim do último\n      last[1] = Math.max(last[1], end) // max! o atual pode estar contido no último\n    } else {\n      // 3) Não sobrepõe: começa um novo bloco\n      merged.push([start, end])\n    }\n  }\n  return merged\n}\n\n// Teste de sobreposição entre dois intervalos [a, b] e [c, d]:\n//   overlap  <=>  a < d && c < b   (use <= se intervalos que se encostam contam)\n//\n// Meeting rooms II (quantas salas?): ordene inícios e fins SEPARADAMENTE,\n// varra com dois ponteiros; início antes do próximo fim => +1 sala, senão libera uma.\nfunction minMeetingRooms(intervals: number[][]): number {\n  const starts = intervals.map((x) => x[0]).sort((a, b) => a - b)\n  const ends = intervals.map((x) => x[1]).sort((a, b) => a - b)\n  let rooms = 0, maxRooms = 0, e = 0\n  for (let s = 0; s < starts.length; s++) {\n    if (starts[s] < ends[e]) rooms++ // ninguém terminou ainda: precisa de outra sala\n    else e++                         // uma reunião terminou: reaproveita a sala\n    maxRooms = Math.max(maxRooms, rooms)\n  }\n  return maxRooms\n}",
+    "dart": "import 'dart:math';\n\n// Merge intervals: ordenar pelo início e varrer, fundindo com o último resultado.\nList<List<int>> mergeIntervals(List<List<int>> intervals) {\n  if (intervals.isEmpty) return [];\n  // 1) Ordene por início (cópia, para não mutar a entrada)\n  final sorted = [...intervals]..sort((a, b) => a[0].compareTo(b[0]));\n  final merged = <List<int>>[List.of(sorted[0])];\n\n  for (final cur in sorted.skip(1)) {\n    final last = merged.last;\n    if (cur[0] <= last[1]) {\n      // 2) Sobrepõe (ou encosta): estende o fim; max porque cur pode estar contido em last\n      last[1] = max(last[1], cur[1]);\n    } else {\n      // 3) Não sobrepõe: novo bloco\n      merged.add(List.of(cur));\n    }\n  }\n  return merged;\n}\n\n// Sobreposição entre [a, b] e [c, d]:  a < d && c < b  (<= se encostar conta)\n//\n// Meeting rooms II: inícios e fins ordenados separadamente + dois ponteiros.\nint minMeetingRooms(List<List<int>> intervals) {\n  final starts = intervals.map((x) => x[0]).toList()..sort();\n  final ends = intervals.map((x) => x[1]).toList()..sort();\n  var rooms = 0, maxRooms = 0, e = 0;\n  for (var s = 0; s < starts.length; s++) {\n    if (starts[s] < ends[e]) {\n      rooms++; // precisa de outra sala\n    } else {\n      e++; // uma terminou: reaproveita\n    }\n    maxRooms = max(maxRooms, rooms);\n  }\n  return maxRooms;\n}",
+    "cs": "public class IntervalsTemplate\n{\n    // Merge intervals: ordenar pelo início e varrer, fundindo com o último resultado.\n    public int[][] MergeIntervals(int[][] intervals)\n    {\n        if (intervals.Length == 0) return Array.Empty<int[]>();\n        // 1) Ordene por início (cópia, para não mutar a entrada)\n        var sorted = intervals.OrderBy(x => x[0]).ToArray();\n        var merged = new List<int[]> { new[] { sorted[0][0], sorted[0][1] } };\n\n        for (int i = 1; i < sorted.Length; i++)\n        {\n            int start = sorted[i][0], end = sorted[i][1];\n            var last = merged[^1];\n            if (start <= last[1])\n            {\n                // 2) Sobrepõe (ou encosta, se \"<=\"): estende o fim do último\n                last[1] = Math.Max(last[1], end); // Max! o atual pode estar contido no último\n            }\n            else\n            {\n                // 3) Não sobrepõe: começa um novo bloco\n                merged.Add(new[] { start, end });\n            }\n        }\n        return merged.ToArray();\n    }\n\n    // Teste de sobreposição entre dois intervalos [a, b] e [c, d]:\n    //   overlap  <=>  a < d && c < b   (use <= se intervalos que se encostam contam)\n    //\n    // Meeting rooms II (quantas salas?): ordene inícios e fins SEPARADAMENTE,\n    // varra com dois ponteiros; início antes do próximo fim => +1 sala, senão libera uma.\n    public int MinMeetingRooms(int[][] intervals)\n    {\n        var starts = intervals.Select(x => x[0]).OrderBy(x => x).ToArray();\n        var ends = intervals.Select(x => x[1]).OrderBy(x => x).ToArray();\n        int rooms = 0, maxRooms = 0, e = 0;\n        for (int s = 0; s < starts.Length; s++)\n        {\n            if (starts[s] < ends[e]) rooms++; // ninguém terminou ainda: precisa de outra sala\n            else e++;                         // uma reunião terminou: reaproveita a sala\n            maxRooms = Math.Max(maxRooms, rooms);\n        }\n        return maxRooms;\n    }\n}\n"
+  },
+  "bigO": "O(n log n) tempo, O(n) espaço (saída/cópia ordenada)",
+  "bigOWhy": "A ordenação domina: O(n log n). A varredura depois é O(n), porque cada intervalo é comparado só com o último do resultado. Se a entrada já vier ordenada (ex.: insert interval), tudo fica O(n).",
+  "quiz": [
+    {
+      "q": "\"Given a list of meetings [start, end], find the minimum number of conference rooms required.\" Qual abordagem?",
+      "options": [
+        "Merge intervals e contar os blocos",
+        "Ordenar por início e usar min-heap dos horários de término (ou inícios/fins ordenados separadamente)",
+        "BFS sobre as reuniões",
+        "Backtracking atribuindo salas"
+      ],
+      "answer": 1,
+      "why": "O número de salas é o **pico de reuniões simultâneas**. A min-heap guarda quando cada sala fica livre: se o próximo início ≥ topo, a sala é reaproveitada. Contar blocos do merge está errado, porque um bloco pode precisar de várias salas."
+    },
+    {
+      "q": "Depois de ordenar por início, a condição para fundir o intervalo atual `cur` no último guardado `last` é:",
+      "options": [
+        "cur.end <= last.end",
+        "cur.start <= last.end",
+        "cur.start >= last.start",
+        "cur.end >= last.start"
+      ],
+      "answer": 1,
+      "why": "Ordenado por início, já sabemos que cur.start ≥ last.start. Basta que cur comece antes de (ou exatamente quando, se encostar conta) last terminar. O novo fim é max(last.end, cur.end)."
+    },
+    {
+      "q": "Por que `last.end = max(last.end, cur.end)` em vez de simplesmente `last.end = cur.end`?",
+      "options": [
+        "Por estilo, tanto faz",
+        "Porque cur pode estar totalmente contido em last (ex.: [1,10] e [2,3])",
+        "Para evitar overflow",
+        "Porque a ordenação é instável"
+      ],
+      "answer": 1,
+      "why": "Com [1,10] seguido de [2,3], atribuir cur.end encolheria o bloco para [1,3] e perderia a cobertura até 10. É um bug clássico de entrevista."
+    }
+  ],
+  "trace": {
+    "title": "Merge intervals (já ordenados por início)",
+    "array": [
+      "[1,3]",
+      "[2,6]",
+      "[8,10]",
+      "[9,12]",
+      "[15,18]"
+    ],
+    "steps": [
+      {
+        "pointers": {
+          "i": 0
+        },
+        "range": [
+          0,
+          0
+        ],
+        "note": "Ordenado por início. O primeiro intervalo inicia o resultado: merged = [[1,3]]."
+      },
+      {
+        "pointers": {
+          "i": 1
+        },
+        "range": [
+          0,
+          1
+        ],
+        "note": "[2,6] começa em 2, que é ≤ 3 (fim do último): sobrepõe. Novo fim = max(3, 6) = 6, então merged = [[1,6]]."
+      },
+      {
+        "pointers": {
+          "i": 2
+        },
+        "range": [
+          2,
+          2
+        ],
+        "note": "[8,10] começa em 8 > 6: não sobrepõe. Abre um bloco novo, merged = [[1,6], [8,10]]."
+      },
+      {
+        "pointers": {
+          "i": 3
+        },
+        "range": [
+          2,
+          3
+        ],
+        "note": "[9,12]: 9 ≤ 10, então funde. Novo fim = max(10, 12) = 12, merged = [[1,6], [8,12]]."
+      },
+      {
+        "pointers": {
+          "i": 4
+        },
+        "range": [
+          4,
+          4
+        ],
+        "note": "[15,18]: 15 > 12, bloco novo. merged = [[1,6], [8,12], [15,18]]."
+      },
+      {
+        "note": "Fim: uma varredura O(n) depois do sort O(n log n). Cada intervalo só foi comparado com o último do resultado."
+      }
+    ]
+  }
+}

@@ -1,0 +1,603 @@
+[
+  {
+    "id": "ph-01",
+    "moment": "clarify",
+    "pt": "Perguntar o tamanho da entrada",
+    "accept": [
+      "Could you clarify the input size?",
+      "How large can the input get?",
+      "What's the expected size of the input?"
+    ],
+    "example": "Before I start, could you clarify the input size?"
+  },
+  {
+    "id": "ph-02",
+    "moment": "clarify",
+    "pt": "Confirmar se posso assumir que a entrada é válida",
+    "accept": [
+      "Can I assume the input is always valid?",
+      "Should I handle invalid input?"
+    ],
+    "example": "Can I assume the input is always valid, or should I check for nulls?"
+  },
+  {
+    "id": "ph-03",
+    "moment": "clarify",
+    "pt": "Perguntar se pode haver valores repetidos",
+    "accept": [
+      "Can the array contain duplicates?",
+      "Are there any duplicate values?"
+    ],
+    "example": "Can the array contain duplicates, or are all values unique?"
+  },
+  {
+    "id": "ph-04",
+    "moment": "clarify",
+    "pt": "Perguntar o que retornar quando não há resultado",
+    "accept": [
+      "What should I return if nothing is found?",
+      "What's the expected output when there's no match?"
+    ],
+    "example": "What should I return if nothing is found, minus one or null?"
+  },
+  {
+    "id": "ph-05",
+    "moment": "clarify",
+    "pt": "Repetir o problema com minhas palavras para confirmar",
+    "accept": [
+      "Let me restate the problem to make sure I understand",
+      "Let me repeat it back to make sure I got it"
+    ],
+    "example": "Let me restate the problem to make sure I understand: we need the longest substring."
+  },
+  {
+    "id": "ph-06",
+    "moment": "clarify",
+    "pt": "Confirmar uma suposição (ex.: está ordenado)",
+    "accept": [
+      "Just to confirm, the input is sorted, right?",
+      "So I can assume the input is sorted?"
+    ],
+    "example": "Just to confirm, the input is sorted, right? That changes my approach."
+  },
+  {
+    "id": "ph-07",
+    "moment": "clarify",
+    "pt": "Perguntar se pode haver números negativos",
+    "accept": [
+      "Can the values be negative?",
+      "Should I expect negative numbers?"
+    ],
+    "example": "Can the values be negative, or only positive integers?"
+  },
+  {
+    "id": "ph-08",
+    "moment": "clarify",
+    "pt": "Perguntar se devo priorizar tempo ou memória",
+    "accept": [
+      "Should I optimize for time or space?",
+      "Do you care more about speed or memory?"
+    ],
+    "example": "Should I optimize for time or space here?"
+  },
+  {
+    "id": "ph-09",
+    "moment": "clarify",
+    "pt": "Perguntar se posso usar bibliotecas prontas",
+    "accept": [
+      "Am I allowed to use built-in functions?",
+      "Can I use built-in libraries?"
+    ],
+    "example": "Am I allowed to use built-in functions, like sort?"
+  },
+  {
+    "id": "ph-10",
+    "moment": "think",
+    "pt": "Avisar que vou pensar em voz alta",
+    "accept": [
+      "Let me think out loud for a second",
+      "I'm going to think out loud here"
+    ],
+    "example": "Let me think out loud for a second while I figure this out."
+  },
+  {
+    "id": "ph-11",
+    "moment": "think",
+    "pt": "Pedir um momento para pensar",
+    "accept": [
+      "Give me a moment to think about this",
+      "Can I take a minute to think?"
+    ],
+    "example": "Give me a moment to think about this before I write anything."
+  },
+  {
+    "id": "ph-12",
+    "moment": "think",
+    "pt": "Anotar o que já sei antes de seguir",
+    "accept": [
+      "Let me write down what I know so far",
+      "Let me jot down a few notes first"
+    ],
+    "example": "Let me write down what I know so far: the input is a list of intervals."
+  },
+  {
+    "id": "ph-13",
+    "moment": "think",
+    "pt": "Dizer que lembra um problema parecido",
+    "accept": [
+      "This reminds me of a similar problem",
+      "This looks like a problem I've seen before"
+    ],
+    "example": "This reminds me of a similar problem with sliding windows."
+  },
+  {
+    "id": "ph-14",
+    "moment": "think",
+    "pt": "Dizer que estou avaliando algumas opções",
+    "accept": [
+      "I see two possible ways to do this",
+      "I'm considering a couple of options here"
+    ],
+    "example": "I see two possible ways to do this, recursion or a loop."
+  },
+  {
+    "id": "ph-15",
+    "moment": "think",
+    "pt": "Dividir o problema em partes menores",
+    "accept": [
+      "Let me break this down into smaller steps",
+      "Let me split this into smaller parts"
+    ],
+    "example": "Let me break this down into smaller steps, starting with parsing."
+  },
+  {
+    "id": "ph-16",
+    "moment": "think",
+    "pt": "Dizer que tenho uma ideia ainda crua",
+    "accept": [
+      "I have a rough idea, let me refine it",
+      "I have an idea, but it's not complete yet"
+    ],
+    "example": "I have a rough idea, let me refine it before I explain."
+  },
+  {
+    "id": "ph-17",
+    "moment": "think",
+    "pt": "Organizar as ideias antes de codar",
+    "accept": [
+      "Let me organize my thoughts before coding",
+      "Let me get my thoughts in order first"
+    ],
+    "example": "Let me organize my thoughts before coding so I don't get lost."
+  },
+  {
+    "id": "ph-18",
+    "moment": "approach",
+    "pt": "Começar pela solução força bruta",
+    "accept": [
+      "My first idea is a brute force approach",
+      "I'll start with the brute force solution"
+    ],
+    "example": "My first idea is a brute force approach with two nested loops."
+  },
+  {
+    "id": "ph-19",
+    "moment": "approach",
+    "pt": "Dizer que depois vou otimizar",
+    "accept": [
+      "Then I can optimize it from there",
+      "After that, I'll try to optimize it"
+    ],
+    "example": "It's slow, but it works. Then I can optimize it from there."
+  },
+  {
+    "id": "ph-20",
+    "moment": "approach",
+    "pt": "Explicar que vou usar dois ponteiros",
+    "accept": [
+      "I'm going to use two pointers",
+      "I'll solve this with two pointers"
+    ],
+    "example": "I'm going to use two pointers, one at each end of the array."
+  },
+  {
+    "id": "ph-21",
+    "moment": "approach",
+    "pt": "Dizer que a ideia é ordenar primeiro",
+    "accept": [
+      "The idea is to sort the array first",
+      "First, I'd sort the array"
+    ],
+    "example": "The idea is to sort the array first, then scan it once."
+  },
+  {
+    "id": "ph-22",
+    "moment": "approach",
+    "pt": "Explicar o plano geral antes dos detalhes",
+    "accept": [
+      "Let me explain the overall approach first",
+      "I'll go over the high level plan first"
+    ],
+    "example": "Let me explain the overall approach first, then I'll code it."
+  },
+  {
+    "id": "ph-23",
+    "moment": "approach",
+    "pt": "Pedir validação da abordagem ao entrevistador",
+    "accept": [
+      "Does this approach sound good to you?",
+      "Are you okay with this approach?"
+    ],
+    "example": "I'd use a hash map here. Does this approach sound good to you?"
+  },
+  {
+    "id": "ph-24",
+    "moment": "approach",
+    "pt": "Avisar que vou começar a codar",
+    "accept": [
+      "I'll start coding now if that's okay",
+      "Mind if I start writing the code?"
+    ],
+    "example": "I think the plan is clear. I'll start coding now if that's okay."
+  },
+  {
+    "id": "ph-25",
+    "moment": "approach",
+    "pt": "Extrair parte da lógica para uma função auxiliar",
+    "accept": [
+      "I'll use a helper function to keep it clean",
+      "Let me pull this into a helper function"
+    ],
+    "example": "I'll use a helper function to keep it clean and readable."
+  },
+  {
+    "id": "ph-26",
+    "moment": "approach",
+    "pt": "Tratar o caso principal antes dos casos de borda",
+    "accept": [
+      "I'll handle the main case first, then the edge cases",
+      "Let me cover the happy path first"
+    ],
+    "example": "I'll handle the main case first, then the edge cases at the end."
+  },
+  {
+    "id": "ph-27",
+    "moment": "complexity",
+    "pt": "Dar tempo e espaço da solução (linear e constante)",
+    "accept": [
+      "That would be O of n time and O of one space",
+      "This runs in O of n time with constant space"
+    ],
+    "example": "Since we only loop once, that would be O of n time and O of one space."
+  },
+  {
+    "id": "ph-28",
+    "moment": "complexity",
+    "pt": "Dizer que a complexidade de tempo é linear",
+    "accept": [
+      "The time complexity is linear",
+      "This runs in linear time"
+    ],
+    "example": "We visit each node once, so the time complexity is linear."
+  },
+  {
+    "id": "ph-29",
+    "moment": "complexity",
+    "pt": "Explicar que a ordenação domina o custo",
+    "accept": [
+      "Sorting makes it O of n log n",
+      "The sort takes n log n time"
+    ],
+    "example": "The loop is linear, but sorting makes it O of n log n overall."
+  },
+  {
+    "id": "ph-30",
+    "moment": "complexity",
+    "pt": "Dizer que o espaço extra é constante",
+    "accept": [
+      "The space complexity is constant",
+      "It uses constant extra space"
+    ],
+    "example": "I'm only using two variables, so the space complexity is constant."
+  },
+  {
+    "id": "ph-31",
+    "moment": "complexity",
+    "pt": "Dizer que o pior caso é quadrático",
+    "accept": [
+      "The worst case is quadratic",
+      "In the worst case, it's O of n squared"
+    ],
+    "example": "With nested loops, the worst case is quadratic."
+  },
+  {
+    "id": "ph-32",
+    "moment": "complexity",
+    "pt": "Explicar a troca de memória por velocidade",
+    "accept": [
+      "We're trading space for faster lookups",
+      "This uses more memory to save time"
+    ],
+    "example": "With the hash map, we're trading space for faster lookups."
+  },
+  {
+    "id": "ph-33",
+    "moment": "complexity",
+    "pt": "Dizer que a busca no hash map é constante",
+    "accept": [
+      "Each lookup in the hash map is constant time",
+      "Hash map lookups are O of one on average"
+    ],
+    "example": "Each lookup in the hash map is constant time, so the loop stays linear."
+  },
+  {
+    "id": "ph-34",
+    "moment": "complexity",
+    "pt": "Dizer que não dá para fazer melhor que isso",
+    "accept": [
+      "I don't think we can do better than linear",
+      "Linear is the best we can do here"
+    ],
+    "example": "We have to read every element, so I don't think we can do better than linear."
+  },
+  {
+    "id": "ph-35",
+    "moment": "test",
+    "pt": "Percorrer um exemplo passo a passo",
+    "accept": [
+      "Let me walk through an example",
+      "Let me trace through a quick example"
+    ],
+    "example": "Now let me walk through an example with this small array."
+  },
+  {
+    "id": "ph-36",
+    "moment": "test",
+    "pt": "Testar com um caso de borda",
+    "accept": [
+      "Let me test it with an edge case",
+      "Let's try an edge case"
+    ],
+    "example": "It works for the normal input. Let me test it with an edge case."
+  },
+  {
+    "id": "ph-37",
+    "moment": "test",
+    "pt": "Verificar o caso de entrada vazia",
+    "accept": [
+      "What happens if the input is empty?",
+      "Let me check the empty input case"
+    ],
+    "example": "What happens if the input is empty? We should return zero."
+  },
+  {
+    "id": "ph-38",
+    "moment": "test",
+    "pt": "Perceber que tem um bug",
+    "accept": [
+      "I think there's a bug here",
+      "Wait, I think I made a mistake here"
+    ],
+    "example": "I think there's a bug here, the index goes out of bounds."
+  },
+  {
+    "id": "ph-39",
+    "moment": "test",
+    "pt": "Corrigir rapidamente um erro",
+    "accept": [
+      "Let me fix that real quick",
+      "Let me correct that"
+    ],
+    "example": "I forgot to update the pointer. Let me fix that real quick."
+  },
+  {
+    "id": "ph-40",
+    "moment": "test",
+    "pt": "Dizer qual é a saída esperada para a entrada",
+    "accept": [
+      "For this input, we should get five",
+      "The expected output here is five"
+    ],
+    "example": "For this input, we should get five, and that's what the code returns."
+  },
+  {
+    "id": "ph-41",
+    "moment": "test",
+    "pt": "Dizer que estou confiante que a solução funciona",
+    "accept": [
+      "I'm fairly confident this works now",
+      "I think this handles all the cases now"
+    ],
+    "example": "After those tests, I'm fairly confident this works now."
+  },
+  {
+    "id": "ph-42",
+    "moment": "stuck",
+    "pt": "Pedir uma pequena dica",
+    "accept": [
+      "Can I get a small hint?",
+      "Could you give me a hint?"
+    ],
+    "example": "I've tried a few ideas. Can I get a small hint?"
+  },
+  {
+    "id": "ph-43",
+    "moment": "stuck",
+    "pt": "Admitir que travei numa parte",
+    "accept": [
+      "I'm a bit stuck on this part",
+      "I'm having trouble with this step"
+    ],
+    "example": "I'm a bit stuck on this part, how to merge the results."
+  },
+  {
+    "id": "ph-44",
+    "moment": "stuck",
+    "pt": "Dar um passo atrás e repensar",
+    "accept": [
+      "Let me step back and rethink this",
+      "Let me take a step back"
+    ],
+    "example": "This is getting complicated. Let me step back and rethink this."
+  },
+  {
+    "id": "ph-45",
+    "moment": "stuck",
+    "pt": "Perguntar se estou no caminho certo",
+    "accept": [
+      "Am I on the right track?",
+      "Does this direction make sense?"
+    ],
+    "example": "I'm thinking of using a stack. Am I on the right track?"
+  },
+  {
+    "id": "ph-46",
+    "moment": "stuck",
+    "pt": "Pedir para repetir a pergunta",
+    "accept": [
+      "Sorry, could you repeat the question?",
+      "Sorry, I didn't catch that, could you repeat it?"
+    ],
+    "example": "Sorry, could you repeat the question? I missed the last part."
+  },
+  {
+    "id": "ph-47",
+    "moment": "stuck",
+    "pt": "Reformular quando a frase sai errada",
+    "accept": [
+      "Sorry, let me rephrase that",
+      "Let me say that another way"
+    ],
+    "example": "The function returns, sorry, let me rephrase that."
+  },
+  {
+    "id": "ph-48",
+    "moment": "star",
+    "pt": "Dar o contexto da situação",
+    "accept": [
+      "Let me give you some context first",
+      "To give you some background"
+    ],
+    "example": "Let me give you some context first: we were rebuilding our mobile app."
+  },
+  {
+    "id": "ph-49",
+    "moment": "star",
+    "pt": "Explicar qual era minha responsabilidade",
+    "accept": [
+      "My role was to lead the mobile team",
+      "I was responsible for the mobile app"
+    ],
+    "example": "My role was to lead the mobile team during the migration."
+  },
+  {
+    "id": "ph-50",
+    "moment": "star",
+    "pt": "Dizer qual era o principal desafio",
+    "accept": [
+      "The main challenge was a tight deadline",
+      "The biggest problem was the deadline"
+    ],
+    "example": "The main challenge was a tight deadline of just three weeks."
+  },
+  {
+    "id": "ph-51",
+    "moment": "star",
+    "pt": "Explicar a ação que tomei",
+    "accept": [
+      "So what I did was break it into smaller tasks",
+      "My approach was to split the work into smaller tasks"
+    ],
+    "example": "So what I did was break it into smaller tasks and prioritize them."
+  },
+  {
+    "id": "ph-52",
+    "moment": "star",
+    "pt": "Contar o resultado alcançado",
+    "accept": [
+      "As a result, we shipped on time",
+      "In the end, we delivered on time"
+    ],
+    "example": "As a result, we shipped on time and crashes dropped a lot."
+  },
+  {
+    "id": "ph-53",
+    "moment": "star",
+    "pt": "Dizer o que aprendi com a experiência",
+    "accept": [
+      "The main thing I learned was to communicate early",
+      "That taught me to communicate earlier"
+    ],
+    "example": "The main thing I learned was to communicate early with the product team."
+  },
+  {
+    "id": "ph-54",
+    "moment": "star",
+    "pt": "Discordei, mas apoiei a decisão do time",
+    "accept": [
+      "I disagreed, but I committed to the team's decision",
+      "I pushed back, but supported the final decision"
+    ],
+    "example": "I disagreed, but I committed to the team's decision and helped make it work."
+  },
+  {
+    "id": "ph-55",
+    "moment": "close",
+    "pt": "Perguntar como é medido o sucesso na vaga",
+    "accept": [
+      "What does success look like in this role?",
+      "How would you measure success in this position?"
+    ],
+    "example": "Before we wrap up, what does success look like in this role?"
+  },
+  {
+    "id": "ph-56",
+    "moment": "close",
+    "pt": "Perguntar como é o dia a dia do time",
+    "accept": [
+      "What does a typical day look like for the team?",
+      "What's a normal day like on the team?"
+    ],
+    "example": "I'm curious, what does a typical day look like for the team?"
+  },
+  {
+    "id": "ph-57",
+    "moment": "close",
+    "pt": "Perguntar quais são os próximos passos",
+    "accept": [
+      "What are the next steps in the process?",
+      "What happens next in the process?"
+    ],
+    "example": "Thanks for the chat. What are the next steps in the process?"
+  },
+  {
+    "id": "ph-58",
+    "moment": "close",
+    "pt": "Agradecer pelo tempo",
+    "accept": [
+      "Thank you for your time today",
+      "Thanks for taking the time to talk to me"
+    ],
+    "example": "Thank you for your time today, I really enjoyed our conversation."
+  },
+  {
+    "id": "ph-59",
+    "moment": "close",
+    "pt": "Perguntar como funciona o code review",
+    "accept": [
+      "How does the team handle code reviews?",
+      "What's your code review process like?"
+    ],
+    "example": "One more question: how does the team handle code reviews?"
+  },
+  {
+    "id": "ph-60",
+    "moment": "close",
+    "pt": "Perguntar o maior desafio atual do time",
+    "accept": [
+      "What's the biggest challenge the team is facing?",
+      "What are the main challenges right now?"
+    ],
+    "example": "What's the biggest challenge the team is facing this year?"
+  }
+]

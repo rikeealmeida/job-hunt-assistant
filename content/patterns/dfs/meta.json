@@ -1,0 +1,57 @@
+{
+  "id": "dfs",
+  "title": "DFS (Depth-First Search)",
+  "order": 6,
+  "core": true,
+  "summary": "Explore um caminho até o fim antes de voltar (recursão ou stack explícita), marcando visitados, para percorrer grids, grafos e árvores implícitas e descobrir regiões conectadas.",
+  "clues": [
+    "**grid** de células e \"ilhas\", \"regiões\", \"áreas conectadas\", \"flood fill\"",
+    "grafo dado como **arestas** + n: \"quantos componentes\", \"existe caminho de A até B?\"",
+    "\"visite **todos** os nós alcançáveis\" (a ordem/distância não importa)",
+    "detectar **ciclo** ou dependências (cursos, pacotes, ordem de build)",
+    "estrutura **aninhada/hierárquica** (pastas, organograma, JSON) = árvore implícita",
+    "se pedem o **menor número de passos** num grafo sem pesos, a pista é de BFS, não de DFS"
+  ],
+  "template": {
+    "ts": "// (1) DFS recursivo em GRID: contar \"ilhas\" de '1'.\nfunction countIslands(grid: string[][]): number {\n  const rows = grid.length\n  const cols = rows ? grid[0].length : 0\n  const dfs = (r: number, c: number): void => {\n    // casos base: fora do grid, água ou já visitado\n    if (r < 0 || c < 0 || r >= rows || c >= cols || grid[r][c] !== '1') return\n    grid[r][c] = '#' // marca como visitado (ou use um Set \"r,c\")\n    dfs(r + 1, c); dfs(r - 1, c); dfs(r, c + 1); dfs(r, c - 1) // 4 vizinhos\n  }\n  let count = 0\n  for (let r = 0; r < rows; r++)\n    for (let c = 0; c < cols; c++)\n      if (grid[r][c] === '1') { count++; dfs(r, c) } // cada DFS \"apaga\" uma ilha\n  return count\n}\n\n// (2) DFS ITERATIVO em grafo (lista de arestas + n), com stack explícita.\n// Útil quando a recursão poderia estourar a call stack.\nfunction reachable(n: number, edges: number[][], start: number): number[] {\n  const adj: number[][] = Array.from({ length: n }, () => [])\n  for (const [a, b] of edges) { adj[a].push(b); adj[b].push(a) } // não-direcionado\n  const visited = new Set<number>([start])\n  const stack = [start]\n  while (stack.length) {\n    const node = stack.pop()!\n    for (const next of adj[node]) {\n      if (!visited.has(next)) { visited.add(next); stack.push(next) } // marca ao empilhar\n    }\n  }\n  return [...visited]\n}\n",
+    "dart": "// (1) DFS recursivo em GRID: contar \"ilhas\" de '1'.\nint countIslands(List<List<String>> grid) {\n  final rows = grid.length;\n  final cols = rows == 0 ? 0 : grid[0].length;\n  void dfs(int r, int c) {\n    // casos base: fora do grid, água ou já visitado\n    if (r < 0 || c < 0 || r >= rows || c >= cols || grid[r][c] != '1') return;\n    grid[r][c] = '#'; // marca como visitado (ou use um Set \"r,c\")\n    dfs(r + 1, c);\n    dfs(r - 1, c);\n    dfs(r, c + 1);\n    dfs(r, c - 1); // 4 vizinhos\n  }\n\n  var count = 0;\n  for (var r = 0; r < rows; r++) {\n    for (var c = 0; c < cols; c++) {\n      if (grid[r][c] == '1') {\n        count++; // cada DFS \"apaga\" uma ilha inteira\n        dfs(r, c);\n      }\n    }\n  }\n  return count;\n}\n\n// (2) DFS ITERATIVO em grafo (lista de arestas + n), com stack explícita.\n// Útil quando a recursão poderia estourar a call stack.\nList<int> reachable(int n, List<List<int>> edges, int start) {\n  final adj = List.generate(n, (_) => <int>[]);\n  for (final e in edges) {\n    adj[e[0]].add(e[1]);\n    adj[e[1]].add(e[0]); // não-direcionado\n  }\n  final visited = <int>{start};\n  final stack = [start];\n  while (stack.isNotEmpty) {\n    final node = stack.removeLast();\n    for (final next in adj[node]) {\n      if (visited.add(next)) stack.add(next); // add retorna false se já existia\n    }\n  }\n  return visited.toList();\n}\n",
+    "cs": "public class DfsTemplate\n{\n    // (1) DFS recursivo em GRID: contar \"ilhas\" de '1'.\n    public int CountIslands(char[][] grid)\n    {\n        int rows = grid.Length;\n        int cols = rows > 0 ? grid[0].Length : 0;\n\n        void Dfs(int r, int c)\n        {\n            // casos base: fora do grid, água ou já visitado\n            if (r < 0 || c < 0 || r >= rows || c >= cols || grid[r][c] != '1') return;\n            grid[r][c] = '#'; // marca como visitado (ou use um HashSet<(int, int)>)\n            Dfs(r + 1, c); Dfs(r - 1, c); Dfs(r, c + 1); Dfs(r, c - 1); // 4 vizinhos\n        }\n\n        int count = 0;\n        for (int r = 0; r < rows; r++)\n            for (int c = 0; c < cols; c++)\n                if (grid[r][c] == '1') { count++; Dfs(r, c); } // cada DFS \"apaga\" uma ilha\n        return count;\n    }\n\n    // (2) DFS ITERATIVO em grafo (lista de arestas + n), com Stack explícita.\n    // Útil quando a recursão poderia estourar a call stack.\n    public List<int> Reachable(int n, int[][] edges, int start)\n    {\n        var adj = new List<int>[n];\n        for (int i = 0; i < n; i++) adj[i] = new List<int>();\n        foreach (var e in edges) { adj[e[0]].Add(e[1]); adj[e[1]].Add(e[0]); } // não-direcionado\n\n        var visited = new HashSet<int> { start };\n        var stack = new Stack<int>();\n        stack.Push(start);\n        while (stack.Count > 0)\n        {\n            int node = stack.Pop();\n            foreach (int next in adj[node])\n            {\n                if (visited.Add(next)) stack.Push(next); // Add retorna false se já existia: marca ao empilhar\n            }\n        }\n        return visited.ToList();\n    }\n}\n"
+  },
+  "bigO": "O(V + E) tempo, O(V) espaço",
+  "bigOWhy": "Cada vértice é visitado uma vez (graças ao visited) e cada aresta é examinada uma ou duas vezes. Num grid R×C: O(R·C). O espaço vem do visited e da profundidade da recursão/stack.",
+  "quiz": [
+    {
+      "q": "\"Dado um grid de '1' (terra) e '0' (água), conte as ilhas.\" Qual a abordagem?",
+      "options": [
+        "Sliding window em cada linha",
+        "Para cada '1' não visitado: conta +1 e roda DFS marcando a ilha inteira",
+        "Binary search nas linhas",
+        "Ordenar as células"
+      ],
+      "answer": 1,
+      "why": "\"Regiões conectadas\" num grid = componentes conexos. Cada DFS consome uma ilha, e o número de DFS iniciados é a resposta. O(R·C)."
+    },
+    {
+      "q": "Qual bug causa loop infinito ou estouro de pilha num DFS em grafo com ciclos?",
+      "options": [
+        "Usar recursão em vez de stack",
+        "Não marcar nós como visitados (ou marcar tarde demais)",
+        "Usar lista de adjacência",
+        "Visitar vizinhos em ordem diferente"
+      ],
+      "answer": 1,
+      "why": "Sem visited, A → B → A → B... nunca termina. Marque ao entrar no nó (ou ao empilhar, na versão iterativa)."
+    },
+    {
+      "q": "\"Menor número de movimentos do início ao fim num labirinto (cada passo custa 1).\" DFS é a melhor escolha?",
+      "options": [
+        "Sim, DFS sempre acha o menor caminho",
+        "Não: BFS explora por camadas e acha o menor caminho em grafos sem peso",
+        "Sim, se usar memoização",
+        "Não, só Dijkstra resolve"
+      ],
+      "answer": 1,
+      "why": "DFS acha *um* caminho, não necessariamente o menor. \"Menor número de passos\" sem pesos é pista de BFS. Dijkstra é para pesos diferentes."
+    }
+  ]
+}

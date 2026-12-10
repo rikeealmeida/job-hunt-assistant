@@ -1,0 +1,179 @@
+{
+  "id": "minimum-window-substring",
+  "title": "Minimum Window Substring",
+  "difficulty": "hard",
+  "pattern": "sliding-window",
+  "statement": "Given two strings `s` and `t`, return the **shortest substring** of `s` that contains every character of `t`, **including repetitions** (if `t` has two `'a'`, the window needs at least two `'a'`). Characters are case-sensitive.\n\nIf no such substring exists, return the empty string `\"\"`. If several shortest windows exist, return the one that **starts first** (leftmost).",
+  "examples": [
+    {
+      "input": "s = \"ADOBECODEBANC\", t = \"ABC\"",
+      "output": "\"BANC\""
+    },
+    {
+      "input": "s = \"a\", t = \"aa\"",
+      "output": "\"\"",
+      "explanation": "t needs two 'a' but s has only one."
+    },
+    {
+      "input": "s = \"abcab\", t = \"ab\"",
+      "output": "\"ab\"",
+      "explanation": "\"ab\", \"ba\" and \"ab\" all have length 2; the leftmost wins."
+    }
+  ],
+  "constraints": [
+    "1 <= s.length, t.length <= 10^5",
+    "s and t consist of English letters"
+  ],
+  "hints": [
+    "Padrão: **sliding window** variável (expande à direita até ficar válida, depois encolhe à esquerda enquanto continuar válida). A cada encolhida você tem um candidato a mínimo.",
+    "Conte em um Map quanto de cada caractere de t ainda falta (`need`) e mantenha um contador `missing` = total de caracteres faltantes. A janela é válida quando missing == 0 — teste O(1), sem comparar mapas inteiros.",
+    "need = contagem(t); missing = |t|; l = 0\npara r de 0 a n-1:\n  se need[s[r]] > 0: missing--\n  need[s[r]]--\n  enquanto missing == 0:\n    se r-l+1 < melhor: guardar (l, r)\n    need[s[l]]++\n    se need[s[l]] > 0: missing++\n    l++\nretorne melhor janela ou \"\""
+  ],
+  "fn": {
+    "name": "minWindow",
+    "params": [
+      {
+        "name": "s",
+        "type": "string"
+      },
+      {
+        "name": "t",
+        "type": "string"
+      }
+    ],
+    "returns": "string"
+  },
+  "compare": "exact",
+  "tests": [
+    {
+      "input": [
+        "ADOBECODEBANC",
+        "ABC"
+      ],
+      "expected": "BANC"
+    },
+    {
+      "input": [
+        "a",
+        "a"
+      ],
+      "expected": "a"
+    },
+    {
+      "input": [
+        "a",
+        "aa"
+      ],
+      "expected": ""
+    },
+    {
+      "input": [
+        "ab",
+        "b"
+      ],
+      "expected": "b"
+    },
+    {
+      "input": [
+        "aa",
+        "aa"
+      ],
+      "expected": "aa"
+    },
+    {
+      "input": [
+        "abc",
+        "d"
+      ],
+      "expected": ""
+    },
+    {
+      "input": [
+        "bba",
+        "ab"
+      ],
+      "expected": "ba",
+      "hidden": true
+    },
+    {
+      "input": [
+        "cabwefgewcwaefgcf",
+        "cae"
+      ],
+      "expected": "cwae",
+      "hidden": true
+    },
+    {
+      "input": [
+        "abcab",
+        "ab"
+      ],
+      "expected": "ab",
+      "hidden": true
+    },
+    {
+      "input": [
+        "aAbBa",
+        "Aa"
+      ],
+      "expected": "aA",
+      "hidden": true
+    },
+    {
+      "input": [
+        "dfhhacachbbhaahgbgdcagdfehggaafagddfaabaghhfbgfagegbhgbhbgbhgabheageahdfhgbeafedgaghcheaeacfadacedgdfcbdhgfchcefaehabcagbffbcgceabhchbdcedaaebchfccfgcheeccfcdabdeaefbehchbbfgccdbabgbcdhaghbagfddgfhfcgbegeebdgfhedhegbbhbhgehegbdcgdahgfgbbgcegcefhhehcceagaehfdgahgdbbdegdgfhgfgbdbebhgfgcdgfegfhhahdacafebddhehgbabcdbgcefbcfgdbabhfagefhdechcchfcgbdefedbfgdfaahgfehddedfhfgbaagfhdgdhahdfhaeechdehcdegfabefdccgebfcbeegehefeadfdfdgefaeeaecdfbffbcgebhhefafgechhfcdebdddaddchfhfaddghdafabefbhccbcgcedfhbhfgdfahhddbhdbfcbdffbgbaeghhefeadhcbdfgdbbacahheeageaechdddcaechgfaggabhagchhccgcgeebdbhfbcdcabfdfdbagcabhhdgedchhcafdfbdhbbfcaeahgacfggbgdfgcgefebhafbghhcbfadacaehfaddhehhgbdcfbfhcagdbhhcbaggdbdhfdfbhcfbf",
+        "hhgga"
+      ],
+      "expected": "gaghch",
+      "hidden": true
+    },
+    {
+      "input": [
+        "dfhhacachbbhaahgbgdcagdfehggaafagddfaabaghhfbgfagegbhgbhbgbhgabheageahdfhgbeafedgaghcheaeacfadacedgdfcbdhgfchcefaehabcagbffbcgceabhchbdcedaaebchfccfgcheeccfcdabdeaefbehchbbfgccdbabgbcdhaghbagfddgfhfcgbegeebdgfhedhegbbhbhgehegbdcgdahgfgbbgcegcefhhehcceagaehfdgahgdbbdegdgfhgfgbdbebhgfgcdgfegfhhahdacafebddhehgbabcdbgcefbcfgdbabhfagefhdechcchfcgbdefedbfgdfaahgfehddedfhfgbaagfhdgdhahdfhaeechdehcdegfabefdccgebfcbeegehefeadfdfdgefaeeaecdfbffbcgebhhefafgechhfcdebdddaddchfhfaddghdafabefbhccbcgcedfhbhfgdfahhddbhdbfcbdffbgbaeghhefeadhcbdfgdbbacahheeageaechdddcaechgfaggabhagchhccgcgeebdbhfbcdcabfdfdbagcabhhdgedchhcafdfbdhbbfcaeahgacfggbgdfgcgefebhafbghhcbfadacaehfaddhehhgbdcfbfhcagdbhhcbaggdbdhfdfbhcfbf",
+        "abcdefgh"
+      ],
+      "expected": "hcdegfab",
+      "hidden": true
+    }
+  ],
+  "solutions": {
+    "ts": "function minWindow(s: string, t: string): string {\n  // need[c] > 0: ainda faltam need[c] cópias de c; < 0: há sobra na janela\n  const need = new Map<string, number>()\n  for (const c of t) need.set(c, (need.get(c) ?? 0) + 1)\n  let missing = t.length // total de caracteres de t ainda não cobertos\n  let bestStart = 0\n  let bestLen = Infinity\n  let l = 0\n  for (let r = 0; r < s.length; r++) {\n    const c = s[r]\n    if ((need.get(c) ?? 0) > 0) missing--\n    need.set(c, (need.get(c) ?? 0) - 1)\n    // janela válida: encolhe pela esquerda enquanto continuar válida\n    while (missing === 0) {\n      if (r - l + 1 < bestLen) { // '<' estrito mantém a mais à esquerda\n        bestLen = r - l + 1\n        bestStart = l\n      }\n      const out = s[l++]\n      need.set(out, need.get(out)! + 1)\n      if (need.get(out)! > 0) missing++ // tiramos um caractere necessário\n    }\n  }\n  return bestLen === Infinity ? '' : s.slice(bestStart, bestStart + bestLen)\n}\n",
+    "dart": "String minWindow(String s, String t) {\n  // need[c] > 0: ainda faltam need[c] cópias de c; < 0: há sobra na janela\n  final need = <String, int>{};\n  for (final c in t.split('')) {\n    need[c] = (need[c] ?? 0) + 1;\n  }\n  var missing = t.length; // total de caracteres de t ainda não cobertos\n  var bestStart = 0;\n  var bestLen = -1;\n  var l = 0;\n  for (var r = 0; r < s.length; r++) {\n    final c = s[r];\n    if ((need[c] ?? 0) > 0) missing--;\n    need[c] = (need[c] ?? 0) - 1;\n    // janela válida: encolhe pela esquerda enquanto continuar válida\n    while (missing == 0) {\n      if (bestLen == -1 || r - l + 1 < bestLen) { // '<' estrito mantém a mais à esquerda\n        bestLen = r - l + 1;\n        bestStart = l;\n      }\n      final out = s[l++];\n      need[out] = need[out]! + 1;\n      if (need[out]! > 0) missing++; // tiramos um caractere necessário\n    }\n  }\n  return bestLen == -1 ? '' : s.substring(bestStart, bestStart + bestLen);\n}\n",
+    "cs": "public class Solution\n{\n    public string MinWindow(string s, string t)\n    {\n        // need[c] > 0: ainda faltam need[c] cópias de c; < 0: há sobra na janela\n        var need = new Dictionary<char, int>();\n        foreach (char c in t) need[c] = need.GetValueOrDefault(c) + 1;\n        int missing = t.Length; // total de caracteres de t ainda não cobertos\n        int bestStart = 0, bestLen = int.MaxValue;\n        int l = 0;\n        for (int r = 0; r < s.Length; r++)\n        {\n            char c = s[r];\n            if (need.GetValueOrDefault(c) > 0) missing--;\n            need[c] = need.GetValueOrDefault(c) - 1;\n            // janela válida: encolhe pela esquerda enquanto continuar válida\n            while (missing == 0)\n            {\n                if (r - l + 1 < bestLen) // '<' estrito mantém a mais à esquerda\n                {\n                    bestLen = r - l + 1;\n                    bestStart = l;\n                }\n                char gone = s[l++];\n                need[gone]++;\n                if (need[gone] > 0) missing++; // tiramos um caractere necessário\n            }\n        }\n        return bestLen == int.MaxValue ? \"\" : s.Substring(bestStart, bestLen);\n    }\n}\n"
+  },
+  "bigO": "O(|s| + |t|) time, O(σ) space",
+  "bigOWhy": "r percorre s uma vez e l só avança (no máximo |s| vezes no total); montar a contagem de t custa |t|. O Map guarda uma entrada por caractere distinto (σ).",
+  "plan": {
+    "input": {
+      "accept": [
+        "string"
+      ],
+      "nudge": "Quais são os dois parâmetros: listas de números ou sequências de caracteres?"
+    },
+    "ask": {
+      "accept": [
+        "contiguous",
+        "optimal"
+      ],
+      "nudge": "O resultado precisa ser um trecho de caracteres vizinhos de s, ou pode pular caracteres?"
+    },
+    "complexity": {
+      "accept": [
+        "O(n)"
+      ],
+      "nudge": "Checar toda substring de s é caro. Dá para cada posição de s ser incluída e descartada no máximo uma vez?"
+    },
+    "pattern": {
+      "accept": [
+        "sliding-window",
+        "two-pointers"
+      ],
+      "nudge": "Quando o trecho atual já contém tudo de t, o que acontece se você tentar tirar caracteres do começo dele?"
+    }
+  },
+  "socratic": [
+    "Você recebe s e t, com maiúsculas diferentes de minúsculas: se t tem duas letras \"a\", quantas o trecho de s precisa ter?",
+    "Pedem o menor trecho contíguo de s que cobre t (o mais à esquerda em caso de empate): como saber rapidamente se o trecho atual ainda cobre tudo?",
+    "Testar todas as substrings custa O(n²) ou mais; como avançar as duas extremidades do trecho só para frente e chegar a O(n)?"
+  ]
+}

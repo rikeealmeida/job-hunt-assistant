@@ -1,0 +1,167 @@
+{
+  "id": "valid-palindrome",
+  "title": "Valid Palindrome",
+  "difficulty": "easy",
+  "pattern": "two-pointers",
+  "statement": "A phrase is a **palindrome** if, after converting every uppercase letter to lowercase and throwing away every character that is not alphanumeric (`a-z`, `A-Z`, `0-9`), it reads the same forwards and backwards.\n\nGiven a string `s`, return `true` if it is a palindrome under this rule and `false` otherwise. An empty result (no alphanumeric characters at all) counts as a palindrome.",
+  "examples": [
+    {
+      "input": "s = \"A man, a plan, a canal: Panama\"",
+      "output": "true",
+      "explanation": "Cleaned up it becomes \"amanaplanacanalpanama\"."
+    },
+    {
+      "input": "s = \"race a car\"",
+      "output": "false",
+      "explanation": "\"raceacar\" reversed is \"racaecar\"."
+    },
+    {
+      "input": "s = \" \"",
+      "output": "true"
+    }
+  ],
+  "constraints": [
+    "0 <= s.length <= 2 * 10^5",
+    "s contains only printable ASCII characters"
+  ],
+  "hints": [
+    "Padrão: **two pointers** (convergentes). Palíndromo = comparar o i-ésimo caractere do começo com o i-ésimo do fim; dá para fazer isso sem criar uma string limpa.",
+    "Um ponteiro `l` no início e `r` no fim. Pule caracteres não alfanuméricos em cada lado; compare em minúsculas; se diferirem, não é palíndromo. Espaço O(1).",
+    "l = 0; r = n-1\nenquanto l < r:\n  enquanto l < r e s[l] não é alfanumérico: l++\n  enquanto l < r e s[r] não é alfanumérico: r--\n  se lower(s[l]) != lower(s[r]): retorne falso\n  l++; r--\nretorne verdadeiro"
+  ],
+  "fn": {
+    "name": "isPalindrome",
+    "params": [
+      {
+        "name": "s",
+        "type": "string"
+      }
+    ],
+    "returns": "bool"
+  },
+  "compare": "exact",
+  "tests": [
+    {
+      "input": [
+        "A man, a plan, a canal: Panama"
+      ],
+      "expected": true
+    },
+    {
+      "input": [
+        "race a car"
+      ],
+      "expected": false
+    },
+    {
+      "input": [
+        " "
+      ],
+      "expected": true
+    },
+    {
+      "input": [
+        ""
+      ],
+      "expected": true
+    },
+    {
+      "input": [
+        "a"
+      ],
+      "expected": true
+    },
+    {
+      "input": [
+        "0P"
+      ],
+      "expected": false
+    },
+    {
+      "input": [
+        "ab_a"
+      ],
+      "expected": true
+    },
+    {
+      "input": [
+        "No 'x' in Nixon"
+      ],
+      "expected": true,
+      "hidden": true
+    },
+    {
+      "input": [
+        "12321"
+      ],
+      "expected": true,
+      "hidden": true
+    },
+    {
+      "input": [
+        "1a2"
+      ],
+      "expected": false,
+      "hidden": true
+    },
+    {
+      "input": [
+        ".,;!"
+      ],
+      "expected": true,
+      "hidden": true
+    },
+    {
+      "input": [
+        "bYZ.!0Z,,Xc!!90!Xc!00019!,Za1c!a.!9bbZZ0!c0a0!a,,c a,.!,9Y00,.9Y..ZZaY9 c.01,X9 ! ,1.Z!!,0!XYba9Z0...c99YXb99Y9Z!,caa!9 YX!Y.09b.aZY,9Zba!,b1Y .a1ZX!.  .,,9 XZYY,!. ,c.09.XbZ9 X!Z1bc.00bba0c1X1bZ,90 99!0Y 1,01.1.0cc9c1.1c.99b.X11a.c9Zb 0bbZ Ya9cbZYZYY1a!cc! 0aYYXc.1ab9Zba01 Y 1Z!01. c!c9,1!1,1c.Zb! , 00X0Z9a,1.Y,bc.a ,!!.Y9,b,9bX 9 !a 9X!19ab,9caY!XX. 1b!9 Z0 a1aZ0c0a9Z0Ybbb9cYccY!bcY0,ca Zca.aY0bZc0ZY0baXX!  X19!90bYaZ190b1a0,XaY9 ,bX!9,!cY 01b,9X!cZ9c!X9091aa1 Y,caa1Y Y,0Z,X 9Yac.9 bYb0.bc.9Y0X 9!Z,Z,Y!.1YX,ZZX1 Za.c,a 1aa,c09..1!09b!,,b9a,1,bZ0 Z0c!!.ab1ZX1aX.a!Y,.ZXb ,Y!.XX1ZaY1.. XaX,0bY 91c9X,. ,,  cb c.bcY X9.!YX,a.,9 Y,91a0,,,aZ00Yb,911Z9!a.XaY091Za0XZb !a.X.0bXXcZYb,,ba10!a !,ZYXb1XZaZ9!Xb!  1!b,1 bbaa0Z.b!ca!1aY ,0bb,a9aY00b !0X !, a101!0  bZ,,!a19Z Xbba .b !X c,9YZ01. 1cXc!aacY 09,!ZY 9!cc1Y ZYZa9 ,,caX99a0ZXX,X!bZX,1..1 .Z  Z Y0Zcb1!a1Xa,X.X1 XX1.!Z!.0X0caZabZa9bcY1X, !ZaaXXYcXY.cZ9XcXacYba,c0,!bZXY1XZ!Z,c9! 0.bbcc!XX90.ZZ 0,Xa!  X9Y!cZXa,!Yc9 1X.b!1!, bc90!,!9Z191cZ.Z9.1.11Y 0,! ,aXXX1X0XY00 cZY9bc!bY19ZX a19 Z01100Z!1ZY0ac1XY,bZbY999,b!YXbbbZa9XZX,ZYY.!,YX. c!..9Ya!YYZ!00 !,a1,9!c0XX..X1X9 !9!1.1Z!bZX0!.0X119aZc cY.a1!,ZZX00,!0!!.9YZ a !accZ ,!   00X0b90X1bZ 1,Ybcb,9ca. 1acXb0YXXY,9b1aZ9acZ00cbc901.b0XcXY0.,1c  Y X9.,1YXac1b0 !X9Z 111 a.bY,1Z..!Y0 !c0Xc .010,c. b0.aXcY,9Y,b...X10!9bZb!b9!!Z01cYX9a1ab,.,.10Z.0X0aaYb.cZ,.111bb9,X.1c1Ycca bcYb9.0cb,!a,Yc1ZcX.a,9X1.a,!9,,.,b0.Y1a aa!0!XXZXXba0aaZX,,bXb!,c.ca09bZZ9,X X900bXXbZZca0,Za0X1Xb,Y, ZabX0Y! 1b.9! cYb Z,.0,!.cZc,!.Z,1bZa  109,.X9 .aXa !bYX.0!X bacZ1YXc0X,aX. 1.ZcYZ,!!a9!0,Y!aX.ZZXX9a,X!,..X 09Zc1,ab1bXa,cXcbc 9!XX9b0.1Yc.XX0c XYY 1,XY!1bZ00c1109 .0!c!1a!00b!Y 9c9.cY01Y1Y09 1bZc.1XcXaa9..Z1000.Z01Y, b0ab0 cX!0Y!!.Z9.1,.Z.a,00.XX1aZ,.,a.,,cY 1,cYX  ,cab!b,.00. b9X0c0Y.Y99,0 Y.0!.bb, !!ZcY.X.0.Yac1abb!.090,Y.0ccZc.cX1c9b1 XcXa.c!!XY01, b,cbYb0bYbZa X11,!baaY!a, !abX9!a0 9!Y11!Z 0ZZ,ZZXZ,00 aZZ!ba1.0.ca b9Y.!XZ1 ,,190,Xa,Za,Za!.Z,1X 10. !bZ01,.b.0Y X.c9 !.9ac1!bY,91c1b1,9XXXc!,.bb0.acZ0!YX.Y,1,b,c9,.1b!.ZX ! b,Z0....0,,!90!XXYbYbbbZ. X.b ZcZ0 .aYa 9X00Z!Z!,!c9,  Xb0a91ZcYX1,1c Yc.,!.a ZY9.bY. 1,X1Y.0a!Zc.X.!X..a!c1.0Y,ca90Z0,1Z!00b9.YY.X.90bcZ!! !a.Y1,c c1.1YcXX!.X.,aZ. b,!c00,cabZ1cab9,Z 0c,.0XabX01Y. c,.0!.!,,b!1,0Y,,1Zabbbb1,,9Xa   1Y..b! c01,.0Y cbZb.!9c0.a099!!91b9 9.!,b!!X,bc .ca91!Zbac X,cb9Y!abb9YZ9c0,aXYa9!Y,91c 1.Z9Z 99X.b,aXaXcYXc 9X ZYc. 0b9YY0,c01bY,0.c9Xb,.Y,.,X.Z ,,9 c0cZ!00a XbYb9b,90bZ,bZZ!Yc!XYab0X0b!bc9.Y !1b9Z. Y9Y bacZ!0cZ!.,!99 01 cYa,9.c,cc0 .Ya.,Z.!X, 0.1c1Z!19YY09.XY,bY0!Zb,bb.Xbc ab.Y91!a0,9.c119,,9.b0a X.a.0.9.ZX.,9, a 1c,!9XcbZc9Za010cZbZ,X9!bYY1YYXa., 0XY,9a1 1aZa 1ZYZbaZ.c0Zab01Xb99c0b1ac!,YX10ZYZ0c9!Yb1,1ccZ.0aZ.XbXYac00.Zac,X1,Yb0191!,.cZ!!!09..0cbb!accZ9a!,Xa,Z0 .a01YY1b!0X c.9cXY!bY.X,0X1.!!b..9 cX ,,cXbc0aYXc0a Xba009Y.,XXZ01a90,aYbYZYZ.0XZacaaa,.ZXY1Y b0cY1ZZYbb,a,9!cZZ.!Z.! 9 ZX,YX 0bbc,. ba ,XX.1bb9 ZY.1!X9.cacX09.Y!9ZZ1,.b0b1099!ac Y.cYa a!.X.01,99bc1!909!00 YXcac X .a!919..9YYXY.Y9bcXa9XYa,cYcY!a,XX9ba,Z, ZZb.9Y.c0 YZa,aZX.YcYa9,!! b...0,Y,, 9X1XZYX ,!!0c1X..0Zc1b1c1ccX 1.c,YaYcc0, Xbcb0X1,0b.9c.!!a b00aba!,acX!bYc, a!a!b9.Z.bXc1! 1cYZ1cXa9.Y,9baab9Yb90caXaX00cZ,YX,0,.b1cbXbYZb ZbZba cc09Z c,0c,,Y YZbY1,ZY!.!b!ac!,cZc01.!!1bb 0.YcbZcc!0ZZ101.0 !,Zc!,X009199199X0b .09 !.!.X.bXZaXaZ91cbaZZ!cY1c90XXXa.cb..c0.a.0Za.b, b1 cacZcbXba 0c!c1.c.9.Y10.Z1!,.aYbca,a !c9ca00,19.Y 9Y.X0cYb90c.X0 aX0c.9 b.11Z,,00ca!Z,0XYbbbZ !ZaXYc9bbX a!YX9X,aXYb  a !1aaZbYaZ!Y09XZ!0.Zc.,bZ0.9b9!!ca !01 aYcc,1b,b.XX!,,c!.c99. ,9!Z1!cZYZ 0a.!,0XX  bc ,1b!ac!Y9!!b1b1ZcYcbY ZZbbc.!1Y1Y!1,cb 1aZY00 ,c1Z9 ZZb,091Y,a ,a.!X.9acbY0c 0bX01,bZ11,91bbc.b0!0X0ZbZZ 1X..1bY1a9c1c,XZ a !0a!Z!01XaXa!,0YY,cbcbY0bY.109X,Ycab0Z!YcXZ0119.!c.0Z. 0a9! Xb.,  cZ,....Zac1c1Zb!,0Y9.a1c,1, baX.X0.9!c 0XZXX, aZZaYY9b.1,100ZZ909!Zbc10Zc9 c900Y,.,0,Y. bb!bb,a 0b1.! 9b,19 !a,Y0XX!190bX1bZ!10,.!.0aZ!X9YY,YY!0,Xa0aaac!Z9. ZZc 0X90X ,0a! 0c,0.c0Z9c0Xb.!c9b, !0!,Y9cZXbba0a,! ca .9b 0a..c1,,!ZcX,XYX9X.!!!0!Y,aYbc,a, bb1 bbcYYcbb1ZX0b1!a0b1,bX,00Z,1!ccYac, , abZZ1  9ac9.YbX a9a99!cXZbXaZcXb..cYY1XbZ.9,Y1.!1090XYcX,.Y0b !! Yc!X.1010 .YZ b 00X ZZ,b1ca9Y 0Y ,9Z0abc!Z0!cZXbX,ZZc!ZbaZ.a.ZX1 !ZX9b0Y X9Xb9Y. !,b ,0,!0ZZXXa!11aY0bb1c Z 0X aYa,! a1Yc0a99aZ,ab1b!0.YYZ!Z0b9!Z1 a0Y.11,bZ baXaacbZ..0XcbX.!Z9a.aY!abaYbYZ. !!0Y.cc 1bcZc! 0,1,b99X 1,1YZ!.1XbY!Y.bZ9X,,.X.bb1aXa,X10X1bZX !99Z!Y.1,c9bcXZ01 9X!0XbY0c,Y ,bc1b.bXa1cYa1,91ZYb9bZ0Xc0909Za1YZba,0.0XYX0c Y9 190b,a,XbXbaa YXb9bYX ..000bX..Y1Xc!XZ,Y. Y.abc9. 1.Y.XcZ,bccZ1ca,10ZacYbc,!a Z1 a1X1baa ,YX99c!c!bbY!.Z11.Z9Y,1YZ1aZY.Z9!, 1bY,9.,ac0X,cZ1aX ..0ZX.bX0,bY,,919cY,ZZ0 0YYXa 9.Z b0!1 !!ZYba1,c1,c9Y 9,cY1Yb!Ya1aXY ba1Ya0Z,aaYcZY!9,!9cb.Yc.X0 bYXa1ZX!,,000bYY Yc 0,Z! c,!XYc09XYYbY ,19c0!0bc91.Z9,.Z1Z01001a9a!0b!c Y!X 9Zc 9 Ya!0c0,a1!!91abaY,bZ bY 1.Zab. ,9..a.X9c9.1cX,,cY,Y.a!1 .Xbbac b9bXXb1a910abY01cX9Y ,1, b0c,acc.,Xc9..9X11YY,b 1Z,Y00.!b100caY1b 0a Ya,,, 1aZc1.1YacZ99XZ.909bc,cZ,. Z1.!cY!!,Y0b,101 ,c .9!,9Yc.Z  Z  0baa.cXb,b1,1Z!X!!.!Xbc.0!0ba Yba.b1!Z ,acZb.10c, 9XXY11,YXX.c09!!Xb a,,bXa!caZ!0 9bZc,..,91XX 19ZZ 9c!b10,0b bc!9YbBy9!CB B0,01B!C9 zz91 xx19,..,CzB9 0!zAC!AxB,,A Bx!!90C.xxy,11yxx9 ,C01.BzCA, z!1B.ABy AB0!0.CBx!.!!x!z1,1B,BxC.AAB0  z  z.Cy9,!9. C, 101,B0y,!!yC!.1z .,zC,CB909.zx99zCAy1.1CzA1 ,,,Ay A0 B1yAC001B!.00y,z1 B,yy11x9..9Cx,.CCA,C0B ,1, y9xC10yBA019A1BxxB9B CABBx. 1!A.y,yC,,xC1.9C9x.A..9, .BAz.1 yB zB,yABA19!!1A,0C0!Ay 9 Cz9 x!y C!B0!A9A10010z1z.,9z.19CB0!0C91, yByyx90Cyx!,C !z,0 Cy yyB000,,!xz1AxyB 0x.Cy.BC9!,9!yzCyAA,z0Ay1AB yxA1Ay!By1yC,9 y9C,1C,1AByz!! 1!0B z.9 Axyy0 0zz,yC919,,yB,0xB.xz0.. xA1zC,x0CA,.9,yB1 ,!9z.yzA1zy1,y9z.11z.!yBB!C!C99xy, AAB1x1A 1z A!,CByCAz01,AC1zCCB,zCx.y.1 .9CBA.y .y,zx!Cx1y..xB000.. xyB9Bxy AABxBx,A,B091 9y C0xyx0.0,ABzy1Az9090Cx0zB9Byz19,1AyC1AxB.B1CB, y,C0yBx0!x9 10zxCB9C,1.y!z99! xzB1x01x,AxA1BB.x.,,x9zB.y!yBx1.!zy1,1 x99B,1,0 !CzCB1 CC.y0!! .zyByABA!yA.A9z!.xBCx0..zBCAAxAB zB,11.y0A 1z!9B0z!zyy.0!B1BA,zA99A0Cy1A !,AyA x0 z C1BB0yA11!Axxzz0!,0, B,! .y9Bx9x y0B9xz! 1xz.A.zABz!Czz,xBxzC!0z!CBA0z9, y0 y9AC1B,zz x00 B zy. 0101.x!Cy !! B0y.,xCyx0901!.1y,9.zBx1yyC..BxCzAxBzxC!99A9A xBy.9CA9  1zzBA , ,CAyCC!1,z00,xB,1B0A!1B0xz1BBCyyCBB 1BB ,A,CByA,y!0!!!.x9xyx,xCz!,,1C..A0 B9. AC !,A0ABBxzC9y,!0! ,B9C!.Bx0C9z0C.0,C0 !A0, x09x0 Czz .9z!CAAA0Ax,0!yy,yy9x!zA0.!.,01!zB1xB091!xx0y,A! 91,B9 !.1B0 A,BB!BB .y,0,.,y009C 9Cz01CBz!909zz001,1.B9yyAzzA ,xxzx0 C!9.0x.xAB ,1,C1A.9y0,!Bz1C1CAz....,zC  ,.Bx !9A0 .z0.C!.9110zxCy!z0BACy,x901.yB0yBCBC,yy0,!AxAx10!z!A0! A zx,C1C9A1yB1..x1 zzBz0x0!0B.CBB19,11zB,10xB0 C0yBCA9.x!.A, A,y190,Bzz 9z1C, 00yzA1 BC,1!y1y1!.CBBzz yBCyCz1B1B!!9y!CA!B1, CB  xx0,!.A0 zyzC!1z!9, .99C.!C,,!xx.B,B1,CCyA 10! AC!!9B9.0zB,.Cz.0!zx90y!zAyBzAA1! A  ByxA,x9xy!A xBB9CyxAz! zBBByx0,z!AC00,,z11.B 9.C0xA 0x.C09ByC0x.y9 y.91,00AC9C! A,ACByA.,!1z.01y.9.C.1C!C0 ABxBCzCAC 1B ,B.Az0.A.0C..BC.Axxx09C1yC!zzABC19zAxAzxB.x.!.! 90. B0x991991900x,!Cz,! 0.101zz0!CCzBCy.0 BB1!!.10CzC,!CA!B!.!yz,1yBzy y,,C0,C z90CC ABzBz BzyBxBC1B.,0,xy,zC00xAxAC09By9BAAB9,y.9AxC1zyC1 !1CxB.z.9B!A!A ,CyB!xCA,!ABA00B A!!.C9.B0,1x0BCBx ,0CCyAy,C.1 xCC1C1B1Cz0..x1C0!!, xyzx1x9 ,,y,0...B !!,9AyCy.xzA,Azy 0C.y9.Bzz ,z,AB9xx,A!yCyC,Ayx9AxCB9y.yxyy9..919!A. x CACxy 00!909!1CB99,10.x.!A AyC.y CA!9901B0B.,1zz9!y.90xCAC.9x!1.yz 9BB1.xx, AB .,CBB0 xy,xz 9 !.z!.zzC!9,A,BByzz1yC0B y1yxz.,AAACAzx0.zyzyByA,09A10zxx,.y900ABx A0CxyA0CBxC,, xC 9..B!!.1x0,x.yB!yxC9.C x0!B1yy10A. 0z,Ax,!A9zCCA!BBC0..90!!!zC.,!1910By,1x,CAz.00CAyxBx.zA0.zCC1,1By!9C0zyz01xy,!CA1B0C99Bx10BAz0C.zABzyz1 AzA1 1A9,yx0 ,.Axyy1yyB!9x,zBzC010Az9CzBCx9!,C1 A ,9,.xz.9.0.A.x A0B.9,,911C.9,0A!19y.BA CBx.BB,Bz!0yB,yx.90yy91!z1C1.0 ,x!.z,.Ay. 0CC,C.9,AyC 10 99!,.!zC0!zCAB y9y .z9B1! y.9CB!B0x0BAyx!Cy!zzB,zB09,B9ByBx A00!zC0C 9,, z.x,.,y.,Bx9C.0,yB10C,0yy9B0 .Cyz x9 CxyCxAxA,B.x99 z9z.1 C19,y!9AyxA,0C9zy9BBA!y9BC,x CABz!19AC. CB,x!!B,!.9 9B19!!990A.0C9!.BzBC y0.,10C !B..y1   Ax9,,1BBBBAz1,,y0,1!B,,!.!0.,C .y10xBAx0.,C0 z,9BAC1zBAC,00C!,B .zA,.x.!xxCy1.1C C,1y.A! !!zCB09.x.yy.9B00!z1,0z09AC,y0.1C!A..x!.x.Cz!A0.y1x,1 .yB.9yz A.!,.Cy C1,1xyCz19A0Bx  ,9C!,!z!z00x9 AyA. 0zCz B.x .zBBByByxx!09!,,0....0z,B ! xz.!B1.,9C,B,1,y.xy!0zCA.0BB.,!Cxxx9,1B1C19,yB!1CA9.! 9C.x y0.B.,10zB! .01 x1,z.!Az,Az,Ax,091,, 1zx!.y9B AC.0.1AB!zzA 00,zxzz,zz0 z!11y!9 0A!9xBA! ,A!yAAB!,11x AzByB0ByBC,B ,10yx!!C.AxCx 1B9C1xC.CzCC0.y,090.!BBA1CAy.0.x.yCz!! ,BB.!0.y 0,99y.y0C0x9B .00.,B!BAC,  xyC,1 yC,,.A,.,zA1xx.00,A.z.,1.9z.!!y0!xC 0BA0B ,y10z.0001z..9AAxCx1.CzB1 90y1y10yC.9C9 y!B00!A1!C!0. 9011C00zB1!yx,1 yyx C0xx.Cy1.0B9xx!9 CBCxC,AxB1BA,1Cz90 x..,!x,A9xxzz.xA!y,0!9A!!,zyCz.1 .xA,x0Cxy1zCAB x!0.xyB! AxA. 9x.,901  AzB1,z.!,CzC.!,0.,z ByC !9.B1 !y0xBAz ,y,Bx1x0Az,0ACzzBxxB009x x,9zzB90AC.C,!BxB,,xzAA0ABxxzxx!0!AA A1y.0B,.,,9!,A.1x9,A.xCz1Cy,A!,BC0.9ByCB ACCy1C1.x,9BB111.,zC.ByAA0x0.z01.,.,BA1A9xyC10z!!9B!BzB9!01x...B,y9,yCxA.0B .C,010. Cx0C! 0y!..z1,yB.A 111 z9x! 0B1CAxy1,.9x y  C1,.0yxCx0B.109CBC00zCA9zA1B9,yxxy0BxCA1 .AC9,BCBy,1 zB1x09B0x00   !, zCCA! A zy9.!!0!,00xzz,!1A.yC CzA911x0.!0xzB!z1.1!9! 9x1x..xx0C!9,1A,! 00!zyy!Ay9..!C .xy,!.yyz,xzx9AzBBBxy!B,999yBzB,yx1CA0yz1!z00110z 91A xz91yB!CB9yzC 00yx0x1xxxA, !,0 y11.1.9z.zC191z9!,!09CB ,!1!B.x1 9Cy!,AxzC!y9x  !Ax,0 zz.09xx!CCBB.0 !9C,z!zx1yxzB!,0C,AByCAxCx9zC.yxCyxxAAz! ,x1yCB9AzBAzAC0x0.!z!.1xx 1x.x,Ax1A!1BCz0y z  z. 1..1,xzB!x,xxz0A99xAC,, 9Azyz y1CC!9 yz!,90 yCAA!CxC1 .10zy9,C x! B. ABBx z91A!,,zB  0!101A ,! x0! B00yA9A,BB0, yA1!AC!B.z0AABB 1,B!1  !Bx!9zAzx1Bxyz,! A!01AB,,ByzCxxB0.x.A! Bzx0Az190yAx.A!9z119,By00zA,,,0A19,y 9,.A,xy!.9x yCB.C BC  ,, .,x9C19 yB0,xAx ..1yAz1xx.!y, Bxz.,y!A.xA1xz1BA.!!C0z 0zB,1,A9B,,!B90!1..90C,AA1 A,C.Az 1xzz,xy1.!y,z,z!9 x0y9.CB.0ByB 9.CAy9 x,z0,y y1AAC,y 1AA1909x!C9zC!x9,B10 yC!,9!xB, 9yAx,0A1B091zAyB09!91x  !xxAB0yz0CzB0yA.ACz AC,0yCB!yCCyC9BBBy0z9A0C0zA1A 0z 9!B1 .xx!yAC9,BA91!x9 A! 9 xB9,B,9y.!!, A.CB,y.1,A9z0x00 , !Bz.C1,1!1,9C!C .10!z1 y 10ABz9BA1.CxyyA0 !CC!A1yyzyzBC9Ay zBB0 Bz9C.A11x.B99.C1.1C9CC0.1.10,1 y0!99 09,zB1x1C0ABB00.CB1z!x 9zBx.90.C, .!,yyzx 9,,.  .!xz1A. y1B,!ABz9,yzA.B90.y!xy 9!AAC,!z9y99Bxy99C...0z9AByx!0,!!z.1, ! 9x,10.C 9yAzz..y9.,00y9,!.,A C,,A!0A0C!0zzBB9!.A!C1Az,!91000!Cx!09!!Cx,,z0!.zyB"
+      ],
+      "expected": true,
+      "hidden": true
+    },
+    {
+      "input": [
+        "bYZ.!0Z,,Xc!!90!Xc!00019!,Za1c!a.!9bbZZ0!c0a0!a,,c a,.!,9Y00,.9Y..ZZaY9 c.01,X9 ! ,1.Z!!,0!XYba9Z0...c99YXb99Y9Z!,caa!9 YX!Y.09b.aZY,9Zba!,b1Y .a1ZX!.  .,,9 XZYY,!. ,c.09.XbZ9 X!Z1bc.00bba0c1X1bZ,90 99!0Y 1,01.1.0cc9c1.1c.99b.X11a.c9Zb 0bbZ Ya9cbZYZYY1a!cc! 0aYYXc.1ab9Zba01 Y 1Z!01. c!c9,1!1,1c.Zb! , 00X0Z9a,1.Y,bc.a ,!!.Y9,b,9bX 9 !a 9X!19ab,9caY!XX. 1b!9 Z0 a1aZ0c0a9Z0Ybbb9cYccY!bcY0,ca Zca.aY0bZc0ZY0baXX!  X19!90bYaZ190b1a0,XaY9 ,bX!9,!cY 01b,9X!cZ9c!X9091aa1 Y,caa1Y Y,0Z,X 9Yac.9 bYb0.bc.9Y0X 9!Z,Z,Y!.1YX,ZZX1 Za.c,a 1aa,c09..1!09b!,,b9a,1,bZ0 Z0c!!.ab1ZX1aX.a!Y,.ZXb ,Y!.XX1ZaY1.. XaX,0bY 91c9X,. ,,  cb c.bcY X9.!YX,a.,9 Y,91a0,,,aZ00Yb,911Z9!a.XaY091Za0XZb !a.X.0bXXcZYb,,ba10!a !,ZYXb1XZaZ9!Xb!  1!b,1 bbaa0Z.b!ca!1aY ,0bb,a9aY00b !0X !, a101!0  bZ,,!a19Z Xbba .b !X c,9YZ01. 1cXc!aacY 09,!ZY 9!cc1Y ZYZa9 ,,caX99a0ZXX,X!bZX,1..1 .Z  Z Y0Zcb1!a1Xa,X.X1 XX1.!Z!.0X0caZabZa9bcY1X, !ZaaXXYcXY.cZ9XcXacYba,c0,!bZXY1XZ!Z,c9! 0.bbcc!XX90.ZZ 0,Xa!  X9Y!cZXa,!Yc9 1X.b!1!, bc90!,!9Z191cZ.Z9.1.11Y 0,! ,aXXX1X0XY00 cZY9bc!bY19ZX a19 Z01100Z!1ZY0ac1XY,bZbY999,b!YXbbbZa9XZX,ZYY.!,YX. c!..9Ya!YYZ!00 !,a1,9!c0XX..X1X9 !9!1.1Z!bZX0!.0X119aZc cY.a1!,ZZX00,!0!!.9YZ a !accZ ,!   00X0b90X1bZ 1,Ybcb,9ca. 1acXb0YXXY,9b1aZ9acZ00cbc901.b0XcXY0.,1c  Y X9.,1YXac1b0 !X9Z 111 a.bY,1Z..!Y0 !c0Xc .010,c. b0.aXcY,9Y,b...X10!9bZb!b9!!Z01cYX9a1ab,.,.10Z.0X0aaYb.cZ,.111bb9,X.1c1Ycca bcYb9.0cb,!a,Yc1ZcX.a,9X1.a,!9,,.,b0.Y1a aa!0!XXZXXba0aaZX,,bXb!,c.ca09bZZ9,X X900bXXbZZca0,Za0X1Xb,Y, ZabX0Y! 1b.9! cYb Z,.0,!.cZc,!.Z,1bZa  109,.X9 .aXa !bYX.0!X bacZ1YXc0X,aX. 1.ZcYZ,!!a9!0,Y!aX.ZZXX9a,X!,..X 09Zc1,ab1bXa,cXcbc 9!XX9b0.1Yc.XX0c XYY 1,XY!1bZ00c1109 .0!c!1a!00b!Y 9c9.cY01Y1Y09 1bZc.1XcXaa9..Z1000.Z01Y, b0ab0 cX!0Y!!.Z9.1,.Z.a,00.XX1aZ,.,a.,,cY 1,cYX  ,cab!b,.00. b9X0c0Y.Y99,0 Y.0!.bb, !!ZcY.X.0.Yac1abb!.090,Y.0ccZc.cX1c9b1 XcXa.c!!XY01, b,cbYb0bYbZa X11,!baaY!a, !abX9!a0 9!Y11!Z 0ZZ,ZZXZ,00 aZZ!ba1.0.ca b9Y.!XZ1 ,,190,Xa,Za,Za!.Z,1X 10. !bZ01,.b.0Y X.c9 !.9ac1!bY,91c1b1,9XXXc!,.bb0.acZ0!YX.Y,1,b,c9,.1b!.ZX ! b,Z0....0,,!90!XXYbYbbbZ. X.b ZcZ0 .aYa 9X00Z!Z!,!c9,  Xb0a91ZcYX1,1c Yc.,!.a ZY9.bY. 1,X1Y.0a!Zc.X.!X..a!c1.0Y,ca90Z0,1Z!00b9.YY.X.90bcZ!! !a.Y1,c c1.1YcXX!.X.,aZ. b,!c00,cabZ1cab9,Z 0c,.0XabX01Y. c,.0!.!,,b!1,0Y,,1Zabbbb1,,9Xa   1Y..b! c01,.0Y cbZb.!9c0.a099!!91b9 9.!,b!!X,bc .ca91!Zbac X,cb9Y!abb9YZ9c0,aXYa9!Y,91c 1.Z9Z 99X.b,aXaXcYXc 9X ZYc. 0b9YY0,c01bY,0.c9Xb,.Y,.,X.Z ,,9 c0cZ!00a XbYb9b,90bZ,bZZ!Yc!XYab0X0b!bc9.Y !1b9Z. Y9Y bacZ!0cZ!.,!99 01 cYa,9.c,cc0 .Ya.,Z.!X, 0.1c1Z!19YY09.XY,bq0!Zb,bb.Xbc ab.Y91!a0,9.c119,,9.b0a X.a.0.9.ZX.,9, a 1c,!9XcbZc9Za010cZbZ,X9!bYY1YYXa., 0XY,9a1 1aZa 1ZYZbaZ.c0Zab01Xb99c0b1ac!,YX10ZYZ0c9!Yb1,1ccZ.0aZ.XbXYac00.Zac,X1,Yb0191!,.cZ!!!09..0cbb!accZ9a!,Xa,Z0 .a01YY1b!0X c.9cXY!bY.X,0X1.!!b..9 cX ,,cXbc0aYXc0a Xba009Y.,XXZ01a90,aYbYZYZ.0XZacaaa,.ZXY1Y b0cY1ZZYbb,a,9!cZZ.!Z.! 9 ZX,YX 0bbc,. ba ,XX.1bb9 ZY.1!X9.cacX09.Y!9ZZ1,.b0b1099!ac Y.cYa a!.X.01,99bc1!909!00 YXcac X .a!919..9YYXY.Y9bcXa9XYa,cYcY!a,XX9ba,Z, ZZb.9Y.c0 YZa,aZX.YcYa9,!! b...0,Y,, 9X1XZYX ,!!0c1X..0Zc1b1c1ccX 1.c,YaYcc0, Xbcb0X1,0b.9c.!!a b00aba!,acX!bYc, a!a!b9.Z.bXc1! 1cYZ1cXa9.Y,9baab9Yb90caXaX00cZ,YX,0,.b1cbXbYZb ZbZba cc09Z c,0c,,Y YZbY1,ZY!.!b!ac!,cZc01.!!1bb 0.YcbZcc!0ZZ101.0 !,Zc!,X009199199X0b .09 !.!.X.bXZaXaZ91cbaZZ!cY1c90XXXa.cb..c0.a.0Za.b, b1 cacZcbXba 0c!c1.c.9.Y10.Z1!,.aYbca,a !c9ca00,19.Y 9Y.X0cYb90c.X0 aX0c.9 b.11Z,,00ca!Z,0XYbbbZ !ZaXYc9bbX a!YX9X,aXYb  a !1aaZbYaZ!Y09XZ!0.Zc.,bZ0.9b9!!ca !01 aYcc,1b,b.XX!,,c!.c99. ,9!Z1!cZYZ 0a.!,0XX  bc ,1b!ac!Y9!!b1b1ZcYcbY ZZbbc.!1Y1Y!1,cb 1aZY00 ,c1Z9 ZZb,091Y,a ,a.!X.9acbY0c 0bX01,bZ11,91bbc.b0!0X0ZbZZ 1X..1bY1a9c1c,XZ a !0a!Z!01XaXa!,0YY,cbcbY0bY.109X,Ycab0Z!YcXZ0119.!c.0Z. 0a9! Xb.,  cZ,....Zac1c1Zb!,0Y9.a1c,1, baX.X0.9!c 0XZXX, aZZaYY9b.1,100ZZ909!Zbc10Zc9 c900Y,.,0,Y. bb!bb,a 0b1.! 9b,19 !a,Y0XX!190bX1bZ!10,.!.0aZ!X9YY,YY!0,Xa0aaac!Z9. ZZc 0X90X ,0a! 0c,0.c0Z9c0Xb.!c9b, !0!,Y9cZXbba0a,! ca .9b 0a..c1,,!ZcX,XYX9X.!!!0!Y,aYbc,a, bb1 bbcYYcbb1ZX0b1!a0b1,bX,00Z,1!ccYac, , abZZ1  9ac9.YbX a9a99!cXZbXaZcXb..cYY1XbZ.9,Y1.!1090XYcX,.Y0b !! Yc!X.1010 .YZ b 00X ZZ,b1ca9Y 0Y ,9Z0abc!Z0!cZXbX,ZZc!ZbaZ.a.ZX1 !ZX9b0Y X9Xb9Y. !,b ,0,!0ZZXXa!11aY0bb1c Z 0X aYa,! a1Yc0a99aZ,ab1b!0.YYZ!Z0b9!Z1 a0Y.11,bZ baXaacbZ..0XcbX.!Z9a.aY!abaYbYZ. !!0Y.cc 1bcZc! 0,1,b99X 1,1YZ!.1XbY!Y.bZ9X,,.X.bb1aXa,X10X1bZX !99Z!Y.1,c9bcXZ01 9X!0XbY0c,Y ,bc1b.bXa1cYa1,91ZYb9bZ0Xc0909Za1YZba,0.0XYX0c Y9 190b,a,XbXbaa YXb9bYX ..000bX..Y1Xc!XZ,Y. Y.abc9. 1.Y.XcZ,bccZ1ca,10ZacYbc,!a Z1 a1X1baa ,YX99c!c!bbY!.Z11.Z9Y,1YZ1aZY.Z9!, 1bY,9.,ac0X,cZ1aX ..0ZX.bX0,bY,,919cY,ZZ0 0YYXa 9.Z b0!1 !!ZYba1,c1,c9Y 9,cY1Yb!Ya1aXY ba1Ya0Z,aaYcZY!9,!9cb.Yc.X0 bYXa1ZX!,,000bYY Yc 0,Z! c,!XYc09XYYbY ,19c0!0bc91.Z9,.Z1Z01001a9a!0b!c Y!X 9Zc 9 Ya!0c0,a1!!91abaY,bZ bY 1.Zab. ,9..a.X9c9.1cX,,cY,Y.a!1 .Xbbac b9bXXb1a910abY01cX9Y ,1, b0c,acc.,Xc9..9X11YY,b 1Z,Y00.!b100caY1b 0a Ya,,, 1aZc1.1YacZ99XZ.909bc,cZ,. Z1.!cY!!,Y0b,101 ,c .9!,9Yc.Z  Z  0baa.cXb,b1,1Z!X!!.!Xbc.0!0ba Yba.b1!Z ,acZb.10c, 9XXY11,YXX.c09!!Xb a,,bXa!caZ!0 9bZc,..,91XX 19ZZ 9c!b10,0b bc!9YbBy9!CB B0,01B!C9 zz91 xx19,..,CzB9 0!zAC!AxB,,A Bx!!90C.xxy,11yxx9 ,C01.BzCA, z!1B.ABy AB0!0.CBx!.!!x!z1,1B,BxC.AAB0  z  z.Cy9,!9. C, 101,B0y,!!yC!.1z .,zC,CB909.zx99zCAy1.1CzA1 ,,,Ay A0 B1yAC001B!.00y,z1 B,yy11x9..9Cx,.CCA,C0B ,1, y9xC10yBA019A1BxxB9B CABBx. 1!A.y,yC,,xC1.9C9x.A..9, .BAz.1 yB zB,yABA19!!1A,0C0!Ay 9 Cz9 x!y C!B0!A9A10010z1z.,9z.19CB0!0C91, yByyx90Cyx!,C !z,0 Cy yyB000,,!xz1AxyB 0x.Cy.BC9!,9!yzCyAA,z0Ay1AB yxA1Ay!By1yC,9 y9C,1C,1AByz!! 1!0B z.9 Axyy0 0zz,yC919,,yB,0xB.xz0.. xA1zC,x0CA,.9,yB1 ,!9z.yzA1zy1,y9z.11z.!yBB!C!C99xy, AAB1x1A 1z A!,CByCAz01,AC1zCCB,zCx.y.1 .9CBA.y .y,zx!Cx1y..xB000.. xyB9Bxy AABxBx,A,B091 9y C0xyx0.0,ABzy1Az9090Cx0zB9Byz19,1AyC1AxB.B1CB, y,C0yBx0!x9 10zxCB9C,1.y!z99! xzB1x01x,AxA1BB.x.,,x9zB.y!yBx1.!zy1,1 x99B,1,0 !CzCB1 CC.y0!! .zyByABA!yA.A9z!.xBCx0..zBCAAxAB zB,11.y0A 1z!9B0z!zyy.0!B1BA,zA99A0Cy1A !,AyA x0 z C1BB0yA11!Axxzz0!,0, B,! .y9Bx9x y0B9xz! 1xz.A.zABz!Czz,xBxzC!0z!CBA0z9, y0 y9AC1B,zz x00 B zy. 0101.x!Cy !! B0y.,xCyx0901!.1y,9.zBx1yyC..BxCzAxBzxC!99A9A xBy.9CA9  1zzBA , ,CAyCC!1,z00,xB,1B0A!1B0xz1BBCyyCBB 1BB ,A,CByA,y!0!!!.x9xyx,xCz!,,1C..A0 B9. AC !,A0ABBxzC9y,!0! ,B9C!.Bx0C9z0C.0,C0 !A0, x09x0 Czz .9z!CAAA0Ax,0!yy,yy9x!zA0.!.,01!zB1xB091!xx0y,A! 91,B9 !.1B0 A,BB!BB .y,0,.,y009C 9Cz01CBz!909zz001,1.B9yyAzzA ,xxzx0 C!9.0x.xAB ,1,C1A.9y0,!Bz1C1CAz....,zC  ,.Bx !9A0 .z0.C!.9110zxCy!z0BACy,x901.yB0yBCBC,yy0,!AxAx10!z!A0! A zx,C1C9A1yB1..x1 zzBz0x0!0B.CBB19,11zB,10xB0 C0yBCA9.x!.A, A,y190,Bzz 9z1C, 00yzA1 BC,1!y1y1!.CBBzz yBCyCz1B1B!!9y!CA!B1, CB  xx0,!.A0 zyzC!1z!9, .99C.!C,,!xx.B,B1,CCyA 10! AC!!9B9.0zB,.Cz.0!zx90y!zAyBzAA1! A  ByxA,x9xy!A xBB9CyxAz! zBBByx0,z!AC00,,z11.B 9.C0xA 0x.C09ByC0x.y9 y.91,00AC9C! A,ACByA.,!1z.01y.9.C.1C!C0 ABxBCzCAC 1B ,B.Az0.A.0C..BC.Axxx09C1yC!zzABC19zAxAzxB.x.!.! 90. B0x991991900x,!Cz,! 0.101zz0!CCzBCy.0 BB1!!.10CzC,!CA!B!.!yz,1yBzy y,,C0,C z90CC ABzBz BzyBxBC1B.,0,xy,zC00xAxAC09By9BAAB9,y.9AxC1zyC1 !1CxB.z.9B!A!A ,CyB!xCA,!ABA00B A!!.C9.B0,1x0BCBx ,0CCyAy,C.1 xCC1C1B1Cz0..x1C0!!, xyzx1x9 ,,y,0...B !!,9AyCy.xzA,Azy 0C.y9.Bzz ,z,AB9xx,A!yCyC,Ayx9AxCB9y.yxyy9..919!A. x CACxy 00!909!1CB99,10.x.!A AyC.y CA!9901B0B.,1zz9!y.90xCAC.9x!1.yz 9BB1.xx, AB .,CBB0 xy,xz 9 !.z!.zzC!9,A,BByzz1yC0B y1yxz.,AAACAzx0.zyzyByA,09A10zxx,.y900ABx A0CxyA0CBxC,, xC 9..B!!.1x0,x.yB!yxC9.C x0!B1yy10A. 0z,Ax,!A9zCCA!BBC0..90!!!zC.,!1910By,1x,CAz.00CAyxBx.zA0.zCC1,1By!9C0zyz01xy,!CA1B0C99Bx10BAz0C.zABzyz1 AzA1 1A9,yx0 ,.Axyy1yyB!9x,zBzC010Az9CzBCx9!,C1 A ,9,.xz.9.0.A.x A0B.9,,911C.9,0A!19y.BA CBx.BB,Bz!0yB,yx.90yy91!z1C1.0 ,x!.z,.Ay. 0CC,C.9,AyC 10 99!,.!zC0!zCAB y9y .z9B1! y.9CB!B0x0BAyx!Cy!zzB,zB09,B9ByBx A00!zC0C 9,, z.x,.,y.,Bx9C.0,yB10C,0yy9B0 .Cyz x9 CxyCxAxA,B.x99 z9z.1 C19,y!9AyxA,0C9zy9BBA!y9BC,x CABz!19AC. CB,x!!B,!.9 9B19!!990A.0C9!.BzBC y0.,10C !B..y1   Ax9,,1BBBBAz1,,y0,1!B,,!.!0.,C .y10xBAx0.,C0 z,9BAC1zBAC,00C!,B .zA,.x.!xxCy1.1C C,1y.A! !!zCB09.x.yy.9B00!z1,0z09AC,y0.1C!A..x!.x.Cz!A0.y1x,1 .yB.9yz A.!,.Cy C1,1xyCz19A0Bx  ,9C!,!z!z00x9 AyA. 0zCz B.x .zBBByByxx!09!,,0....0z,B ! xz.!B1.,9C,B,1,y.xy!0zCA.0BB.,!Cxxx9,1B1C19,yB!1CA9.! 9C.x y0.B.,10zB! .01 x1,z.!Az,Az,Ax,091,, 1zx!.y9B AC.0.1AB!zzA 00,zxzz,zz0 z!11y!9 0A!9xBA! ,A!yAAB!,11x AzByB0ByBC,B ,10yx!!C.AxCx 1B9C1xC.CzCC0.y,090.!BBA1CAy.0.x.yCz!! ,BB.!0.y 0,99y.y0C0x9B .00.,B!BAC,  xyC,1 yC,,.A,.,zA1xx.00,A.z.,1.9z.!!y0!xC 0BA0B ,y10z.0001z..9AAxCx1.CzB1 90y1y10yC.9C9 y!B00!A1!C!0. 9011C00zB1!yx,1 yyx C0xx.Cy1.0B9xx!9 CBCxC,AxB1BA,1Cz90 x..,!x,A9xxzz.xA!y,0!9A!!,zyCz.1 .xA,x0Cxy1zCAB x!0.xyB! AxA. 9x.,901  AzB1,z.!,CzC.!,0.,z ByC !9.B1 !y0xBAz ,y,Bx1x0Az,0ACzzBxxB009x x,9zzB90AC.C,!BxB,,xzAA0ABxxzxx!0!AA A1y.0B,.,,9!,A.1x9,A.xCz1Cy,A!,BC0.9ByCB ACCy1C1.x,9BB111.,zC.ByAA0x0.z01.,.,BA1A9xyC10z!!9B!BzB9!01x...B,y9,yCxA.0B .C,010. Cx0C! 0y!..z1,yB.A 111 z9x! 0B1CAxy1,.9x y  C1,.0yxCx0B.109CBC00zCA9zA1B9,yxxy0BxCA1 .AC9,BCBy,1 zB1x09B0x00   !, zCCA! A zy9.!!0!,00xzz,!1A.yC CzA911x0.!0xzB!z1.1!9! 9x1x..xx0C!9,1A,! 00!zyy!Ay9..!C .xy,!.yyz,xzx9AzBBBxy!B,999yBzB,yx1CA0yz1!z00110z 91A xz91yB!CB9yzC 00yx0x1xxxA, !,0 y11.1.9z.zC191z9!,!09CB ,!1!B.x1 9Cy!,AxzC!y9x  !Ax,0 zz.09xx!CCBB.0 !9C,z!zx1yxzB!,0C,AByCAxCx9zC.yxCyxxAAz! ,x1yCB9AzBAzAC0x0.!z!.1xx 1x.x,Ax1A!1BCz0y z  z. 1..1,xzB!x,xxz0A99xAC,, 9Azyz y1CC!9 yz!,90 yCAA!CxC1 .10zy9,C x! B. ABBx z91A!,,zB  0!101A ,! x0! B00yA9A,BB0, yA1!AC!B.z0AABB 1,B!1  !Bx!9zAzx1Bxyz,! A!01AB,,ByzCxxB0.x.A! Bzx0Az190yAx.A!9z119,By00zA,,,0A19,y 9,.A,xy!.9x yCB.C BC  ,, .,x9C19 yB0,xAx ..1yAz1xx.!y, Bxz.,y!A.xA1xz1BA.!!C0z 0zB,1,A9B,,!B90!1..90C,AA1 A,C.Az 1xzz,xy1.!y,z,z!9 x0y9.CB.0ByB 9.CAy9 x,z0,y y1AAC,y 1AA1909x!C9zC!x9,B10 yC!,9!xB, 9yAx,0A1B091zAyB09!91x  !xxAB0yz0CzB0yA.ACz AC,0yCB!yCCyC9BBBy0z9A0C0zA1A 0z 9!B1 .xx!yAC9,BA91!x9 A! 9 xB9,B,9y.!!, A.CB,y.1,A9z0x00 , !Bz.C1,1!1,9C!C .10!z1 y 10ABz9BA1.CxyyA0 !CC!A1yyzyzBC9Ay zBB0 Bz9C.A11x.B99.C1.1C9CC0.1.10,1 y0!99 09,zB1x1C0ABB00.CB1z!x 9zBx.90.C, .!,yyzx 9,,.  .!xz1A. y1B,!ABz9,yzA.B90.y!xy 9!AAC,!z9y99Bxy99C...0z9AByx!0,!!z.1, ! 9x,10.C 9yAzz..y9.,00y9,!.,A C,,A!0A0C!0zzBB9!.A!C1Az,!91000!Cx!09!!Cx,,z0!.zyB"
+      ],
+      "expected": false,
+      "hidden": true
+    }
+  ],
+  "solutions": {
+    "ts": "function isPalindrome(s: string): boolean {\n  const isAlnum = (c: string) => /[a-z0-9]/i.test(c)\n  let l = 0\n  let r = s.length - 1\n  while (l < r) {\n    // pula o que não é letra/dígito dos dois lados\n    while (l < r && !isAlnum(s[l])) l++\n    while (l < r && !isAlnum(s[r])) r--\n    if (s[l].toLowerCase() !== s[r].toLowerCase()) return false\n    l++\n    r--\n  }\n  return true\n}\n",
+    "dart": "bool isPalindrome(String s) {\n  final alnum = RegExp(r'[a-zA-Z0-9]');\n  var l = 0;\n  var r = s.length - 1;\n  while (l < r) {\n    // pula o que não é letra/dígito dos dois lados\n    while (l < r && !alnum.hasMatch(s[l])) l++;\n    while (l < r && !alnum.hasMatch(s[r])) r--;\n    if (s[l].toLowerCase() != s[r].toLowerCase()) return false;\n    l++;\n    r--;\n  }\n  return true;\n}\n",
+    "cs": "public class Solution {\n    public bool IsPalindrome(string s) {\n        int l = 0, r = s.Length - 1;\n        while (l < r) {\n            // pula o que não é letra/dígito dos dois lados\n            while (l < r && !IsAlnum(s[l])) l++;\n            while (l < r && !IsAlnum(s[r])) r--;\n            if (char.ToLowerInvariant(s[l]) != char.ToLowerInvariant(s[r])) return false;\n            l++;\n            r--;\n        }\n        return true;\n    }\n\n    // só ASCII a-z, A-Z, 0-9 (char.IsLetterOrDigit aceitaria acentos)\n    private static bool IsAlnum(char c) =>\n        (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9');\n}\n"
+  },
+  "bigO": "O(n) time, O(1) space",
+  "bigOWhy": "Cada ponteiro anda no máximo n posições no total e não criamos nenhuma string auxiliar.",
+  "plan": {
+    "input": {
+      "accept": [
+        "string"
+      ],
+      "nudge": "Qual é o tipo do único parâmetro?"
+    },
+    "ask": {
+      "accept": [
+        "count-exists"
+      ],
+      "nudge": "O retorno é um valor, uma posição, ou um sim/não?"
+    },
+    "complexity": {
+      "accept": [
+        "O(n)"
+      ],
+      "nudge": "Quantas vezes cada caractere precisa ser olhado para decidir?"
+    },
+    "pattern": {
+      "accept": [
+        "two-pointers"
+      ],
+      "nudge": "Num palíndromo, qual caractere precisa ser igual ao primeiro? E ao segundo?"
+    }
+  },
+  "socratic": [
+    "A string pode ter espaços, pontuação e maiúsculas: quais caracteres realmente participam da comparação?",
+    "Ler igual de frente para trás e de trás para frente significa comparar quais posições entre si?",
+    "Dá para decidir em O(n) sem montar uma cópia limpa da string, gastando só O(1) de memória extra?"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "mobile-feature-flags-config",
+  "track": "mobile",
+  "title": "Design a feature-flag and remote config system for mobile apps",
+  "difficulty": "medium",
+  "prompt": "Our mobile apps release through the App Store and Google Play, so a bad release can take days to fix and many users never update. Design a **feature-flag and remote configuration system** that lets the team turn features on and off, run **gradual rollouts** (1% → 10% → 100%), target users by app version, platform or country, and act as a **kill switch** when something breaks in production.\n\nHow does the app get the config, what happens offline, and how do you keep it safe and fast?",
+  "steps": {
+    "requirements": "Pergunte: só flags booleanas ou também configs (strings, JSON, variações de A/B test)? Regras de targeting (versão do app, plataforma, país, userId, % de rollout)? Quão rápido uma mudança precisa chegar (minutos? segundos para kill switch)? Precisa de experimentos com análise estatística? OTA de código (CodePush/EAS Update/Shorebird) está no escopo ou só config? Não-funcionais: o app nunca pode travar esperando config (startup), comportamento determinístico (o mesmo usuário vê sempre a mesma variante), auditoria de quem mudou o quê.",
+    "estimates": "Ex.: 5M DAU, cada app busca config na abertura e a cada ~15 min em foreground → ~5M × 4 = 20M req/dia ≈ 230/s, pico ~2k/s. Payload pequeno: 200 flags ≈ 10-20 KB (gzip ~3 KB). Tudo cacheável: com avaliação no cliente, a resposta é igual para todos de uma mesma plataforma/versão → CDN com hit rate > 95%.",
+    "api": "Duas opções — discuta trade-off: (a) Avaliação no servidor: `GET /config?userId&platform&appVersion&country` → `{flags: {newCheckout: true}, version: 42}`; não vaza regras, mas é menos cacheável. (b) Avaliação no cliente: `GET /config/rules?platform=ios` (CDN, ETag/If-None-Match → 304) com regras + seeds; o SDK avalia localmente via hash(userId + flagKey) % 100 < rolloutPct. Para kill switch rápido: push silencioso ou canal SSE que manda 'config mudou, refaça o fetch'. Admin: `PUT /flags/{key}` com auditoria e aprovação.",
+    "data": "Servidor: Postgres com `flags (key, type, defaultValue, rules JSONB, rolloutPct, salt, owner, expiresAt)`, `flag_audit_log`, versões imutáveis de config (snapshot publicado com número de versão — permite rollback instantâneo). Cliente: config persistida em disco (MMKV/SharedPreferences/UserDefaults) + defaults embutidos no binário (para o primeiro launch offline). Exposições (qual variante o usuário viu) enviadas ao pipeline de analytics para experimentos.",
+    "diagram": "Admin Console → Flag Service → Postgres → Publisher gera snapshot JSON por plataforma → Object storage + CDN. App: no startup usa a config cacheada (sem bloquear), dispara fetch em background, aplica a nova config na próxima sessão/tela (evitar UI mudando no meio da tela) — exceto kill switches, que aplicam na hora. Evento de mudança → Push silencioso (APNs/FCM) → app refaz fetch. SDK registra exposure events → Analytics pipeline.",
+    "bottlenecks": "Startup: nunca bloquear a primeira tela esperando a rede — usar cache + defaults; no máximo um timeout curto (~300 ms) só para flags críticas. Consistência de bucketing: hash determinístico com salt por flag (mudar o salt re-sorteia). Dívida de flags: owner + data de expiração + lint que acusa flags 100% há mais de 30 dias. Versões antigas do app: regras por `minAppVersion` para nunca ligar algo que o binário não suporta. Segurança: flags no cliente são públicas — nunca usar flag para controlar autorização; validar no backend. Kill switch testado (flag que desliga a feature precisa ser exercitada em QA)."
+  },
+  "keyPoints": [
+    "O app nunca bloqueia o startup: config cacheada + defaults embutidos no binário, fetch em background.",
+    "Bucketing determinístico: hash(userId + flagKey + salt) % 100 para rollout gradual estável.",
+    "Snapshots de config versionados e servidos por CDN, com ETag; rollback = republicar versão anterior.",
+    "Targeting por versão do app/plataforma, crucial porque usuários não atualizam.",
+    "Kill switch com propagação rápida (push silencioso) e aplicação imediata.",
+    "Ciclo de vida das flags: dono, expiração, remoção do código; auditoria de mudanças.",
+    "Flags no cliente não são segurança: autorização sempre validada no backend."
+  ],
+  "followUps": [
+    "Should flags be evaluated on the client or on the server? What are the trade-offs?",
+    "How do you make sure a user stays in the same bucket across sessions and devices?",
+    "How would you add A/B experiments and measure their impact?",
+    "How is this different from OTA code updates like CodePush or EAS Update, and what are the store policy limits?",
+    "A flag change causes a crash spike. Walk me through the incident response.",
+    "How do you prevent flag debt from accumulating in the codebase?"
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "id": "dp",
+  "title": "Dynamic Programming (básico)",
+  "order": 12,
+  "core": false,
+  "summary": "Quando a solução ótima é feita de soluções ótimas de subproblemas que se repetem, resolva cada subproblema uma vez e guarde o resultado: em cache (memoization) ou em tabela (tabulation).",
+  "clues": [
+    "**\"number of ways\"** / \"how many distinct ways\" (contar, não listar)",
+    "**\"minimum / maximum\"** cost, profit, length, com escolhas a cada passo",
+    "\"**can you** reach / make / partition ...?\" (existe? true/false) com escolhas que se combinam",
+    "escolha **pegar ou pular** cada item com alguma restrição (não adjacentes, capacidade, soma alvo)",
+    "duas strings/sequências comparadas: \"longest common\", \"edit distance\", \"subsequence\"",
+    "grid em que só se move para **direita/baixo** contando caminhos ou somando custos",
+    "a recursão força-bruta é exponencial e você percebe que ela **recalcula os mesmos argumentos**"
+  ],
+  "template": {
+    "ts": "// Receita DP: (1) estado  (2) recorrência  (3) casos base  (4) ordem  (5) resposta\n// Exemplo 1D (house robber): maior soma sem pegar dois vizinhos.\n//   estado: dp[i] = melhor soma usando nums[0..i]\n//   recorrência: dp[i] = max(dp[i-1] /* pula i */, dp[i-2] + nums[i] /* pega i */)\n\n// Top-down (memoization): recursão \"natural\" + cache\nfunction robMemo(nums: number[]): number {\n  const memo = new Map<number, number>()\n  const best = (i: number): number => {\n    if (i < 0) return 0                       // caso base\n    if (memo.has(i)) return memo.get(i)!      // subproblema já resolvido\n    const res = Math.max(best(i - 1), best(i - 2) + nums[i])\n    memo.set(i, res)\n    return res\n  }\n  return best(nums.length - 1)\n}\n\n// Bottom-up (tabulation): preenche do menor subproblema para o maior.\n// Como dp[i] só depende de i-1 e i-2, dá para usar O(1) de espaço.\nfunction robTab(nums: number[]): number {\n  let prev2 = 0, prev1 = 0 // dp[i-2], dp[i-1]\n  for (const x of nums) {\n    const cur = Math.max(prev1, prev2 + x)\n    prev2 = prev1\n    prev1 = cur\n  }\n  return prev1\n}\n\n// Exemplo 2D (longest common subsequence):\n//   dp[i][j] = LCS de a[0..i) e b[0..j)\n//   iguais    -> dp[i-1][j-1] + 1\n//   diferentes -> max(dp[i-1][j], dp[i][j-1])\nfunction lcs(a: string, b: string): number {\n  const m = a.length, n = b.length\n  // linha/coluna 0 extras = string vazia (caso base 0), evita checar índices -1\n  const dp: number[][] = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0))\n  for (let i = 1; i <= m; i++) {\n    for (let j = 1; j <= n; j++) {\n      dp[i][j] = a[i - 1] === b[j - 1]\n        ? dp[i - 1][j - 1] + 1\n        : Math.max(dp[i - 1][j], dp[i][j - 1])\n    }\n  }\n  return dp[m][n]\n}",
+    "dart": "import 'dart:math';\n\n// Receita DP: (1) estado  (2) recorrência  (3) casos base  (4) ordem  (5) resposta\n// Exemplo 1D (house robber): dp[i] = max(dp[i-1], dp[i-2] + nums[i])\n\n// Top-down (memoization): recursão + cache\nint robMemo(List<int> nums) {\n  final memo = <int, int>{};\n  int best(int i) {\n    if (i < 0) return 0; // caso base\n    final cached = memo[i];\n    if (cached != null) return cached; // já resolvido\n    return memo[i] = max(best(i - 1), best(i - 2) + nums[i]);\n  }\n\n  return best(nums.length - 1);\n}\n\n// Bottom-up (tabulation) com O(1) de espaço: só precisamos de dp[i-1] e dp[i-2]\nint robTab(List<int> nums) {\n  var prev2 = 0, prev1 = 0;\n  for (final x in nums) {\n    final cur = max(prev1, prev2 + x);\n    prev2 = prev1;\n    prev1 = cur;\n  }\n  return prev1;\n}\n\n// Exemplo 2D (longest common subsequence)\nint lcs(String a, String b) {\n  final m = a.length, n = b.length;\n  // linha/coluna 0 = string vazia (caso base 0)\n  final dp = List.generate(m + 1, (_) => List.filled(n + 1, 0));\n  for (var i = 1; i <= m; i++) {\n    for (var j = 1; j <= n; j++) {\n      dp[i][j] = a[i - 1] == b[j - 1]\n          ? dp[i - 1][j - 1] + 1\n          : max(dp[i - 1][j], dp[i][j - 1]);\n    }\n  }\n  return dp[m][n];\n}",
+    "cs": "// Receita DP: (1) estado  (2) recorrência  (3) casos base  (4) ordem  (5) resposta\n// Exemplo 1D (house robber): maior soma sem pegar dois vizinhos.\n//   estado: dp[i] = melhor soma usando nums[0..i]\n//   recorrência: dp[i] = max(dp[i-1] /* pula i */, dp[i-2] + nums[i] /* pega i */)\npublic class DpTemplate\n{\n    // Top-down (memoization): recursão \"natural\" + cache\n    public int RobMemo(int[] nums)\n    {\n        var memo = new Dictionary<int, int>();\n        int Best(int i)\n        {\n            if (i < 0) return 0;                                // caso base\n            if (memo.TryGetValue(i, out int cached)) return cached; // subproblema já resolvido\n            int res = Math.Max(Best(i - 1), Best(i - 2) + nums[i]);\n            memo[i] = res;\n            return res;\n        }\n        return Best(nums.Length - 1);\n    }\n\n    // Bottom-up (tabulation): preenche do menor subproblema para o maior.\n    // Como dp[i] só depende de i-1 e i-2, dá para usar O(1) de espaço.\n    public int RobTab(int[] nums)\n    {\n        int prev2 = 0, prev1 = 0; // dp[i-2], dp[i-1]\n        foreach (int x in nums)\n        {\n            int cur = Math.Max(prev1, prev2 + x);\n            prev2 = prev1;\n            prev1 = cur;\n        }\n        return prev1;\n    }\n\n    // Exemplo 2D (longest common subsequence):\n    //   dp[i, j] = LCS de a[0..i) e b[0..j)\n    //   iguais    -> dp[i-1, j-1] + 1\n    //   diferentes -> max(dp[i-1, j], dp[i, j-1])\n    public int Lcs(string a, string b)\n    {\n        int m = a.Length, n = b.Length;\n        // linha/coluna 0 extras = string vazia (caso base 0), evita checar índices -1\n        var dp = new int[m + 1, n + 1]; // já nasce zerado\n        for (int i = 1; i <= m; i++)\n        {\n            for (int j = 1; j <= n; j++)\n            {\n                dp[i, j] = a[i - 1] == b[j - 1]\n                    ? dp[i - 1, j - 1] + 1\n                    : Math.Max(dp[i - 1, j], dp[i, j - 1]);\n            }\n        }\n        return dp[m, n];\n    }\n}\n"
+  },
+  "bigO": "O(nº de estados × custo por transição); ex.: 1D O(n), 2D O(m·n). Espaço igual ao nº de estados, muitas vezes reduzível",
+  "bigOWhy": "Cada estado (i, ou i,j) é calculado uma única vez e cada cálculo olha um número constante (ou k) de estados anteriores. Se a recorrência só depende da linha/posição anterior, dá para manter só essas variáveis e o espaço cai para O(1) ou O(n).",
+  "quiz": [
+    {
+      "q": "\"Return the number of distinct ways to reach step n if you can climb 1 or 2 steps at a time.\" Por que backtracking listando caminhos seria ruim aqui?",
+      "options": [
+        "Backtracking não consegue contar",
+        "Os subproblemas ways(k) se repetem exponencialmente; com DP cada um é calculado uma vez, em O(n)",
+        "Porque n pode ser negativo",
+        "Backtracking é sempre O(n²)"
+      ],
+      "answer": 1,
+      "why": "ways(n) = ways(n-1) + ways(n-2). A árvore de recursão recalcula ways(k) um número exponencial de vezes. A pergunta pede **quantos**, não quais, então basta guardar ways(k): O(n) tempo e O(1) espaço."
+    },
+    {
+      "q": "Qual a complexidade de tempo da LCS com tabela dp[m+1][n+1] para strings de tamanhos m e n?",
+      "options": [
+        "O(m + n)",
+        "O(m·n)",
+        "O(2^(m+n))",
+        "O((m+n) log(m+n))"
+      ],
+      "answer": 1,
+      "why": "São (m+1)·(n+1) estados e cada um é calculado em O(1) olhando três vizinhos. A força bruta sem DP compararia subsequências, o que é exponencial."
+    },
+    {
+      "q": "Qual a diferença prática entre memoization e tabulation?",
+      "options": [
+        "Memoization é sempre mais rápida",
+        "Memoization é top-down (recursão + cache, só visita estados necessários, mas usa pilha); tabulation é bottom-up (loop em ordem, sem risco de stack overflow e permite otimizar espaço)",
+        "Tabulation só funciona em problemas 1D",
+        "Memoization não precisa de casos base"
+      ],
+      "answer": 1,
+      "why": "As duas têm a mesma complexidade assintótica. Memo costuma ser mais fácil de derivar a partir da recursão e calcula só os estados alcançados. Tab evita a pilha de recursão e deixa claro quando dá para manter só a linha anterior."
+    }
+  ],
+  "trace": {
+    "title": "House robber: dp[i] = max(dp[i-1], dp[i-2] + nums[i])",
+    "array": [
+      2,
+      7,
+      9,
+      3,
+      1
+    ],
+    "steps": [
+      {
+        "pointers": {
+          "i": 0
+        },
+        "range": [
+          0,
+          0
+        ],
+        "note": "dp[0] = 2: com uma casa só, roubamos ela."
+      },
+      {
+        "pointers": {
+          "i": 1
+        },
+        "range": [
+          0,
+          1
+        ],
+        "note": "dp[1] = max(dp[0]=2, 0+7) = 7. Melhor pegar a casa 1 e pular a 0."
+      },
+      {
+        "pointers": {
+          "i": 2
+        },
+        "range": [
+          0,
+          2
+        ],
+        "note": "dp[2] = max(dp[1]=7, dp[0]+9 = 11) = 11. Pega a casa 2 somada ao melhor até a casa 0."
+      },
+      {
+        "pointers": {
+          "i": 3
+        },
+        "range": [
+          0,
+          3
+        ],
+        "note": "dp[3] = max(dp[2]=11, dp[1]+3 = 10) = 11. Pular a casa 3 é melhor."
+      },
+      {
+        "pointers": {
+          "i": 4
+        },
+        "range": [
+          0,
+          4
+        ],
+        "note": "dp[4] = max(dp[3]=11, dp[2]+1 = 12) = 12. Resposta: 12 (casas 0, 2, 4)."
+      },
+      {
+        "note": "Cada dp[i] usa só dp[i-1] e dp[i-2]: tempo O(n). Guardando só essas duas variáveis, o espaço fica O(1)."
+      }
+    ]
+  }
+}

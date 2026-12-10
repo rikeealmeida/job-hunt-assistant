@@ -1,0 +1,162 @@
+{
+  "id": "longest-substring-without-repeating-characters",
+  "title": "Longest Substring Without Repeating Characters",
+  "difficulty": "medium",
+  "pattern": "sliding-window",
+  "statement": "Given a string `s`, return the length of the longest **substring** (contiguous block of characters) in which no character appears more than once.\n\nNote that a substring is not the same as a subsequence: the characters must be adjacent in `s`.",
+  "examples": [
+    {
+      "input": "s = \"abcabcbb\"",
+      "output": "3",
+      "explanation": "\"abc\" is the longest block with all characters distinct."
+    },
+    {
+      "input": "s = \"pwwkew\"",
+      "output": "3",
+      "explanation": "\"wke\". \"pwke\" is a subsequence, not a substring."
+    },
+    {
+      "input": "s = \"\"",
+      "output": "0"
+    }
+  ],
+  "constraints": [
+    "0 <= s.length <= 5 * 10^4",
+    "s consists of printable ASCII characters (letters, digits, symbols and spaces)"
+  ],
+  "hints": [
+    "Padrão: **sliding window** de tamanho variável. A condição \"sem repetidos\" é monotônica: se uma janela é válida, qualquer janela menor dentro dela também é.",
+    "Expanda a direita um caractere por vez. Guarde num Map a última posição de cada caractere; se o caractere já está dentro da janela, pule o início para logo depois dessa última ocorrência (nunca para trás!).",
+    "ultimo = Map; ini = 0; melhor = 0\npara fim de 0 a n-1:\n  c = s[fim]\n  se c em ultimo e ultimo[c] >= ini: ini = ultimo[c] + 1\n  ultimo[c] = fim\n  melhor = max(melhor, fim - ini + 1)\nretorne melhor"
+  ],
+  "fn": {
+    "name": "lengthOfLongestSubstring",
+    "params": [
+      {
+        "name": "s",
+        "type": "string"
+      }
+    ],
+    "returns": "int"
+  },
+  "compare": "exact",
+  "tests": [
+    {
+      "input": [
+        "abcabcbb"
+      ],
+      "expected": 3
+    },
+    {
+      "input": [
+        "bbbbb"
+      ],
+      "expected": 1
+    },
+    {
+      "input": [
+        "pwwkew"
+      ],
+      "expected": 3
+    },
+    {
+      "input": [
+        ""
+      ],
+      "expected": 0
+    },
+    {
+      "input": [
+        " "
+      ],
+      "expected": 1
+    },
+    {
+      "input": [
+        "dvdf"
+      ],
+      "expected": 3
+    },
+    {
+      "input": [
+        "abba"
+      ],
+      "expected": 2
+    },
+    {
+      "input": [
+        "tmmzuxt"
+      ],
+      "expected": 5,
+      "hidden": true
+    },
+    {
+      "input": [
+        "au"
+      ],
+      "expected": 2,
+      "hidden": true
+    },
+    {
+      "input": [
+        "a b!c a"
+      ],
+      "expected": 5,
+      "hidden": true
+    },
+    {
+      "input": [
+        "dgcilophkrbcqhpxgstmdbnqbhqfqkgdcpioozxeczoukdgivzlcdwppifqauuzqaupvxbruhypvteulemzkxblvufwhatoxcogbjoegjxksgcmavfalphcplqxpvgtggpgjzoihykbnfknvwaslyfhaetzitoprrwmeihrdineeqeskybfhnfcsoznisvhexiwndbndajcjyfencqmjzvuwqsdohpvqsvzlqrgncsismfwiuhnlqivcwxbtvpgvkzaopkvywufokzhncgrnmexhlxwlmvpylehugidbqemtnucpsoksrllwynkfzpwavvyfmlduyjruguhwsyglyjuifctovysbgatrnxriaczafcwhafhfiwzhaadccgepkcqlkjnxpikbcificctbwiezxkkqpegtrzbyewnmjwahjzczpdcsegzwozozhtcvpsneagsgduohyiqnqrkxbahxahqjguwwotgfgjviefbhoykwwvwzzjmkqxjbytkcjbkqhefuhoagkdzqwqlvwpqjycdvctmnpcizvqhokpwnywlroyxktbdyocuiebrecovtbjvcyvyknqcemwdwxbbjyveqdwckfrtnfhfmyznwkldhordcixxmphftzjyomwgxzexgpdqkzhaiqpwetkkfxxkvgvnbahslazyitbbkhkiljltlmmjdhavnyuysyhuzbxfyejiqukmnjehrwkvblfkyexvrubzrokpzozxgxklhcddkazahlctcpxbgoumjzpmjuuspklxjxlsdtsqcponavhgglrlvwdusbossnawencfqjqzxldhzxtzbhlxnfmuwcngkjkqxfpryqavetmrzffaurydslbbgqaqwwgqoergeeuozanetwitihngquobcyazkwfxzhrihqfhtfgsxxdxowtwginqbpaocczrvnekofugrknyxhghfnltnjjfugocegskdqjfnpoysppipqgpsqeqfhclwmcmdlxnklwwmueosrabzxplquwvmntjfruvxxaveulvmzkssvhkzfrrmufjdezatkzpopilqalrrzkupdkimttszialzmclzuraikjpfwmacggbxzeejhhbnidxxderrcyengbxpxmncuwyftejbcbfdbakwwufdofdfgtlvgldnkmniohpavwfffezluxuboqtvbzorzsaooatukvmqebzrqepfwmfwuaqzzwqazlnwvgsmxvnkpstfkmgigzvztaswkkuyriztkfsrpicpybenycsnjsqnwacsyedmidtnoxzicxouldbpxjgcuiizlgqqqnyswzuyioukmvwpdbxezvjbtrxxelumhiqbopacczbgotpwcxjktfeuydufqikffhpzhiibhftjycumrtogdnpzkvbxmhuopqgifqvdrkmfepppisldrpyskfkdlmdepsjkmsrfkyakgodjoulsyvwlpugrvvflgtgjjwhwscnagrcgqqvdyhvdvjdgvswvaibncikswaqnlwsrfasgfhdgdisxqkvmmwactwndxiqenlvaabntrumflxlrellireffeedszzdfjqssdrpnoryaxbhnehyahlhycpsmnkpybhvboqhbtfgcicykyckucnyjcqyohvefjnkdwqnfsbpdxuxfuzbjqbkbdqxxwgqmfhvgnivochoawhvmdgncrvjlkhivvkhbmnwnceccbrgiudmqvpigdvpszojcspeecpnevvawfsxbzwzzcdzkhbhsxilfwlnwifoofaecrxnhueviwddzmcvhaeblcjskxzrsouzsrgjqgpxkellqrshtivqeqannvtfbrjidyuwoylqphwqrmrjjmwbipkxvgxolwjolcylxughznuxviulwairbklnbntqvjzzhkkpdxzxxfpdlgipbweknojnekeufwflibvhkbfbnngeyzlqddioqmtiammfmzaxldykkevbtwggasvsthjdgwhhpsyskdbskqutcqodhgojnlahdkmhunhkshmubqzrzjipywpoabvmohttfytprmfzdiyyxocjogwacccflannqojwlqlwfdqqpdljrghmlkttrsijyctwldlvrukekvdkfnalhmafvgvrolmihfzwoflxbamhkvmvbprpzgrfcufwfizuqewtyfvqkjrrewpxtdeijjvgrtzyshvoxkseylporfbudcttbswqxeizcfqaathocworhfgkuktaeklccatxdbfwjvijxcgotzirazbxjhjcvrpttemwromzzoghiixqhewjmbhdgozloqlqpatyyxzwlmgflpxvmfqyenfpqgzguxhlszdiiludpjmssgknzazjizerrtsuewyfjvdzvnonvwngdenfqekhunmiedfxsgfpsrgouqpdagobyusdrngyjuxthsfulldpzcufwjeirzxzdbsbghgciicipfiajohlhzxndyhadkxdowpyahglbkymnurmhjnctzqxovnsyqypifnngvbrgoshrqdcvlnaaiupufgpejnwuxgeumvavjamoxkqthkcebvcjbzjjzrwzfdcxucjayxlwftmuqxnddqojpomdnhmgkpuwmmqyridsbuoigeomytiletqfneihdrancbtovzjsowycdzdmjqwazmlezpcaaeqhuccrgtqcejnoishkbsxdrvnjtbddncswgsxivpjfsnajoskjriuuqcdzqpkhldkqqjxjlhnqitthnoitzgeruezzraciwfliwtgmofwudjvzdfpuuqvnbgmmvnglvwrxujmvsmqmgmeqykrobchvxcwrflzizopkjtlzfrvffcesqgpkdqeewrhzkjjcigmanhmoaoumzadhmihasdownsvqchojgblsbdysauwszwpremeroilmfgcwszyvuktngzjsvkbqlqdbkiwxuivinyqooooyskdwtfzdhxvvwegegpvk"
+      ],
+      "expected": 19,
+      "hidden": true
+    },
+    {
+      "input": [
+        "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~"
+      ],
+      "expected": 94,
+      "hidden": true
+    }
+  ],
+  "solutions": {
+    "ts": "function lengthOfLongestSubstring(s: string): number {\n  const last = new Map<string, number>() // caractere -> última posição vista\n  let start = 0\n  let best = 0\n  for (let end = 0; end < s.length; end++) {\n    const prev = last.get(s[end])\n    // repetido dentro da janela: encolhe pela esquerda (start só avança)\n    if (prev !== undefined && prev >= start) start = prev + 1\n    last.set(s[end], end)\n    best = Math.max(best, end - start + 1)\n  }\n  return best\n}\n",
+    "dart": "int lengthOfLongestSubstring(String s) {\n  final last = <String, int>{}; // caractere -> última posição vista\n  var start = 0;\n  var best = 0;\n  for (var end = 0; end < s.length; end++) {\n    final prev = last[s[end]];\n    // repetido dentro da janela: encolhe pela esquerda (start só avança)\n    if (prev != null && prev >= start) start = prev + 1;\n    last[s[end]] = end;\n    if (end - start + 1 > best) best = end - start + 1;\n  }\n  return best;\n}\n",
+    "cs": "public class Solution\n{\n    public int LengthOfLongestSubstring(string s)\n    {\n        var last = new Dictionary<char, int>(); // caractere -> última posição vista\n        int start = 0, best = 0;\n        for (int end = 0; end < s.Length; end++)\n        {\n            // repetido dentro da janela: encolhe pela esquerda (start só avança)\n            if (last.TryGetValue(s[end], out int prev) && prev >= start) start = prev + 1;\n            last[s[end]] = end;\n            best = Math.Max(best, end - start + 1);\n        }\n        return best;\n    }\n}\n"
+  },
+  "bigO": "O(n) time, O(min(n, σ)) space",
+  "bigOWhy": "Os ponteiros start e end só avançam, então cada caractere é processado uma vez; o Map guarda no máximo um registro por caractere distinto do alfabeto (σ).",
+  "plan": {
+    "input": {
+      "accept": [
+        "string"
+      ],
+      "nudge": "O que exatamente você recebe como parâmetro: uma coleção de números ou uma sequência de caracteres?"
+    },
+    "ask": {
+      "accept": [
+        "contiguous",
+        "optimal"
+      ],
+      "nudge": "O enunciado deixa claro que os caracteres precisam estar lado a lado? O que isso diz sobre o tipo de trecho procurado?"
+    },
+    "complexity": {
+      "accept": [
+        "O(n)"
+      ],
+      "nudge": "Testar todo trecho possível custa caro. Dá para decidir tudo olhando cada caractere um número constante de vezes?"
+    },
+    "pattern": {
+      "accept": [
+        "sliding-window",
+        "two-pointers"
+      ],
+      "nudge": "Se o trecho atual tem um caractere repetido, você precisa recomeçar do zero ou basta ajustar uma das pontas?"
+    }
+  },
+  "socratic": [
+    "Você recebe uma única string: o que muda se ela estiver vazia ou tiver todos os caracteres iguais?",
+    "Pedem o comprimento de um trecho contíguo sem repetição: quando você encontra um caractere repetido, qual parte do trecho atual ainda pode ser aproveitada?",
+    "Gerar todas as substrings custa O(n²) ou pior; como fazer cada índice entrar e sair do trecho considerado no máximo uma vez para chegar a O(n)?"
+  ]
+}

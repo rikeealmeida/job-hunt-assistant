@@ -1,0 +1,136 @@
+{
+  "id": "bfs",
+  "title": "BFS (Breadth-First Search)",
+  "order": 7,
+  "core": true,
+  "summary": "Explora em camadas usando uma fila: tudo a distância 1, depois tudo a distância 2... por isso acha o menor caminho em grafos/grids sem peso.",
+  "clues": [
+    "**menor número de passos/movimentos/transformações** (\"minimum steps\", \"fewest moves\", \"shortest path\")",
+    "grafo ou grid **sem pesos** (todo movimento custa 1)",
+    "\"nível por nível\", \"level order\", \"por camada\", \"distância k da origem\"",
+    "**várias fontes ao mesmo tempo** espalhando (\"rotting\", \"fire spreads\", \"nearest 0/exit\") → multi-source BFS",
+    "estados como nós: palavras, combinações de cadeado, posições de tabuleiro (\"word ladder\", \"open the lock\")",
+    "\"quanto tempo/minutos até tudo ser alcançado\""
+  ],
+  "template": {
+    "ts": "// BFS em grid: menor número de passos de `start` até `target` (grafo não ponderado).\n// Mesma ideia serve para grafos com lista de adjacência: troque \"vizinhos\" por adj[node].\nfunction bfsShortestPath(grid: string[][], start: [number, number], target: [number, number]): number {\n  const rows = grid.length, cols = grid[0].length\n  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]]\n  const visited: boolean[][] = Array.from({ length: rows }, () => Array(cols).fill(false))\n\n  // Fila com índice de leitura (head): evita o O(n) de queue.shift()\n  const queue: [number, number][] = [start]\n  visited[start[0]][start[1]] = true // marque ao ENFILEIRAR, não ao tirar\n  let head = 0\n  let steps = 0\n\n  while (head < queue.length) {\n    // Processa o nível inteiro: todos os nós a `steps` de distância\n    const levelSize = queue.length - head\n    for (let i = 0; i < levelSize; i++) {\n      const [r, c] = queue[head++]\n      if (r === target[0] && c === target[1]) return steps\n      for (const [dr, dc] of dirs) {\n        const nr = r + dr, nc = c + dc\n        if (nr < 0 || nc < 0 || nr >= rows || nc >= cols) continue // fora do grid\n        if (visited[nr][nc] || grid[nr][nc] === '#') continue     // já visto ou parede\n        visited[nr][nc] = true\n        queue.push([nr, nc])\n      }\n    }\n    steps++ // terminou um nível => distância +1\n  }\n  return -1 // inalcançável\n}\n\n// Multi-source: enfileire TODAS as fontes antes do loop (distância 0 para todas)\n// e o resto é igual. Ex.: \"laranjas podres\", \"distância até o 0 mais próximo\".",
+    "dart": "import 'dart:collection';\n\n// BFS em grid: menor número de passos de `start` até `target` (grafo não ponderado).\n// Mesma ideia serve para grafos com lista de adjacência: troque \"vizinhos\" por adj[node].\nint bfsShortestPath(List<List<String>> grid, (int, int) start, (int, int) target) {\n  final rows = grid.length, cols = grid[0].length;\n  const dirs = [(1, 0), (-1, 0), (0, 1), (0, -1)];\n  final visited = List.generate(rows, (_) => List.filled(cols, false));\n\n  // Queue (ListQueue) tem removeFirst() O(1)\n  final queue = Queue<(int, int)>()..add(start);\n  visited[start.$1][start.$2] = true; // marque ao ENFILEIRAR, não ao tirar\n  var steps = 0;\n\n  while (queue.isNotEmpty) {\n    // Processa o nível inteiro: todos os nós a `steps` de distância\n    final levelSize = queue.length;\n    for (var i = 0; i < levelSize; i++) {\n      final (r, c) = queue.removeFirst();\n      if (r == target.$1 && c == target.$2) return steps;\n      for (final (dr, dc) in dirs) {\n        final nr = r + dr, nc = c + dc;\n        if (nr < 0 || nc < 0 || nr >= rows || nc >= cols) continue; // fora do grid\n        if (visited[nr][nc] || grid[nr][nc] == '#') continue;      // já visto ou parede\n        visited[nr][nc] = true;\n        queue.add((nr, nc));\n      }\n    }\n    steps++; // terminou um nível => distância +1\n  }\n  return -1; // inalcançável\n}\n\n// Multi-source: adicione TODAS as fontes na fila antes do loop\n// (distância 0 para todas) e o resto é igual.",
+    "cs": "// BFS em grid: menor número de passos de `start` até `target` (grafo não ponderado).\n// Mesma ideia serve para grafos com lista de adjacência: troque \"vizinhos\" por adj[node].\npublic class BfsTemplate\n{\n    private static readonly (int dr, int dc)[] Dirs = { (1, 0), (-1, 0), (0, 1), (0, -1) };\n\n    public int BfsShortestPath(char[][] grid, (int r, int c) start, (int r, int c) target)\n    {\n        int rows = grid.Length, cols = grid[0].Length;\n        var visited = new bool[rows, cols];\n\n        // Queue<T> nativa: Enqueue/Dequeue em O(1)\n        var queue = new Queue<(int r, int c)>();\n        queue.Enqueue(start);\n        visited[start.r, start.c] = true; // marque ao ENFILEIRAR, não ao tirar\n        int steps = 0;\n\n        while (queue.Count > 0)\n        {\n            // Processa o nível inteiro: todos os nós a `steps` de distância\n            int levelSize = queue.Count;\n            for (int i = 0; i < levelSize; i++)\n            {\n                var (r, c) = queue.Dequeue();\n                if (r == target.r && c == target.c) return steps;\n                foreach (var (dr, dc) in Dirs)\n                {\n                    int nr = r + dr, nc = c + dc;\n                    if (nr < 0 || nc < 0 || nr >= rows || nc >= cols) continue; // fora do grid\n                    if (visited[nr, nc] || grid[nr][nc] == '#') continue;      // já visto ou parede\n                    visited[nr, nc] = true;\n                    queue.Enqueue((nr, nc));\n                }\n            }\n            steps++; // terminou um nível => distância +1\n        }\n        return -1; // inalcançável\n    }\n}\n\n// Multi-source: enfileire TODAS as fontes antes do loop (distância 0 para todas)\n// e o resto é igual. Ex.: \"laranjas podres\", \"distância até o 0 mais próximo\".\n"
+  },
+  "bigO": "O(V + E) tempo, O(V) espaço (grid: O(R·C) para ambos)",
+  "bigOWhy": "Cada nó entra na fila no máximo uma vez (graças ao visited) e cada aresta é examinada uma vez (duas em grafo não direcionado). A fila e o visited guardam até V nós.",
+  "quiz": [
+    {
+      "q": "\"Given a grid of open cells and walls, return the minimum number of moves to go from the top-left to the bottom-right.\" Qual padrão é a escolha natural?",
+      "options": [
+        "DFS com backtracking",
+        "BFS a partir da origem",
+        "Dynamic programming linha a linha",
+        "Binary search na resposta"
+      ],
+      "answer": 1,
+      "why": "\"Minimum number of moves\" em grid sem pesos é a pista clássica de BFS: o primeiro momento em que você alcança o destino já é pela menor distância. DFS acha *um* caminho, não necessariamente o menor; DP só funcionaria se os movimentos fossem restritos (ex.: só direita/baixo)."
+    },
+    {
+      "q": "Num grid, várias células começam \"infectadas\" e a cada minuto infectam as vizinhas. Como calcular em quantos minutos tudo é infectado de forma eficiente?",
+      "options": [
+        "Rodar um BFS separado a partir de cada célula infectada",
+        "Um único BFS com todas as infectadas na fila inicial (multi-source)",
+        "DFS recursivo de cada célula infectada",
+        "Ordenar as células pela distância Manhattan"
+      ],
+      "answer": 1,
+      "why": "Multi-source BFS: coloque todas as fontes no nível 0 e expanda camada por camada; o número de camadas é o tempo. Custa O(R·C) uma vez, contra O(k·R·C) rodando um BFS por fonte."
+    },
+    {
+      "q": "Por que marcar o nó como visitado no momento em que ele ENTRA na fila (e não quando sai)?",
+      "options": [
+        "Porque muda a complexidade de O(V+E) para O(log V)",
+        "Para evitar que o mesmo nó seja enfileirado várias vezes por vizinhos diferentes",
+        "Porque o JavaScript não permite modificar arrays durante o loop",
+        "Não faz diferença nenhuma"
+      ],
+      "answer": 1,
+      "why": "Se você marca só ao tirar, dois vizinhos no mesmo nível podem enfileirar o mesmo nó, inflando a fila (em grids isso pode virar TLE/memória estourada). O resultado continua correto, mas o trabalho cresce."
+    }
+  ],
+  "trace": {
+    "title": "Fila do BFS de A até F (A→B,C; B→D,E; C→D,F)",
+    "array": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F"
+    ],
+    "steps": [
+      {
+        "pointers": {
+          "head": 0,
+          "tail": 0
+        },
+        "range": [
+          0,
+          0
+        ],
+        "note": "O array é a fila na ordem de entrada. Começa só com A (nível 0), já marcado como visitado."
+      },
+      {
+        "pointers": {
+          "head": 0,
+          "tail": 2
+        },
+        "range": [
+          1,
+          2
+        ],
+        "note": "Tira A e enfileira os vizinhos B e C, marcando-os ao entrar. Destacado: o nível 1 = [B, C]."
+      },
+      {
+        "pointers": {
+          "head": 1,
+          "tail": 4
+        },
+        "range": [
+          1,
+          2
+        ],
+        "note": "Tira B: A já foi visitado, então ignora. Enfileira D e E."
+      },
+      {
+        "pointers": {
+          "head": 2,
+          "tail": 5
+        },
+        "range": [
+          1,
+          2
+        ],
+        "note": "Tira C: D já foi marcado (entrou via B), então não entra de novo. Enfileira F. Fim do nível 1, e a distância passa a 2."
+      },
+      {
+        "pointers": {
+          "head": 3,
+          "tail": 5
+        },
+        "range": [
+          3,
+          5
+        ],
+        "note": "Nível 2 = [D, E, F]. Processa D e E: nenhum vizinho novo."
+      },
+      {
+        "pointers": {
+          "head": 5,
+          "tail": 5
+        },
+        "range": [
+          3,
+          5
+        ],
+        "note": "Tira F, que é o alvo, no nível 2: o menor caminho tem 2 arestas (A→C→F). O BFS garante que não existe caminho mais curto."
+      }
+    ]
+  }
+}

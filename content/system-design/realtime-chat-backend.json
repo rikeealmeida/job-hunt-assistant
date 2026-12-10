@@ -1,0 +1,32 @@
+{
+  "id": "realtime-chat-backend",
+  "track": "backend",
+  "title": "Design a real-time chat backend (WebSocket at scale)",
+  "difficulty": "hard",
+  "prompt": "Design the backend for a real-time chat service, like Slack or WhatsApp. Clients connect over **WebSockets**. We expect **5 million concurrent connections** at peak, 1:1 chats and group channels with up to **10,000 members**, online presence indicators, and message history.\n\nHow do you route a message from a sender connected to one server to recipients connected to other servers, and how do you scale and deploy the WebSocket layer?",
+  "steps": {
+    "requirements": "Pergunte: 1:1, grupos, canais grandes? Garantias de entrega e ordem (por conversa)? Histórico persistente e busca? Presença (online/digitando) — precisão necessária? Multi-dispositivo (sincronizar lido entre devices)? Não-funcionais: latência < 200-500 ms, nenhuma perda de mensagem, reconexões frequentes de mobile, deploys sem derrubar 5M conexões de uma vez.",
+    "estimates": "5M conexões ÷ ~50-100k por servidor (com tuning de file descriptors e memória ~20-50 KB por conexão) = 50-100 gateways. Mensagens: ex. 1B/dia ≈ 12k/s, pico ~40k/s. Fan-out em canais: uma mensagem num canal de 10k membros = até 10k entregas → o número relevante é entregas/s, não mensagens/s. Armazenamento: 1B × 1 KB = 1 TB/dia → particionar por conversa e por tempo.",
+    "api": "Handshake: `wss://chat/ws?token=...` (auth no upgrade, token de curta duração). Frames: `send {clientMsgId, conversationId, body}` → `ack {clientMsgId, msgId, seq}`; servidor → `message {conversationId, seq, ...}`; `typing`, `presence`, `read {conversationId, upToSeq}`; heartbeat ping/pong. Após reconexão: `sync {conversationId: lastSeq}` ou REST `GET /conversations/{id}/messages?afterSeq=` para preencher lacunas. REST para operações não tempo-real (criar grupo, histórico, upload de mídia).",
+    "data": "Mensagens: Cassandra/ScyllaDB com partition key (conversationId, bucket de tempo) e clustering por seq — escrita alta e leitura por intervalo. Sequência por conversa: contador atômico (Redis INCR) ou atribuída pelo dono da partição. Sessões: Redis `user:{id}:sessions → [gatewayId, deviceId]` com TTL renovado pelo heartbeat. Membros de conversa: Postgres + cache. Presença: Redis com TTL, propagada só para quem está olhando (assinatura sob demanda).",
+    "diagram": "Clientes → L4 LB (conexões longas; distribuir por least-connections) → WebSocket Gateways (stateful, só gerenciam conexões) → Chat Service (stateless: valida, atribui seq, persiste) → DB. Roteamento: Chat Service publica o evento → pub/sub (Redis Pub/Sub, NATS ou Kafka) → cada gateway assina os tópicos dos usuários/canais conectados nele, ou consulta o session store e envia direto ao gateway certo. Destinatário offline → Push Service (APNs/FCM). Canais grandes: fan-out em workers, não no caminho síncrono.",
+    "bottlenecks": "Deploy de gateways: drenar conexões gradualmente (avisar cliente para reconectar com jitter), nunca reiniciar tudo de uma vez — senão thundering herd de 5M reconexões. Canais enormes: fan-out assíncrono e por gateway (enviar 1 vez por gateway, que replica para suas conexões locais). Presença é o tráfego mais caro: enviar só para conversas abertas, debounce de 'digitando', agregar. Ordem: seq por conversa + clientes reordenam e pedem lacunas. Entrega: at-least-once + dedupe por clientMsgId/msgId. Conexões zumbis: heartbeat + timeout. Backpressure: buffer limitado por conexão, desconectar clientes lentos."
+  },
+  "keyPoints": [
+    "Separar gateways stateful (conexões) de serviços stateless (lógica, persistência).",
+    "Session store (usuário → gateway) e pub/sub para rotear mensagens entre servidores.",
+    "Sequência por conversa + sync por 'afterSeq' para ordem e recuperação de lacunas após reconexão.",
+    "At-least-once com dedupe por IDs; ack explícito para o remetente.",
+    "Fan-out de canais grandes assíncrono e agrupado por gateway; presença limitada e com debounce.",
+    "Deploys e reconexões com drenagem gradual e jitter para evitar thundering herd.",
+    "Push notifications para usuários offline."
+  ],
+  "followUps": [
+    "How do you deploy a new version of the WebSocket gateway without dropping 5 million users at once?",
+    "How does a message reach a user connected to a different server?",
+    "How would you implement presence for millions of users efficiently?",
+    "Why not use HTTP long polling instead? When would SSE be enough?",
+    "How do you shard message storage and avoid hot partitions in very active channels?",
+    "You have used SignalR/Socket.IO before — what do they give you, and where do they stop helping at this scale?"
+  ]
+}

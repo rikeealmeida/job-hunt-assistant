@@ -1,0 +1,32 @@
+{
+  "id": "mobile-chat-app",
+  "track": "mobile",
+  "title": "Design a mobile chat app (WhatsApp-like)",
+  "difficulty": "hard",
+  "prompt": "Design a mobile messaging app like WhatsApp. Users can have **1:1 and small group chats**, see **delivery and read receipts** (sent, delivered, read), receive **push notifications** when the app is in the background, and **compose messages while offline** that are sent once connectivity returns.\n\nFocus mainly on the mobile client and its contract with the backend.",
+  "steps": {
+    "requirements": "Pergunte: 1:1 e grupos — tamanho máximo do grupo (afeta fan-out de recibos)? Mídia (fotos, áudio) ou só texto no escopo? Criptografia ponta a ponta (muda o backend: servidor não lê conteúdo)? Multi-dispositivo? Histórico no servidor ou só no device? Ordenação garantida por conversa. Não-funcionais: entrega confiável (at-least-once + dedupe = efetivamente exactly-once para o usuário), latência < 500 ms online, funcionamento offline, bateria (não manter socket aberto em background).",
+    "estimates": "Ex.: 10M DAU × 40 mensagens/dia = 400M msgs/dia ≈ 4.600/s média, ~15k/s pico. Mensagem de texto ~1 KB com metadados → 400 GB/dia de armazenamento no servidor. Conexões simultâneas: ~30% dos DAU online = 3M WebSockets (backend precisa de ~60 servidores com ~50k conexões cada). No device: SQLite com milhares de mensagens por conversa, paginadas.",
+    "api": "WebSocket persistente quando o app está em foreground: eventos `message.send {clientMsgId, chatId, body, sentAt}` → servidor responde `ack {clientMsgId, serverMsgId, serverTs}` (✓ enviado). Servidor empurra `message.new`; o cliente responde `delivered {serverMsgId}` (✓✓) e, ao abrir a conversa, `read {chatId, upToServerMsgId}` (✓✓ azul — enviar 'lido até X', não por mensagem). REST para histórico: `GET /chats/{id}/messages?before=<serverMsgId>&limit=50` e para sincronizar após reconexão: `GET /sync?since=<lastSeq>`. Push (APNs/FCM) só quando o socket não está conectado.",
+    "data": "Device: SQLite com tabelas `chats`, `messages (clientMsgId PK, serverMsgId, chatId, body, status: pending|sent|delivered|read|failed, serverTs)`, `outbox`. UI observa o banco (stream/LiveData/observable) — mensagem aparece imediatamente como 'pending' (otimista). Ordenação por `serverTs`/sequência por conversa atribuída pelo servidor; mensagens pendentes ficam no fim. Servidor: armazenamento particionado por chatId (Cassandra/ScyllaDB ou Postgres particionado), sequência monotônica por conversa; inbox por usuário com mensagens não entregues.",
+    "diagram": "App: UI ↔ ChatRepository ↔ SQLite; ConnectionManager (WebSocket com heartbeat, reconexão com backoff + jitter, estado online/offline); Outbox worker envia pendentes em ordem ao reconectar. Backend: LB → Gateway de WebSocket (stateful) ↔ Presence/Session store (Redis: userId → gateway) → Message Service → DB + fila → se destinatário offline → Push Service (APNs/FCM). Ao receber push em background: notification service extension (iOS) / FCM data message (Android) para baixar a mensagem e mostrar a notificação.",
+    "bottlenecks": "Duplicatas: retry após timeout pode reenviar — dedupe por clientMsgId no servidor e no cliente. Ordem: atribuir sequência no servidor por conversa; cliente detecta buracos (seq 10 → 12) e pede o que falta. Reconexão em massa: jitter. Background: iOS mata sockets — dependa de push; Android Doze — FCM high priority só para mensagens visíveis. Recibos em grupo grande: agregar ('lido por 12') e não emitir evento por membro para todos. Conteúdo do push: com E2E, enviar push sem conteúdo e descriptografar no device. Bateria: heartbeat a cada ~30-60 s só em foreground."
+  },
+  "keyPoints": [
+    "clientMsgId gerado no device: UI otimista, idempotência e correlação com o ack do servidor.",
+    "Estados explícitos da mensagem (pending → sent → delivered → read → failed) persistidos localmente.",
+    "WebSocket em foreground, push (APNs/FCM) em background; nunca depender de socket em background.",
+    "Ordenação por sequência atribuída pelo servidor por conversa, com detecção de buracos e sync por 'since'.",
+    "Recibo de leitura como 'lido até X' para reduzir tráfego.",
+    "Reconexão com backoff exponencial + jitter e heartbeat para detectar conexões zumbis.",
+    "Outbox local processada em ordem para mensagens compostas offline."
+  ],
+  "followUps": [
+    "How would end-to-end encryption change your design, especially push notifications?",
+    "How do you guarantee message ordering within a conversation?",
+    "How would you support the same account on a phone and a tablet?",
+    "What happens if the user sends a message, the app is killed, and the network comes back an hour later?",
+    "How would you send images and voice notes?",
+    "How do you scale read receipts in a group of 500 people?"
+  ]
+}

@@ -1,0 +1,726 @@
+{
+  "id": "three-sum",
+  "title": "3Sum",
+  "difficulty": "medium",
+  "pattern": "two-pointers",
+  "statement": "Given an integer array `nums`, return every **distinct** triplet `[a, b, c]` of values taken from three different positions of the array such that `a + b + c == 0`.\n\nTwo triplets are the same if they contain the same values (regardless of order), so the answer must not contain duplicates. The order of the triplets and the order of the numbers inside each triplet do not matter.",
+  "examples": [
+    {
+      "input": "nums = [-1, 0, 1, 2, -1, -4]",
+      "output": "[[-1, -1, 2], [-1, 0, 1]]"
+    },
+    {
+      "input": "nums = [0, 1, 1]",
+      "output": "[]"
+    },
+    {
+      "input": "nums = [0, 0, 0, 0]",
+      "output": "[[0, 0, 0]]",
+      "explanation": "Several index choices give the same values; it is reported once."
+    }
+  ],
+  "constraints": [
+    "0 <= nums.length <= 3000",
+    "-10^5 <= nums[i] <= 10^5"
+  ],
+  "hints": [
+    "Padrão: **two pointers** sobre o array ordenado. Fixando o primeiro número, o resto vira um \"two sum\" num array ordenado, que dois ponteiros resolvem em O(n).",
+    "Ordene. Para cada i (pulando valores repetidos de nums[i]), use l = i+1 e r = n-1: soma < 0 → l++, soma > 0 → r--, soma == 0 → registre e avance os dois pulando duplicatas.",
+    "ordenar(nums)\npara i de 0 a n-3:\n  se i > 0 e nums[i] == nums[i-1]: continue\n  l = i+1; r = n-1\n  enquanto l < r:\n    s = nums[i] + nums[l] + nums[r]\n    se s < 0: l++\n    senão se s > 0: r--\n    senão: salvar; l++; r--; pular repetidos de l"
+  ],
+  "fn": {
+    "name": "threeSum",
+    "params": [
+      {
+        "name": "nums",
+        "type": "int[]"
+      }
+    ],
+    "returns": "int[][]"
+  },
+  "compare": "unorderedDeep",
+  "tests": [
+    {
+      "input": [
+        [
+          -1,
+          0,
+          1,
+          2,
+          -1,
+          -4
+        ]
+      ],
+      "expected": [
+        [
+          -1,
+          -1,
+          2
+        ],
+        [
+          -1,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "input": [
+        [
+          0,
+          1,
+          1
+        ]
+      ],
+      "expected": []
+    },
+    {
+      "input": [
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "expected": [
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "input": [
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "expected": [
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "input": [
+        []
+      ],
+      "expected": []
+    },
+    {
+      "input": [
+        [
+          -2,
+          0,
+          1,
+          1,
+          2
+        ]
+      ],
+      "expected": [
+        [
+          -2,
+          0,
+          2
+        ],
+        [
+          -2,
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "input": [
+        [
+          1,
+          -1,
+          -1,
+          0
+        ]
+      ],
+      "expected": [
+        [
+          -1,
+          0,
+          1
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "input": [
+        [
+          3,
+          0,
+          -2,
+          -1,
+          1,
+          2
+        ]
+      ],
+      "expected": [
+        [
+          -2,
+          -1,
+          3
+        ],
+        [
+          -2,
+          0,
+          2
+        ],
+        [
+          -1,
+          0,
+          1
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "input": [
+        [
+          -4,
+          -2,
+          -2,
+          -2,
+          0,
+          1,
+          2,
+          2,
+          2,
+          3,
+          3,
+          4,
+          4,
+          6,
+          6
+        ]
+      ],
+      "expected": [
+        [
+          -4,
+          -2,
+          6
+        ],
+        [
+          -4,
+          0,
+          4
+        ],
+        [
+          -4,
+          1,
+          3
+        ],
+        [
+          -4,
+          2,
+          2
+        ],
+        [
+          -2,
+          -2,
+          4
+        ],
+        [
+          -2,
+          0,
+          2
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "input": [
+        [
+          -3,
+          -14,
+          6,
+          12,
+          3,
+          15,
+          -13,
+          5,
+          0,
+          2,
+          -4,
+          -13,
+          -9,
+          8,
+          1,
+          -4,
+          -6,
+          -6,
+          9,
+          -5,
+          -1,
+          6,
+          -1,
+          -15,
+          -11,
+          4,
+          3,
+          -10,
+          4,
+          -4,
+          3,
+          -2,
+          -2,
+          9,
+          -15,
+          9,
+          -6,
+          2,
+          8,
+          0,
+          -8,
+          -3,
+          14,
+          2,
+          -11,
+          -3,
+          4,
+          15,
+          12,
+          -12,
+          -12,
+          -3,
+          -9,
+          -9,
+          -12,
+          3,
+          -6,
+          -10,
+          12,
+          -10
+        ]
+      ],
+      "expected": [
+        [
+          -15,
+          0,
+          15
+        ],
+        [
+          -15,
+          1,
+          14
+        ],
+        [
+          -15,
+          3,
+          12
+        ],
+        [
+          -15,
+          6,
+          9
+        ],
+        [
+          -14,
+          -1,
+          15
+        ],
+        [
+          -14,
+          0,
+          14
+        ],
+        [
+          -14,
+          2,
+          12
+        ],
+        [
+          -14,
+          5,
+          9
+        ],
+        [
+          -14,
+          6,
+          8
+        ],
+        [
+          -13,
+          -2,
+          15
+        ],
+        [
+          -13,
+          -1,
+          14
+        ],
+        [
+          -13,
+          1,
+          12
+        ],
+        [
+          -13,
+          4,
+          9
+        ],
+        [
+          -13,
+          5,
+          8
+        ],
+        [
+          -12,
+          -3,
+          15
+        ],
+        [
+          -12,
+          -2,
+          14
+        ],
+        [
+          -12,
+          0,
+          12
+        ],
+        [
+          -12,
+          3,
+          9
+        ],
+        [
+          -12,
+          4,
+          8
+        ],
+        [
+          -12,
+          6,
+          6
+        ],
+        [
+          -11,
+          -4,
+          15
+        ],
+        [
+          -11,
+          -3,
+          14
+        ],
+        [
+          -11,
+          -1,
+          12
+        ],
+        [
+          -11,
+          2,
+          9
+        ],
+        [
+          -11,
+          3,
+          8
+        ],
+        [
+          -11,
+          5,
+          6
+        ],
+        [
+          -10,
+          -5,
+          15
+        ],
+        [
+          -10,
+          -4,
+          14
+        ],
+        [
+          -10,
+          -2,
+          12
+        ],
+        [
+          -10,
+          1,
+          9
+        ],
+        [
+          -10,
+          2,
+          8
+        ],
+        [
+          -10,
+          4,
+          6
+        ],
+        [
+          -9,
+          -6,
+          15
+        ],
+        [
+          -9,
+          -5,
+          14
+        ],
+        [
+          -9,
+          -3,
+          12
+        ],
+        [
+          -9,
+          0,
+          9
+        ],
+        [
+          -9,
+          1,
+          8
+        ],
+        [
+          -9,
+          3,
+          6
+        ],
+        [
+          -9,
+          4,
+          5
+        ],
+        [
+          -8,
+          -6,
+          14
+        ],
+        [
+          -8,
+          -4,
+          12
+        ],
+        [
+          -8,
+          -1,
+          9
+        ],
+        [
+          -8,
+          0,
+          8
+        ],
+        [
+          -8,
+          2,
+          6
+        ],
+        [
+          -8,
+          3,
+          5
+        ],
+        [
+          -8,
+          4,
+          4
+        ],
+        [
+          -6,
+          -6,
+          12
+        ],
+        [
+          -6,
+          -3,
+          9
+        ],
+        [
+          -6,
+          -2,
+          8
+        ],
+        [
+          -6,
+          0,
+          6
+        ],
+        [
+          -6,
+          1,
+          5
+        ],
+        [
+          -6,
+          2,
+          4
+        ],
+        [
+          -6,
+          3,
+          3
+        ],
+        [
+          -5,
+          -4,
+          9
+        ],
+        [
+          -5,
+          -3,
+          8
+        ],
+        [
+          -5,
+          -1,
+          6
+        ],
+        [
+          -5,
+          0,
+          5
+        ],
+        [
+          -5,
+          1,
+          4
+        ],
+        [
+          -5,
+          2,
+          3
+        ],
+        [
+          -4,
+          -4,
+          8
+        ],
+        [
+          -4,
+          -2,
+          6
+        ],
+        [
+          -4,
+          -1,
+          5
+        ],
+        [
+          -4,
+          0,
+          4
+        ],
+        [
+          -4,
+          1,
+          3
+        ],
+        [
+          -4,
+          2,
+          2
+        ],
+        [
+          -3,
+          -3,
+          6
+        ],
+        [
+          -3,
+          -2,
+          5
+        ],
+        [
+          -3,
+          -1,
+          4
+        ],
+        [
+          -3,
+          0,
+          3
+        ],
+        [
+          -3,
+          1,
+          2
+        ],
+        [
+          -2,
+          -2,
+          4
+        ],
+        [
+          -2,
+          -1,
+          3
+        ],
+        [
+          -2,
+          0,
+          2
+        ],
+        [
+          -1,
+          -1,
+          2
+        ],
+        [
+          -1,
+          0,
+          1
+        ]
+      ],
+      "hidden": true
+    }
+  ],
+  "solutions": {
+    "ts": "function threeSum(nums: number[]): number[][] {\n  const a = [...nums].sort((x, y) => x - y)\n  const res: number[][] = []\n  for (let i = 0; i < a.length - 2; i++) {\n    if (a[i] > 0) break // tudo à direita é positivo: impossível somar 0\n    if (i > 0 && a[i] === a[i - 1]) continue // mesmo primeiro valor = mesmos trios\n    let l = i + 1\n    let r = a.length - 1\n    while (l < r) {\n      const sum = a[i] + a[l] + a[r]\n      if (sum < 0) l++\n      else if (sum > 0) r--\n      else {\n        res.push([a[i], a[l], a[r]])\n        l++\n        r--\n        while (l < r && a[l] === a[l - 1]) l++ // evita trio duplicado\n      }\n    }\n  }\n  return res\n}\n",
+    "dart": "List<List<int>> threeSum(List<int> nums) {\n  final a = [...nums]..sort();\n  final res = <List<int>>[];\n  for (var i = 0; i < a.length - 2; i++) {\n    if (a[i] > 0) break; // tudo à direita é positivo: impossível somar 0\n    if (i > 0 && a[i] == a[i - 1]) continue; // mesmo primeiro valor = mesmos trios\n    var l = i + 1;\n    var r = a.length - 1;\n    while (l < r) {\n      final sum = a[i] + a[l] + a[r];\n      if (sum < 0) {\n        l++;\n      } else if (sum > 0) {\n        r--;\n      } else {\n        res.add([a[i], a[l], a[r]]);\n        l++;\n        r--;\n        while (l < r && a[l] == a[l - 1]) l++; // evita trio duplicado\n      }\n    }\n  }\n  return res;\n}\n",
+    "cs": "public class Solution {\n    public int[][] ThreeSum(int[] nums) {\n        var a = (int[])nums.Clone();\n        Array.Sort(a); // ordenar permite andar das pontas para o meio e pular duplicatas\n        var res = new List<int[]>();\n        for (int i = 0; i < a.Length - 2; i++) {\n            if (a[i] > 0) break; // tudo à direita é positivo: impossível somar 0\n            if (i > 0 && a[i] == a[i - 1]) continue; // mesmo primeiro valor = mesmos trios\n            int l = i + 1, r = a.Length - 1;\n            while (l < r) {\n                int sum = a[i] + a[l] + a[r];\n                if (sum < 0) l++; // precisa crescer: avança a esquerda\n                else if (sum > 0) r--; // precisa diminuir: recua a direita\n                else {\n                    res.Add(new[] { a[i], a[l], a[r] });\n                    l++;\n                    r--;\n                    while (l < r && a[l] == a[l - 1]) l++; // evita trio duplicado\n                }\n            }\n        }\n        return res.ToArray();\n    }\n}\n"
+  },
+  "bigO": "O(n²) time, O(1) extra space (fora a ordenação/saída)",
+  "bigOWhy": "Ordenar custa O(n log n); depois, para cada um dos n valores fixos, os dois ponteiros percorrem o restante em O(n), dando O(n²) no total.",
+  "plan": {
+    "input": {
+      "accept": [
+        "array"
+      ],
+      "nudge": "O enunciado garante que nums já vem em alguma ordem?"
+    },
+    "ask": {
+      "accept": [
+        "combinations",
+        "pair"
+      ],
+      "nudge": "O retorno é um único trio, uma contagem, ou todos os trios distintos que satisfazem a condição?"
+    },
+    "complexity": {
+      "accept": [
+        "O(n²)"
+      ],
+      "nudge": "Se você fixar um dos três números, o problema que sobra se parece com qual problema mais simples, e quanto ele custa?"
+    },
+    "pattern": {
+      "accept": [
+        "two-pointers",
+        "hashmap"
+      ],
+      "nudge": "Fixado o primeiro número, como achar os outros dois que completam a soma sem testar todos os pares?"
+    }
+  },
+  "socratic": [
+    "O array pode ter negativos e valores repetidos: o que mudaria se ele estivesse em ordem crescente?",
+    "Fixando a = nums[i], o que sobra para encontrar? E como evitar devolver o mesmo trio de valores duas vezes?",
+    "Testar todos os trios custa O(n³): dá para resolver cada valor fixado em tempo linear e chegar a O(n²)?"
+  ]
+}

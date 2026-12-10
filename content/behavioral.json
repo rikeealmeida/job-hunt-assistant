@@ -1,0 +1,210 @@
+[
+  {
+    "id": "bh-01",
+    "theme": "leadership",
+    "question": "Tell me about a time you mentored a junior developer. What did you do, and what was the outcome?",
+    "evaluates": "Se você multiplica o time (não só entrega código), como adapta o ensino à pessoa, se dá autonomia gradual e se mede o resultado do crescimento dela.",
+    "resumeHook": "Escolha um júnior específico que você ajudou: onde ele travava (regras de negócio do domínio, padrões do framework, code review), o que você fez (pair programming, review explicando o porquê, tarefas de dificuldade crescente) e o resultado observável (passou a entregar features sozinho, menos idas e voltas no review).",
+    "tips": [
+      "Conte a história de UMA pessoa, com nome fictício se quiser — evite 'eu mentorei vários'.",
+      "Mostre o método: diagnóstico → plano → acompanhamento → autonomia.",
+      "Traga um resultado observável (tempo até o primeiro PR aprovado, menos comentários no review, ele assumiu um módulo).",
+      "Mencione o que você aprendeu ensinando — sinal de maturidade."
+    ]
+  },
+  {
+    "id": "bh-02",
+    "theme": "conflict",
+    "question": "Tell me about a time you had a conflict with a teammate. How did you handle it?",
+    "evaluates": "Maturidade emocional, foco no problema e não na pessoa, capacidade de ouvir, buscar dados e chegar a um acordo preservando o relacionamento.",
+    "resumeHook": "Uma discordância técnica real com um colega (ex. reaproveitar uma estrutura legada como está vs redesenhar a camada de dados ou a gerência de estado). Conte como você ouviu a preocupação dele (prazo, risco), propôs um protótipo/spike pequeno para comparar e como decidiram com base no resultado.",
+    "tips": [
+      "Nunca culpe o colega; descreva a posição dele de forma justa e com empatia.",
+      "Mostre que você buscou entender o 'porquê' dele antes de argumentar.",
+      "Termine com o resultado E com o relacionamento depois (trabalharam bem juntos).",
+      "Evite histórias em que você simplesmente 'venceu' a discussão."
+    ]
+  },
+  {
+    "id": "bh-03",
+    "theme": "failure",
+    "question": "Tell me about a time you failed or made a significant mistake. What did you learn?",
+    "evaluates": "Honestidade, ownership do erro sem desculpas, como você mitigou o impacto e que mudança concreta de processo fez para não repetir.",
+    "resumeHook": "Um erro real em produção — ex. uma versão publicada com bug (crash num device específico, uma integração nativa quebrada, uma migração de banco local que corrompeu dados). Fale do impacto, da correção (hotfix, rollback) e do que você criou depois: testes no CI/CD, checklist de release, rollout gradual.",
+    "tips": [
+      "Escolha um erro real e relevante, não um falso defeito ('sou perfeccionista').",
+      "Dedique ~20% ao erro e ~80% à reação e ao aprendizado.",
+      "Diga 'eu' — assuma a responsabilidade.",
+      "Feche com a mudança de processo que permanece até hoje."
+    ]
+  },
+  {
+    "id": "bh-04",
+    "theme": "ambiguity",
+    "question": "Describe a situation where the requirements were unclear or kept changing. How did you move forward?",
+    "evaluates": "Se você age com informação incompleta: faz as perguntas certas, documenta suposições, entrega incrementalmente e reduz risco cedo, em vez de esperar ou travar.",
+    "resumeHook": "Um projeto em que as regras de negócio não estavam documentadas (ex. estavam só num sistema legado) ou mudavam toda semana (ex. produto em startup). Conte como você levantou requisitos lendo código e conversando com usuários/suporte, escreveu as suposições, validou com protótipos e entregou em partes.",
+    "tips": [
+      "Mostre um método: listar o que se sabe, o que não se sabe, e como validar o mais arriscado primeiro.",
+      "Mencione suposições documentadas e compartilhadas com os stakeholders.",
+      "Entrega incremental e feedback cedo são o centro da resposta.",
+      "Mostre conforto com ambiguidade — é traço essencial de Sênior."
+    ]
+  },
+  {
+    "id": "bh-05",
+    "theme": "ownership",
+    "question": "Tell me about a time you took ownership of something outside your formal responsibilities.",
+    "evaluates": "Iniciativa e senso de dono: enxergar um problema que ninguém resolvia, agir sem esperar permissão, e levar até o fim.",
+    "resumeHook": "Algo que não era sua obrigação formal — ex. montar os pipelines de CI/CD quando build e publicação eram manuais e propensos a erro. Conte como percebeu o custo (tempo, builds errados), propôs, implementou e o resultado (releases mais frequentes e previsíveis).",
+    "tips": [
+      "Deixe claro que não era sua obrigação formal e por que você decidiu agir.",
+      "Quantifique o antes e depois (ex. release de meio dia → minutos).",
+      "Mostre que você alinhou com o líder em vez de agir sozinho às escondidas.",
+      "Fale de como deixou documentado/sustentável para o time."
+    ]
+  },
+  {
+    "id": "bh-06",
+    "theme": "technical-decision",
+    "question": "Tell me about a significant technical decision you made. How did you evaluate the options?",
+    "evaluates": "Raciocínio de trade-offs, critérios explícitos (time, prazo, custo, manutenção), envolvimento de outras pessoas e capacidade de revisar a decisão depois.",
+    "resumeHook": "Uma escolha de tecnologia que você conduziu (ex. framework para modernizar um app: cross-platform vs nativo; ou escrever um módulo próprio vs usar uma lib de terceiros). Critérios: conhecimento do time, manutenção, desempenho, integração com o backend existente, suporte offline.",
+    "tips": [
+      "Nomeie as opções e os critérios — os entrevistadores querem ver a matriz de decisão.",
+      "Admita os pontos fracos da opção escolhida e como foram mitigados.",
+      "Mostre como envolveu o time (spike, POC, documento de decisão/ADR).",
+      "Feche com o resultado e se você faria igual hoje."
+    ]
+  },
+  {
+    "id": "bh-07",
+    "theme": "legacy-migration",
+    "question": "Have you ever worked on migrating or modernizing a legacy system? How did you approach it without breaking the business?",
+    "evaluates": "Gestão de risco em migrações: estratégia incremental (strangler fig), paridade de funcionalidades, convivência dos dois sistemas, comunicação com usuários e plano de rollback.",
+    "resumeHook": "Uma migração ou modernização de sistema legado em que você teve papel central. Fale de: mapear regras de negócio do legado, migrar por módulos, manter uma fonte de dados compartilhada durante a convivência, testar paridade, piloto com alguns usuários e desligar o legado aos poucos.",
+    "tips": [
+      "Diga explicitamente 'incremental, not a big-bang rewrite' e por quê.",
+      "Fale da convivência dos dois sistemas e da fonte de dados compartilhada.",
+      "Mostre como validou paridade (testes, usuários piloto, comparação de resultados).",
+      "Traga números: quantos apps/módulos, usuários, tempo de release antes e depois."
+    ]
+  },
+  {
+    "id": "bh-08",
+    "theme": "deadline-pressure",
+    "question": "Tell me about a time you had to deliver under a tight deadline. What trade-offs did you make?",
+    "evaluates": "Priorização sob pressão, negociação de escopo (em vez de sacrificar qualidade em silêncio), comunicação proativa de riscos e entrega do essencial.",
+    "resumeHook": "Uma entrega com data fixa (lançamento comercial, cliente importante). Conte como você cortou escopo para um MVP, comunicou cedo o que ficaria para a versão seguinte e o que fez para acelerar sem perder o essencial (automação, testes do fluxo crítico, ferramentas de IA para boilerplate).",
+    "tips": [
+      "Mostre que você negociou escopo, não que trabalhou 80 horas por semana.",
+      "Deixe claro o que você NÃO sacrificou (testes do fluxo crítico, segurança).",
+      "Comunicação cedo com o gestor/cliente é um ponto-chave.",
+      "Mencione como pagou a dívida técnica criada depois."
+    ]
+  },
+  {
+    "id": "bh-09",
+    "theme": "disagreement-with-pm",
+    "question": "Tell me about a time you disagreed with a product manager or stakeholder about a feature or priority.",
+    "evaluates": "Capacidade de discordar com respeito usando dados e impacto no usuário/negócio, propor alternativas, e se comprometer com a decisão final (disagree and commit).",
+    "resumeHook": "Um pedido de gestor/cliente que exigiria uma gambiarra ou um prazo irreal. Conte como você explicou o custo e o risco em termos de negócio, propôs uma alternativa (versão mais simples, outro lugar para implementar) e como a decisão foi tomada.",
+    "tips": [
+      "Fale a língua do PM: impacto no usuário, receita, risco, prazo — não só argumentos técnicos.",
+      "Leve uma alternativa, não só um 'não'.",
+      "Se a decisão foi contra você, mostre que se comprometeu e executou bem.",
+      "Evite tom de 'o PM não entendia nada'."
+    ]
+  },
+  {
+    "id": "bh-10",
+    "theme": "influence",
+    "question": "Tell me about a time you influenced a decision or change without having formal authority.",
+    "evaluates": "Liderança sem cargo: construir consenso, usar provas (protótipo, métricas), encontrar aliados e fazer a mudança pegar.",
+    "resumeHook": "Convencer o time ou a gestão a adotar uma prática (CI/CD, code review, testes, um fluxo de trabalho assistido por IA) sem ser o líder formal. Mostre como começou pequeno, provou o ganho e levou à adoção.",
+    "tips": [
+      "Mostre a estratégia: começar pequeno, provar valor, depois escalar.",
+      "Cite como lidou com resistência (ouvir objeções, ajustar a proposta).",
+      "Use um dado concreto que convenceu as pessoas.",
+      "Termine com a adoção pelo time, não só com a sua ideia aprovada."
+    ]
+  },
+  {
+    "id": "bh-11",
+    "theme": "learning-fast",
+    "question": "Tell me about a time you had to learn a new technology or domain quickly to get something done.",
+    "evaluates": "Capacidade de aprendizado rápido e estruturado, autonomia, e de transformar aprendizado em entrega real.",
+    "resumeHook": "Uma tecnologia ou domínio que você precisou dominar rápido (ex. código nativo Swift/Kotlin vindo de um framework cross-platform, um backend novo, um domínio regulado). Conte como aprendeu (documentação oficial, código-fonte de libs, protótipos pequenos, IA como tutor) e o que entregou.",
+    "tips": [
+      "Descreva seu método de aprendizado, não só 'estudei muito'.",
+      "Mostre o tempo: em X semanas, saí de zero para Y em produção.",
+      "Mencione como reduziu risco enquanto aprendia (POC, revisão de alguém experiente).",
+      "Conecte com a vaga: 'that's how I'd ramp up on your stack too'."
+    ]
+  },
+  {
+    "id": "bh-12",
+    "theme": "cross-team",
+    "question": "Describe a time you worked with other teams or departments to deliver something.",
+    "evaluates": "Colaboração, comunicação com pessoas não técnicas ou de outras áreas, alinhamento de contratos e expectativas, e resolução de dependências.",
+    "resumeHook": "Uma integração que dependia de outros times (backend, suporte, clientes finais) — ex. alinhar contrato de API e validar regras com quem usa o sistema. Experiências em suporte/atendimento também contam como ponte entre clientes e desenvolvimento.",
+    "tips": [
+      "Destaque como alinhou o contrato (API, formatos, prazos) antes de codar.",
+      "Mostre empatia com as prioridades do outro time.",
+      "Fale de um problema de comunicação e como o resolveu (reunião curta, documento, canal único).",
+      "Para vagas remotas, enfatize comunicação assíncrona escrita."
+    ]
+  },
+  {
+    "id": "bh-13",
+    "theme": "prioritization",
+    "question": "How do you prioritize when you have multiple urgent tasks competing for your time? Give me a real example.",
+    "evaluates": "Critérios claros (impacto, urgência, risco, dependências), comunicação de trade-offs com o gestor, e capacidade de dizer não ou 'agora não'.",
+    "resumeHook": "Um dia ou semana específicos em que bugs urgentes de clientes, desenvolvimento de features novas e apoio ao time chegaram juntos. Conte como decidiu a ordem, delegou e alinhou com o gestor.",
+    "tips": [
+      "Explique o critério (ex. impacto no cliente × urgência), não só a ordem.",
+      "Mostre que tornou o trade-off visível para o gestor em vez de decidir sozinho em silêncio.",
+      "Delegar para um júnior com apoio é um ótimo sinal de Sênior.",
+      "Feche com o resultado e o que ficou para depois — sem dramatizar."
+    ]
+  },
+  {
+    "id": "bh-14",
+    "theme": "quality-vs-speed",
+    "question": "Tell me about a time you had to balance code quality with delivery speed.",
+    "evaluates": "Pragmatismo: saber onde a qualidade é inegociável e onde aceitar dívida técnica de forma consciente, registrada e paga depois.",
+    "resumeHook": "Uma entrega em que você escolheu uma primeira versão mais simples (ex. sem cobertura completa de testes em telas secundárias), mas com o fluxo crítico testado e o pipeline garantindo build e publicação confiáveis. Mencione como pagou a dívida depois.",
+    "tips": [
+      "Mostre que dívida técnica foi uma decisão consciente, registrada (ticket) e paga.",
+      "Diga o que é inegociável para você (segurança, dados do usuário, fluxo de pagamento/pedido).",
+      "Evite os extremos: 'qualidade sempre' ou 'entrega a qualquer custo'.",
+      "Traga uma métrica de qualidade (crash-free rate, bugs em produção)."
+    ]
+  },
+  {
+    "id": "bh-15",
+    "theme": "feedback",
+    "question": "Tell me about a time you received difficult feedback. How did you respond?",
+    "evaluates": "Abertura a crítica, ausência de defensividade, autoconsciência e mudança de comportamento concreta.",
+    "resumeHook": "Um feedback real de gestor ou colega — ex. sobre comunicação (avisar riscos de prazo mais cedo, documentar decisões) ou sobre centralizar trabalho em vez de delegar. Conte a reação inicial honesta, o que mudou na prática e o resultado.",
+    "tips": [
+      "Escolha um feedback real e um pouco desconfortável — não um elogio disfarçado.",
+      "Admita a reação inicial, mas mostre que você refletiu e agiu.",
+      "Mostre a mudança concreta e como pediu feedback de novo depois.",
+      "Opcional: mencione como você dá feedback aos juniores hoje por causa disso."
+    ]
+  },
+  {
+    "id": "bh-16",
+    "theme": "motivation",
+    "question": "Why do you want to work remotely for an international company, and why us?",
+    "evaluates": "Motivação genuína, pesquisa sobre a empresa, maturidade para trabalho remoto (comunicação assíncrona, autonomia, fusos) e alinhamento de longo prazo.",
+    "resumeHook": "Sua trajetória em uma frase (de onde você veio até o que faz hoje) e a experiência de trabalhar com times e clientes à distância. Conecte ao produto da empresa (ex. 'I've built offline-first and real-time apps, which is exactly your challenge') e à vontade de trabalhar com engenheiros experientes em escala global.",
+    "tips": [
+      "Nunca fale de salário/dólar como motivo principal.",
+      "Pesquise a empresa: cite o produto, um post do blog de engenharia ou um desafio técnico deles.",
+      "Prove que já funciona bem remoto: comunicação escrita, autonomia, overlap de fuso horário (Brasil tem bom overlap com EUA).",
+      "Termine com o que você traz para eles, não só o que quer receber."
+    ]
+  }
+]

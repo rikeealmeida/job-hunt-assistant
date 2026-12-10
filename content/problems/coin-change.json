@@ -1,0 +1,222 @@
+{
+  "id": "coin-change",
+  "title": "Fewest Coins for an Amount",
+  "difficulty": "medium",
+  "pattern": "dp",
+  "statement": "You are given an array `coins` of distinct coin denominations and an integer `amount`. You have an **unlimited** supply of each denomination.\n\nReturn the **fewest number of coins** whose values add up exactly to `amount`. If it cannot be done, return `-1`. For `amount = 0` the answer is `0`.",
+  "examples": [
+    {
+      "input": "coins = [1, 2, 5], amount = 11",
+      "output": "3",
+      "explanation": "11 = 5 + 5 + 1"
+    },
+    {
+      "input": "coins = [2], amount = 3",
+      "output": "-1"
+    },
+    {
+      "input": "coins = [1, 3, 4], amount = 6",
+      "output": "2",
+      "explanation": "3 + 3. Greedy (4 + 1 + 1) gives 3 coins, which is not optimal."
+    }
+  ],
+  "constraints": [
+    "1 <= coins.length <= 12",
+    "1 <= coins[i] <= 2^31 - 1",
+    "0 <= amount <= 10^4"
+  ],
+  "hints": [
+    "Padrão: **dynamic programming (unbounded knapsack)**. O guloso (pegar sempre a maior moeda) falha, ex.: coins = [1, 3, 4], amount = 6. O ótimo para um valor depende do ótimo de valores menores — subproblemas sobrepostos.",
+    "Seja `dp[x]` = menor número de moedas que somam x. `dp[0] = 0` e `dp[x] = 1 + min(dp[x - c])` para cada moeda `c <= x`. Inicialize com um \"infinito\" (ex.: amount + 1) e, no fim, se `dp[amount]` continuar infinito, retorne -1.",
+    "dp = [INF] * (amount + 1); dp[0] = 0\npara x de 1 a amount:\n  para c em coins:\n    se c <= x: dp[x] = min(dp[x], dp[x - c] + 1)\nretorne dp[amount] se < INF, senão -1"
+  ],
+  "plan": {
+    "input": {
+      "accept": [
+        "array",
+        "number"
+      ],
+      "nudge": "O que exatamente você recebe: só a lista de moedas, ou tem mais alguma coisa na assinatura?"
+    },
+    "ask": {
+      "accept": [
+        "optimal"
+      ],
+      "nudge": "Pedem para listar as combinações de moedas, ou só um número sobre a melhor delas?"
+    },
+    "complexity": {
+      "accept": [
+        "O(n²)",
+        "O(n)"
+      ],
+      "nudge": "Quantos valores intermediários entre 0 e amount existem, e quantas moedas você testa para cada um?"
+    },
+    "pattern": {
+      "accept": [
+        "dp",
+        "bfs"
+      ],
+      "nudge": "Se você já soubesse a resposta para todo valor menor que amount, como montaria a de amount?"
+    }
+  },
+  "socratic": [
+    "Você recebe a lista de moedas e um valor alvo: pode usar a mesma moeda quantas vezes quiser? Isso muda o que você precisa lembrar?",
+    "Pedem o menor número de moedas, não quais moedas: se você soubesse esse número para amount - c, para cada moeda c, como chegaria ao de amount?",
+    "Tentar todas as combinações explode exponencialmente; quantos valores diferentes entre 0 e amount existem de fato, e quanto custa resolver cada um uma única vez?"
+  ],
+  "fn": {
+    "name": "coinChange",
+    "params": [
+      {
+        "name": "coins",
+        "type": "int[]"
+      },
+      {
+        "name": "amount",
+        "type": "int"
+      }
+    ],
+    "returns": "int"
+  },
+  "compare": "exact",
+  "tests": [
+    {
+      "input": [
+        [
+          1,
+          2,
+          5
+        ],
+        11
+      ],
+      "expected": 3
+    },
+    {
+      "input": [
+        [
+          2
+        ],
+        3
+      ],
+      "expected": -1
+    },
+    {
+      "input": [
+        [
+          1
+        ],
+        0
+      ],
+      "expected": 0
+    },
+    {
+      "input": [
+        [
+          1
+        ],
+        2
+      ],
+      "expected": 2
+    },
+    {
+      "input": [
+        [
+          186,
+          419,
+          83,
+          408
+        ],
+        6249
+      ],
+      "expected": 20
+    },
+    {
+      "input": [
+        [
+          2
+        ],
+        0
+      ],
+      "expected": 0,
+      "hidden": true
+    },
+    {
+      "input": [
+        [
+          1,
+          3,
+          4
+        ],
+        6
+      ],
+      "expected": 2,
+      "hidden": true
+    },
+    {
+      "input": [
+        [
+          7,
+          11
+        ],
+        1
+      ],
+      "expected": -1,
+      "hidden": true
+    },
+    {
+      "input": [
+        [
+          5,
+          10
+        ],
+        10003
+      ],
+      "expected": -1,
+      "hidden": true
+    },
+    {
+      "input": [
+        [
+          3,
+          7,
+          405,
+          436
+        ],
+        8839
+      ],
+      "expected": 25,
+      "hidden": true
+    },
+    {
+      "input": [
+        [
+          1,
+          5,
+          10,
+          25,
+          50
+        ],
+        10000
+      ],
+      "expected": 200,
+      "hidden": true
+    },
+    {
+      "input": [
+        [
+          2147483647
+        ],
+        2
+      ],
+      "expected": -1,
+      "hidden": true
+    }
+  ],
+  "solutions": {
+    "ts": "function coinChange(coins: number[], amount: number): number {\n  // dp[x] = menor nº de moedas que somam x; amount + 1 funciona como \"infinito\"\n  const INF = amount + 1\n  const dp = new Array<number>(amount + 1).fill(INF)\n  dp[0] = 0 // zero moedas para somar 0\n  for (let x = 1; x <= amount; x++) {\n    for (const c of coins) {\n      // usa a moeda c como a \"última\" e reaproveita o ótimo de x - c\n      if (c <= x && dp[x - c] + 1 < dp[x]) dp[x] = dp[x - c] + 1\n    }\n  }\n  return dp[amount] === INF ? -1 : dp[amount]\n}\n",
+    "dart": "int coinChange(List<int> coins, int amount) {\n  // dp[x] = menor nº de moedas que somam x; amount + 1 funciona como \"infinito\"\n  final inf = amount + 1;\n  final dp = List<int>.filled(amount + 1, inf);\n  dp[0] = 0; // zero moedas para somar 0\n  for (var x = 1; x <= amount; x++) {\n    for (final c in coins) {\n      // usa a moeda c como a \"última\" e reaproveita o ótimo de x - c\n      if (c <= x && dp[x - c] + 1 < dp[x]) dp[x] = dp[x - c] + 1;\n    }\n  }\n  return dp[amount] == inf ? -1 : dp[amount];\n}\n",
+    "cs": "public class Solution {\n    public int CoinChange(int[] coins, int amount) {\n        // dp[x] = menor nº de moedas que somam x; amount + 1 funciona como \"infinito\"\n        int inf = amount + 1;\n        var dp = new int[amount + 1];\n        Array.Fill(dp, inf);\n        dp[0] = 0; // zero moedas para somar 0\n        for (int x = 1; x <= amount; x++) {\n            foreach (int c in coins) {\n                // usa a moeda c como a \"última\" e reaproveita o ótimo de x - c\n                if (c <= x && dp[x - c] + 1 < dp[x]) dp[x] = dp[x - c] + 1;\n            }\n        }\n        return dp[amount] == inf ? -1 : dp[amount];\n    }\n}\n"
+  },
+  "bigO": "O(amount · k) time, O(amount) space",
+  "bigOWhy": "k = coins.length. Para cada valor de 1 a amount testamos as k moedas; a tabela dp tem amount + 1 posições."
+}

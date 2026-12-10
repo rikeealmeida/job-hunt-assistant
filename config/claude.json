@@ -1,0 +1,36 @@
+{
+  "_comment": "Modelo usado por cada recurso (sonnet | opus | haiku). A tela também deixa trocar na hora.",
+  "models": {
+    "hint": "sonnet",
+    "codeFeedback": "sonnet",
+    "behavioral": "sonnet",
+    "interviewer": "opus",
+    "designReview": "opus",
+    "challengeReview": "opus",
+    "linkedin": "sonnet",
+    "browserJobs": "sonnet",
+    "jobClassify": "haiku",
+    "speaking": "sonnet",
+    "starSpoken": "sonnet",
+    "storyMatch": "sonnet",
+    "mockInterviewer": "opus",
+    "mockReport": "opus",
+    "jobPrep": "sonnet",
+    "ruralUpdate": "sonnet",
+    "studyPlan": "opus",
+    "studyLesson": "sonnet",
+    "studyReorg": "opus"
+  },
+  "timeoutSeconds": {
+    "default": 180,
+    "linkedin": 900,
+    "browserJobs": 900,
+    "challengeReview": 400,
+    "jobPrep": 300,
+    "mockReport": 300,
+    "ruralUpdate": 900,
+    "studyPlan": 600,
+    "studyLesson": 400,
+    "studyReorg": 300
+  }
+}

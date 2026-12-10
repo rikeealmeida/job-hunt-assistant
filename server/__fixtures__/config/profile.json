@@ -1,0 +1,121 @@
+{
+  "_comment": "Test profile (pinned via vitest.config.ts).",
+  "name": "Ana Teste",
+  "stackSummary": "um dev com ~4 anos de experiência (stack forte: React e TypeScript, Node no backend; Flutter em apps mobile; pouca experiência com mobile nativo)",
+  "goal": "entrevistas Pleno/Sênior em empresas internacionais (remoto em USD ou com relocação)",
+  "learningNotes": "Tem pouca prática de entrevista em inglês; o maior desafio é montar as frases rápido ao falar, não vocabulário.",
+  "jobFocus": "foco em React e TypeScript (frontend ou full stack com Node); também Flutter/mobile; nível pleno, júnior ou sem nível",
+  "homeCity": {
+    "name": "Campinas",
+    "aliases": [
+      "campinas"
+    ],
+    "minMonthlyBrl": 5000
+  },
+  "searches": {
+    "_comment": "Searches the read-only browser agent opens (LinkedIn / Indeed / Google Jobs / Glassdoor via Claude in Chrome).",
+    "linkedin": [
+      {
+        "query": "mid-level or junior React TypeScript developer",
+        "place": "Brazil",
+        "days": 7,
+        "remote": true
+      },
+      {
+        "query": "mid-level Flutter developer",
+        "place": "Brazil",
+        "days": 7,
+        "remote": true
+      },
+      {
+        "query": "React or Flutter developer with visa sponsorship or relocation",
+        "place": "Europe",
+        "days": 14
+      },
+      {
+        "query": "React, TypeScript or Flutter developer",
+        "place": "Campinas, São Paulo, Brazil",
+        "days": 14
+      }
+    ],
+    "indeed": [
+      {
+        "label": "Brasil · React/TypeScript · remoto",
+        "country": "br",
+        "q": "desenvolvedor react typescript",
+        "l": "Remoto",
+        "days": 7
+      },
+      {
+        "label": "Brasil · Flutter · remoto",
+        "country": "br",
+        "q": "flutter",
+        "l": "Remoto",
+        "days": 7
+      },
+      {
+        "label": "Campinas · desenvolvedor",
+        "country": "br",
+        "q": "desenvolvedor",
+        "l": "Campinas, SP",
+        "days": 14
+      },
+      {
+        "label": "Irlanda · visto",
+        "country": "ie",
+        "q": "developer visa sponsorship",
+        "l": "Ireland",
+        "days": 14
+      },
+      {
+        "label": "Holanda · visto",
+        "country": "nl",
+        "q": "developer visa sponsorship",
+        "l": "Nederland",
+        "days": 14
+      },
+      {
+        "label": "Portugal · visto",
+        "country": "pt",
+        "q": "developer visa sponsorship",
+        "l": "Portugal",
+        "days": 14
+      }
+    ],
+    "google": [
+      {
+        "label": "React · remoto",
+        "q": "vagas desenvolvedor react typescript remoto"
+      },
+      {
+        "label": "Flutter · remoto",
+        "q": "vagas desenvolvedor flutter remoto"
+      },
+      {
+        "label": "Campinas",
+        "q": "vagas desenvolvedor Campinas SP"
+      },
+      {
+        "label": "Europa com visto",
+        "q": "react OR flutter developer visa sponsorship Ireland OR Netherlands OR Portugal OR Germany"
+      }
+    ],
+    "glassdoor": [
+      {
+        "label": "React",
+        "keyword": "desenvolvedor react",
+        "days": 7
+      },
+      {
+        "label": "Flutter",
+        "keyword": "flutter",
+        "days": 7
+      },
+      {
+        "label": "Node / TypeScript",
+        "keyword": "desenvolvedor node",
+        "days": 7
+      }
+    ]
+  }
+}

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "hm-01",
+    "pattern": "hashmap",
+    "prompt": "Given an unsorted list of transaction amounts and a target value, return the indices of two transactions that add up exactly to the target.",
+    "clue": "\"unsorted\" + \"two ... add up to target\" → para cada valor, procure o complemento (target - x) num hashmap já visto. Sem ordenação, two pointers não se aplica direto; o hashmap dá O(n)."
+  },
+  {
+    "id": "hm-02",
+    "pattern": "hashmap",
+    "prompt": "Given a list of words, group together the words that are anagrams of each other.",
+    "clue": "\"group together ... anagrams\" → agrupar por uma chave canônica (palavra ordenada ou contagem de letras) num Map<chave, lista>. Agrupar por propriedade = hashmap."
+  },
+  {
+    "id": "hm-03",
+    "pattern": "hashmap",
+    "prompt": "Return the index of the first character in a string that appears only once. If none exists, return -1.",
+    "clue": "\"appears only once\" → precisa da frequência de cada caractere: conte num hashmap na primeira passada e encontre o primeiro com contagem 1 na segunda."
+  },
+  {
+    "id": "hm-04",
+    "pattern": "hashmap",
+    "prompt": "A marketing team wants to cut letters out of a magazine to compose a message. Given the message and the magazine text, return whether the message can be built using each magazine letter at most once.",
+    "clue": "\"each letter at most once\" → comparar contagens de letras: conte o magazine num hashmap e vá decrementando com a mensagem. Problema de frequência."
+  },
+  {
+    "id": "hm-05",
+    "pattern": "hashmap",
+    "prompt": "Given an array of integers that may contain negatives and an integer k, count how many contiguous subarrays have a sum exactly equal to k.",
+    "clue": "Pegadinha: \"contiguous subarrays\" lembra sliding window, mas \"may contain negatives\" quebra a janela (ela não encolhe de forma monotônica). A saída é prefix sum + hashmap contando quantas vezes cada (prefixo - k) já apareceu."
+  },
+  {
+    "id": "hm-06",
+    "pattern": "hashmap",
+    "prompt": "Given an unsorted array of user IDs, return the length of the longest run of consecutive integers (e.g. 4,5,6,7) that can be formed from them, in O(n) time.",
+    "clue": "\"unsorted\" + \"consecutive integers\" + \"O(n)\" → ordenar daria O(n log n). Coloque tudo num HashSet e só comece a contar a partir de x quando x-1 não está no set."
+  },
+  {
+    "id": "hm-07",
+    "pattern": "hashmap",
+    "prompt": "Two warehouses export lists of order IDs. Return the IDs that appear in both lists.",
+    "clue": "\"appear in both\" → interseção: coloque uma lista num Set e filtre a outra com lookups O(1)."
+  },
+  {
+    "id": "hm-08",
+    "pattern": "hashmap",
+    "prompt": "Given two strings s and t of equal length, determine whether the characters of s can be consistently replaced to get t, where no two different characters may map to the same character.",
+    "clue": "\"consistently replaced\" + \"no two characters map to the same\" → um mapeamento um-para-um: dois hashmaps (s→t e t→s) verificando consistência a cada posição."
+  },
+  {
+    "id": "hm-09",
+    "pattern": "hashmap",
+    "prompt": "Given the list of words typed in a support chat transcript, return the single word that appears most often.",
+    "clue": "Pegadinha: parece heap (\"mais frequente\"), mas pede só UM item, não os \"top k\". Basta contar num hashmap e pegar o máximo numa passada: O(n). Heap só compensa quando é top-k."
+  },
+  {
+    "id": "hm-10",
+    "pattern": "hashmap",
+    "prompt": "An accounting system receives a batch of invoice numbers. Return true if any invoice number appears more than once in the batch.",
+    "clue": "\"appears more than once\" → detecção de duplicata: insira num HashSet e retorne true assim que encontrar um que já está lá."
+  },
+  {
+    "id": "hm-11",
+    "pattern": "hashmap",
+    "prompt": "A mobile app records the sequence of screen names a user opened in one session. Return the first screen that the user opened for the second time.",
+    "clue": "\"first ... opened for the second time\" → percorra mantendo um Set do que já foi visto; o primeiro elemento que já estiver no set é a resposta."
+  },
+  {
+    "id": "hm-12",
+    "pattern": "hashmap",
+    "prompt": "Given an array of integers and a number k, count the number of distinct pairs (a, b) from the array such that b - a equals k.",
+    "clue": "\"pairs such that b - a equals k\" → para cada x, pergunte se x + k existe: lookup em hashmap/set. É o \"two sum\" com diferença em vez de soma."
+  }
+]

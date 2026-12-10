@@ -1,0 +1,118 @@
+{
+  "id": "stack",
+  "title": "Stack / Monotonic Stack",
+  "order": 5,
+  "core": false,
+  "summary": "Use uma pilha quando o item mais recente ainda \"aberto\" é o próximo a ser resolvido (LIFO); na versão monotônica, ela guarda candidatos em ordem para achar o próximo maior/menor em O(n).",
+  "clues": [
+    "**parênteses/colchetes** balanceados, tags aninhadas, \"válido\"",
+    "estruturas **aninhadas**: decodificar \"3[ab]\", simplificar caminho \"/a/../b\", avaliar expressão",
+    "\"**desfazer**\" / backspace: o último que entrou é o primeiro que sai",
+    "\"**próximo maior/menor** elemento\", \"quantos dias até um valor maior\" (monotonic stack)",
+    "\"maior **retângulo** no histograma\", \"quanta água fica presa\" (vizinho menor/maior de cada lado)",
+    "remover itens de forma que o resultado fique o **menor/maior lexicograficamente** possível"
+  ],
+  "template": {
+    "ts": "// (1) Stack clássica: casar pares \"abre/fecha\" (o último aberto fecha primeiro).\nfunction isBalanced(s: string): boolean {\n  const pairs: Record<string, string> = { ')': '(', ']': '[', '}': '{' }\n  const stack: string[] = []\n  for (const ch of s) {\n    if (ch in pairs) {\n      if (stack.pop() !== pairs[ch]) return false // fechou o tipo errado (ou nada aberto)\n    } else {\n      stack.push(ch)\n    }\n  }\n  return stack.length === 0 // sobrou algo aberto?\n}\n\n// (2) Monotonic stack: próximo elemento MAIOR à direita de cada posição.\n// A pilha guarda ÍNDICES ainda \"sem resposta\", com valores decrescentes.\nfunction nextGreater(nums: number[]): number[] {\n  const result = new Array<number>(nums.length).fill(-1)\n  const stack: number[] = []\n  for (let i = 0; i < nums.length; i++) {\n    // nums[i] é a resposta de todo mundo menor que ele no topo da pilha\n    while (stack.length && nums[stack[stack.length - 1]] < nums[i]) {\n      result[stack.pop()!] = nums[i]\n    }\n    stack.push(i)\n  }\n  return result // quem sobrou na pilha não tem maior à direita (-1)\n}\n",
+    "dart": "// (1) Stack clássica: casar pares \"abre/fecha\" (o último aberto fecha primeiro).\nbool isBalanced(String s) {\n  const pairs = {')': '(', ']': '[', '}': '{'};\n  final stack = <String>[];\n  for (final ch in s.split('')) {\n    final open = pairs[ch];\n    if (open != null) {\n      // fechou o tipo errado (ou não havia nada aberto)\n      if (stack.isEmpty || stack.removeLast() != open) return false;\n    } else {\n      stack.add(ch);\n    }\n  }\n  return stack.isEmpty; // sobrou algo aberto?\n}\n\n// (2) Monotonic stack: próximo elemento MAIOR à direita de cada posição.\n// A pilha guarda ÍNDICES ainda \"sem resposta\", com valores decrescentes.\nList<int> nextGreater(List<int> nums) {\n  final result = List<int>.filled(nums.length, -1);\n  final stack = <int>[];\n  for (var i = 0; i < nums.length; i++) {\n    // nums[i] é a resposta de todo mundo menor que ele no topo da pilha\n    while (stack.isNotEmpty && nums[stack.last] < nums[i]) {\n      result[stack.removeLast()] = nums[i];\n    }\n    stack.add(i);\n  }\n  return result; // quem sobrou na pilha não tem maior à direita (-1)\n}\n",
+    "cs": "public class StackTemplate\n{\n    // (1) Stack clássica: casar pares \"abre/fecha\" (o último aberto fecha primeiro).\n    public bool IsBalanced(string s)\n    {\n        var pairs = new Dictionary<char, char> { [')'] = '(', [']'] = '[', ['}'] = '{' };\n        var stack = new Stack<char>();\n        foreach (char ch in s)\n        {\n            if (pairs.TryGetValue(ch, out char open))\n            {\n                // fechou o tipo errado (ou nada aberto)\n                if (stack.Count == 0 || stack.Pop() != open) return false;\n            }\n            else\n            {\n                stack.Push(ch);\n            }\n        }\n        return stack.Count == 0; // sobrou algo aberto?\n    }\n\n    // (2) Monotonic stack: próximo elemento MAIOR à direita de cada posição.\n    // A pilha guarda ÍNDICES ainda \"sem resposta\", com valores decrescentes.\n    public int[] NextGreater(int[] nums)\n    {\n        var result = new int[nums.Length];\n        Array.Fill(result, -1);\n        var stack = new Stack<int>();\n        for (int i = 0; i < nums.Length; i++)\n        {\n            // nums[i] é a resposta de todo mundo menor que ele no topo da pilha\n            while (stack.Count > 0 && nums[stack.Peek()] < nums[i])\n            {\n                result[stack.Pop()] = nums[i];\n            }\n            stack.Push(i);\n        }\n        return result; // quem sobrou na pilha não tem maior à direita (-1)\n    }\n}\n"
+  },
+  "bigO": "O(n) tempo, O(n) espaço",
+  "bigOWhy": "Cada elemento é empilhado uma vez e desempilhado no máximo uma vez, então o while interno soma no máximo n pops no total (amortizado). A pilha pode guardar até n itens.",
+  "quiz": [
+    {
+      "q": "\"Para cada dia, diga quantos dias faltam até uma temperatura MAIOR.\" Qual padrão?",
+      "options": [
+        "Sliding window",
+        "Monotonic stack decrescente de índices",
+        "Binary search",
+        "Heap"
+      ],
+      "answer": 1,
+      "why": "\"Próximo maior\" é a assinatura. Os dias sem resposta ficam na pilha; quando chega um dia mais quente, ele resolve todos os do topo que são menores."
+    },
+    {
+      "q": "O monotonic stack tem um while dentro de um for. Qual a complexidade de tempo?",
+      "options": [
+        "O(n²)",
+        "O(n log n)",
+        "O(n) amortizado",
+        "O(log n)"
+      ],
+      "answer": 2,
+      "why": "Cada índice entra na pilha uma vez e sai no máximo uma vez: no total são ≤ 2n operações."
+    },
+    {
+      "q": "Por que usar stack (e não um simples contador) para validar \"([)]\"?",
+      "options": [
+        "Contador é lento demais",
+        "O contador não sabe QUAL tipo foi aberto por último; a pilha garante que o fechamento case com a abertura mais recente",
+        "Pilha usa menos memória",
+        "Contador não funciona com strings"
+      ],
+      "answer": 1,
+      "why": "Com vários tipos, a ordem importa: \"([)]\" tem as contagens certas mas é inválida. LIFO modela exatamente o aninhamento."
+    }
+  ],
+  "trace": {
+    "title": "Próximo maior elemento (monotonic stack)",
+    "array": [
+      2,
+      1,
+      5,
+      3,
+      4,
+      6
+    ],
+    "steps": [
+      {
+        "pointers": {
+          "i": 0,
+          "top": 0
+        },
+        "note": "Pilha vazia → empilha o índice 0 (valor 2). Pilha: [2]."
+      },
+      {
+        "pointers": {
+          "i": 1,
+          "top": 1
+        },
+        "note": "1 < 2: não resolve ninguém → empilha. Pilha: [2, 1] (decrescente)."
+      },
+      {
+        "pointers": {
+          "i": 2,
+          "top": 2
+        },
+        "note": "5 > 1 → próximo maior do 1 é 5 (pop). 5 > 2 → próximo maior do 2 é 5 (pop). Empilha 5. Pilha: [5]."
+      },
+      {
+        "pointers": {
+          "i": 3,
+          "top": 3
+        },
+        "note": "3 < 5 → empilha. Pilha: [5, 3]."
+      },
+      {
+        "pointers": {
+          "i": 4,
+          "top": 4
+        },
+        "note": "4 > 3 → próximo maior do 3 é 4 (pop). 4 < 5, para. Empilha. Pilha: [5, 4]."
+      },
+      {
+        "pointers": {
+          "i": 5,
+          "top": 5
+        },
+        "note": "6 > 4 e 6 > 5 → os dois recebem 6 (2 pops). Empilha. Pilha: [6]."
+      },
+      {
+        "pointers": {
+          "top": 5
+        },
+        "note": "Fim: o 6 sobrou na pilha, então não tem maior à direita (-1). Resultado: [5, 5, 6, 4, 6, -1]."
+      }
+    ]
+  }
+}

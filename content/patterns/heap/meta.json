@@ -1,0 +1,57 @@
+{
+  "id": "heap",
+  "title": "Heap / Priority Queue",
+  "order": 9,
+  "core": false,
+  "summary": "Mantém o menor (ou maior) elemento sempre acessível em O(1), com inserção e remoção em O(log n). É ideal quando você só precisa dos \"k melhores\" ou do \"próximo melhor\" num conjunto que muda.",
+  "clues": [
+    "**\"k largest / k smallest / k most frequent / k closest\"** (Top-K)",
+    "\"kth largest\" num stream ou sem precisar ordenar tudo",
+    "**merge k sorted** lists/arrays/streams",
+    "\"median of a data stream\" / mediana que muda a cada inserção (duas heaps)",
+    "sempre processar \"o próximo mais barato/urgente/cedo\" (scheduling, Dijkstra, tarefas por prioridade)",
+    "dados chegando aos poucos (stream) e você precisa do mínimo/máximo atual"
+  ],
+  "template": {
+    "ts": "// JS/TS não tem heap nativo: em entrevista, escreva esta MinHeap enxuta (~30 linhas).\n// Com comparador, a mesma classe vira MaxHeap: new MinHeap<number>((a, b) => b - a)\nclass MinHeap<T> {\n  private data: T[] = []\n  constructor(private cmp: (a: T, b: T) => number) {}\n\n  size(): number { return this.data.length }\n  peek(): T | undefined { return this.data[0] }\n\n  push(x: T): void {\n    this.data.push(x)\n    let i = this.data.length - 1\n    // sift up: sobe enquanto for menor que o pai\n    while (i > 0) {\n      const p = (i - 1) >> 1\n      if (this.cmp(this.data[i], this.data[p]) >= 0) break\n      ;[this.data[i], this.data[p]] = [this.data[p], this.data[i]]\n      i = p\n    }\n  }\n\n  pop(): T | undefined {\n    const top = this.data[0]\n    const last = this.data.pop()\n    if (this.data.length > 0 && last !== undefined) {\n      this.data[0] = last\n      // sift down: desce trocando com o menor filho\n      let i = 0\n      const n = this.data.length\n      while (true) {\n        const l = 2 * i + 1, r = l + 1\n        let m = i\n        if (l < n && this.cmp(this.data[l], this.data[m]) < 0) m = l\n        if (r < n && this.cmp(this.data[r], this.data[m]) < 0) m = r\n        if (m === i) break\n        ;[this.data[i], this.data[m]] = [this.data[m], this.data[i]]\n        i = m\n      }\n    }\n    return top\n  }\n}\n\n// Top-K maiores: mantenha uma MIN-heap de tamanho k.\n// O topo é o \"pior dos k melhores\": qualquer coisa menor que ele é descartada.\nfunction topKLargest(nums: number[], k: number): number[] {\n  const heap = new MinHeap<number>((a, b) => a - b)\n  for (const x of nums) {\n    heap.push(x)\n    if (heap.size() > k) heap.pop() // remove o menor -> sobram os k maiores\n  }\n  const out: number[] = []\n  while (heap.size()) out.push(heap.pop()!)\n  return out // em ordem crescente\n}",
+    "dart": "// Dart core não tem heap. Opções:\n// - package:collection -> HeapPriorityQueue<T>((a, b) => ...) (se o ambiente permitir pacotes)\n// - SplayTreeMap (dart:collection) como \"multiset ordenado\": O(log n), mas cuidado com chaves repetidas\n// - Escrever uma MinHeap mínima (abaixo), que é o mais seguro em entrevista.\nclass MinHeap<T> {\n  final List<T> _data = [];\n  final int Function(T a, T b) _cmp;\n  MinHeap(this._cmp); // MaxHeap: MinHeap<int>((a, b) => b - a)\n\n  int get length => _data.length;\n  bool get isEmpty => _data.isEmpty;\n  T get peek => _data.first;\n\n  void push(T x) {\n    _data.add(x);\n    var i = _data.length - 1;\n    while (i > 0) { // sift up\n      final p = (i - 1) >> 1;\n      if (_cmp(_data[i], _data[p]) >= 0) break;\n      _swap(i, p);\n      i = p;\n    }\n  }\n\n  T pop() {\n    final top = _data.first;\n    final last = _data.removeLast();\n    if (_data.isNotEmpty) {\n      _data[0] = last;\n      var i = 0;\n      while (true) { // sift down\n        final l = 2 * i + 1, r = l + 1;\n        var m = i;\n        if (l < _data.length && _cmp(_data[l], _data[m]) < 0) m = l;\n        if (r < _data.length && _cmp(_data[r], _data[m]) < 0) m = r;\n        if (m == i) break;\n        _swap(i, m);\n        i = m;\n      }\n    }\n    return top;\n  }\n\n  void _swap(int i, int j) {\n    final t = _data[i];\n    _data[i] = _data[j];\n    _data[j] = t;\n  }\n}\n\n// Top-K maiores: MIN-heap de tamanho k; o topo é o menor dos k maiores.\nList<int> topKLargest(List<int> nums, int k) {\n  final heap = MinHeap<int>((a, b) => a - b);\n  for (final x in nums) {\n    heap.push(x);\n    if (heap.length > k) heap.pop(); // descarta o menor\n  }\n  final out = <int>[];\n  while (!heap.isEmpty) out.add(heap.pop());\n  return out; // em ordem crescente\n}",
+    "cs": "// C# tem heap nativo: PriorityQueue<TElement, TPriority> (.NET 6+), uma MIN-heap pela prioridade.\n// Para MAX-heap: use a prioridade negada (-x) ou um comparador invertido:\n//   new PriorityQueue<int, int>(Comparer<int>.Create((a, b) => b.CompareTo(a)))\npublic class HeapTemplate\n{\n    // Top-K maiores: mantenha uma MIN-heap de tamanho k.\n    // O topo é o \"pior dos k melhores\": qualquer coisa menor que ele é descartada.\n    public int[] TopKLargest(int[] nums, int k)\n    {\n        var heap = new PriorityQueue<int, int>(); // elemento = prioridade = o próprio valor\n        foreach (int x in nums)\n        {\n            heap.Enqueue(x, x);\n            if (heap.Count > k) heap.Dequeue(); // remove o menor -> sobram os k maiores\n        }\n        var output = new List<int>();\n        while (heap.Count > 0) output.Add(heap.Dequeue());\n        return output.ToArray(); // em ordem crescente\n    }\n\n    // Variação: EnqueueDequeue faz push + pop numa operação só (mais eficiente).\n    // Ex.: k pontos mais próximos da origem, com MAX-heap por distância (prioridade negada).\n    public int[][] KClosest(int[][] points, int k)\n    {\n        var heap = new PriorityQueue<int[], int>();\n        foreach (var p in points)\n        {\n            int dist = p[0] * p[0] + p[1] * p[1];\n            if (heap.Count < k) heap.Enqueue(p, -dist);\n            else heap.EnqueueDequeue(p, -dist); // só fica se for mais perto que o pior do topo\n        }\n        var output = new List<int[]>();\n        while (heap.TryDequeue(out var p, out _)) output.Add(p);\n        return output.ToArray();\n    }\n}\n"
+  },
+  "bigO": "O(n log k) tempo para Top-K, O(k) espaço; push/pop O(log n), peek O(1)",
+  "bigOWhy": "A heap tem altura log(tamanho). No Top-K ela nunca passa de k elementos, então cada um dos n elementos custa O(log k), melhor que ordenar tudo em O(n log n) quando k ≪ n.",
+  "quiz": [
+    {
+      "q": "Para achar os k MAIORES elementos de um array grande, qual heap você mantém e de que tamanho?",
+      "options": [
+        "Max-heap com todos os n elementos",
+        "Min-heap de tamanho k",
+        "Max-heap de tamanho k",
+        "Min-heap com todos os n elementos"
+      ],
+      "answer": 1,
+      "why": "Com uma min-heap de tamanho k, o topo é o menor entre os k maiores vistos. Cada novo elemento entra e, se a heap passar de k, o menor sai. Custa O(n log k) e O(k) de espaço. Max-heap com tudo também funciona, mas custa O(n) de espaço e O(n + k log n)."
+    },
+    {
+      "q": "\"Merge k sorted lists into one sorted list\" com N elementos no total. Qual a complexidade com heap?",
+      "options": [
+        "O(N·k)",
+        "O(N log N)",
+        "O(N log k)",
+        "O(k log N)"
+      ],
+      "answer": 2,
+      "why": "A heap guarda só o elemento atual de cada lista (no máximo k). Cada um dos N elementos sai uma vez e o próximo da mesma lista entra, custando O(log k) cada."
+    },
+    {
+      "q": "Como manter a mediana de um stream com inserções em O(log n)?",
+      "options": [
+        "Um array ordenado com inserção binária",
+        "Uma max-heap para a metade menor e uma min-heap para a metade maior, balanceadas",
+        "Uma única min-heap",
+        "Um hashmap de frequências"
+      ],
+      "answer": 1,
+      "why": "Duas heaps: os topos são os dois elementos do meio. Após cada inserção você rebalanceia para que os tamanhos difiram no máximo em 1. Inserir é O(log n) e ler a mediana é O(1). O array ordenado tem inserção O(n) por causa do deslocamento."
+    }
+  ]
+}

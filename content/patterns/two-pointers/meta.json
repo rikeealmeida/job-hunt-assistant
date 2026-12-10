@@ -1,0 +1,125 @@
+{
+  "id": "two-pointers",
+  "title": "Two Pointers",
+  "order": 2,
+  "core": true,
+  "summary": "Dois índices percorrem o array (das pontas para o meio, ou na mesma direção) e cada comparação descarta candidatos de uma vez, transformando O(n²) em O(n).",
+  "clues": [
+    "o array já vem **ordenado** (ou ordenar não estraga a resposta)",
+    "\"encontre um **par/tripla** com soma X\" num array ordenado",
+    "**palíndromo**, inverter, comparar o início com o fim",
+    "modificar **in-place** / \"O(1) de espaço extra\" (remover duplicatas, mover zeros)",
+    "\"**container**/área máxima\" entre duas posições",
+    "**mesclar** duas listas ordenadas (um ponteiro em cada)"
+  ],
+  "template": {
+    "ts": "// Two Pointers (extremos opostos) em array ORDENADO.\n// Cada comparação descarta uma ponta inteira -> O(n).\nfunction pairWithSum(nums: number[], target: number): number[] {\n  let left = 0\n  let right = nums.length - 1\n  while (left < right) {\n    const sum = nums[left] + nums[right]\n    if (sum === target) return [left, right]\n    if (sum < target) left++ // precisa de mais: só o lado esquerdo pode crescer\n    else right-- // precisa de menos: só o lado direito pode diminuir\n  }\n  return []\n}\n\n// Variação leitor/escritor (mesma direção): compacta in-place.\n// Ex.: remover duplicatas de um array ordenado, retornando o novo tamanho.\nfunction compactUnique(nums: number[]): number {\n  let write = 0 // próxima posição livre para um valor \"válido\"\n  for (let read = 0; read < nums.length; read++) {\n    if (read === 0 || nums[read] !== nums[read - 1]) {\n      nums[write++] = nums[read]\n    }\n  }\n  return write\n}\n",
+    "dart": "// Two Pointers (extremos opostos) em array ORDENADO.\n// Cada comparação descarta uma ponta inteira -> O(n).\nList<int> pairWithSum(List<int> nums, int target) {\n  var left = 0;\n  var right = nums.length - 1;\n  while (left < right) {\n    final sum = nums[left] + nums[right];\n    if (sum == target) return [left, right];\n    if (sum < target) {\n      left++; // precisa de mais: só o lado esquerdo pode crescer\n    } else {\n      right--; // precisa de menos: só o lado direito pode diminuir\n    }\n  }\n  return [];\n}\n\n// Variação leitor/escritor (mesma direção): compacta in-place.\n// Ex.: remover duplicatas de um array ordenado, retornando o novo tamanho.\nint compactUnique(List<int> nums) {\n  var write = 0; // próxima posição livre para um valor \"válido\"\n  for (var read = 0; read < nums.length; read++) {\n    if (read == 0 || nums[read] != nums[read - 1]) {\n      nums[write++] = nums[read];\n    }\n  }\n  return write;\n}\n",
+    "cs": "// Two Pointers (extremos opostos) em array ORDENADO.\n// Cada comparação descarta uma ponta inteira -> O(n).\npublic class TwoPointersTemplate\n{\n    public int[] PairWithSum(int[] nums, int target)\n    {\n        int left = 0;\n        int right = nums.Length - 1;\n        while (left < right)\n        {\n            int sum = nums[left] + nums[right];\n            if (sum == target) return new[] { left, right };\n            if (sum < target) left++; // precisa de mais: só o lado esquerdo pode crescer\n            else right--;             // precisa de menos: só o lado direito pode diminuir\n        }\n        return Array.Empty<int>();\n    }\n\n    // Variação leitor/escritor (mesma direção): compacta in-place.\n    // Ex.: remover duplicatas de um array ordenado, retornando o novo tamanho.\n    public int CompactUnique(int[] nums)\n    {\n        int write = 0; // próxima posição livre para um valor \"válido\"\n        for (int read = 0; read < nums.Length; read++)\n        {\n            if (read == 0 || nums[read] != nums[read - 1])\n            {\n                nums[write++] = nums[read];\n            }\n        }\n        return write;\n    }\n}\n"
+  },
+  "bigO": "O(n) tempo, O(1) espaço",
+  "bigOWhy": "Cada ponteiro só anda numa direção e nunca volta, então juntos fazem no máximo n passos. Só guardamos dois índices.",
+  "quiz": [
+    {
+      "q": "\"Dado um array ORDENADO, diga se existe um par com soma igual a target, usando O(1) de memória extra.\" Melhor abordagem?",
+      "options": [
+        "HashSet de complementos",
+        "Two pointers nas pontas",
+        "Sliding window",
+        "DFS"
+      ],
+      "answer": 1,
+      "why": "\"Ordenado\" + \"O(1) de espaço\" é a assinatura do two pointers. O HashSet também resolve em O(n), mas gasta O(n) de memória."
+    },
+    {
+      "q": "Com left=0 e right=n-1, a soma atual é MENOR que o alvo. O que fazer e por quê?",
+      "options": [
+        "right--, porque o maior valor é o problema",
+        "left++, porque com esse left nenhum par alcança o alvo",
+        "Mover os dois ponteiros",
+        "Reiniciar right em n-1"
+      ],
+      "answer": 1,
+      "why": "nums[left] somado ao maior valor disponível ainda não basta, então nums[left] não serve com ninguém. Descartá-lo é seguro."
+    },
+    {
+      "q": "3Sum: ordenar e, para cada i, rodar two pointers no resto. Complexidade de tempo?",
+      "options": [
+        "O(n)",
+        "O(n log n)",
+        "O(n²)",
+        "O(n³)"
+      ],
+      "answer": 2,
+      "why": "A ordenação custa O(n log n), mas o loop externo O(n) × two pointers O(n) domina: O(n²). Força bruta seria O(n³)."
+    }
+  ],
+  "trace": {
+    "title": "Par com soma 10 em array ordenado",
+    "array": [
+      1,
+      3,
+      4,
+      6,
+      8,
+      11
+    ],
+    "steps": [
+      {
+        "pointers": {
+          "L": 0,
+          "R": 5
+        },
+        "range": [
+          0,
+          5
+        ],
+        "note": "1 + 11 = 12 > 10: grande demais. O 11 não serve com ninguém → R--."
+      },
+      {
+        "pointers": {
+          "L": 0,
+          "R": 4
+        },
+        "range": [
+          0,
+          4
+        ],
+        "note": "1 + 8 = 9 < 10: pequeno demais. O 1 não serve com ninguém → L++."
+      },
+      {
+        "pointers": {
+          "L": 1,
+          "R": 4
+        },
+        "range": [
+          1,
+          4
+        ],
+        "note": "3 + 8 = 11 > 10 → R--."
+      },
+      {
+        "pointers": {
+          "L": 1,
+          "R": 3
+        },
+        "range": [
+          1,
+          3
+        ],
+        "note": "3 + 6 = 9 < 10 → L++."
+      },
+      {
+        "pointers": {
+          "L": 2,
+          "R": 3
+        },
+        "range": [
+          2,
+          3
+        ],
+        "note": "4 + 6 = 10. Achou! Foram 5 comparações em vez de 15 pares."
+      }
+    ]
+  }
+}

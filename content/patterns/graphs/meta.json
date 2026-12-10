@@ -1,0 +1,122 @@
+{
+  "id": "graphs",
+  "title": "Graphs: Topological Sort, Union-Find, Ciclos",
+  "order": 11,
+  "core": false,
+  "summary": "Modele o problema como nós e arestas (lista de adjacência). Depois escolha a ferramenta: Kahn para dependências e ordem, Union-Find para conectividade incremental, DFS de 3 cores para ciclos em grafos direcionados.",
+  "clues": [
+    "**pré-requisitos / dependências / \"a must come before b\"** (cursos, build, tarefas) → topological sort",
+    "\"is it possible to finish all ...?\" / \"find a valid order\" → detectar ciclo + Kahn",
+    "\"number of connected components\", \"are x and y connected?\", **\"groups\" / \"provinces\" / \"friend circles\"** → Union-Find (ou DFS)",
+    "arestas chegando uma a uma, \"which edge makes it redundant?\" → Union-Find",
+    "entrada como **lista de arestas + n**, ou relações entre pares (equações, contas que se fundem)",
+    "\"is this graph a valid tree?\" → n-1 arestas e nenhum ciclo (Union-Find)"
+  ],
+  "template": {
+    "ts": "// 1) Lista de adjacência a partir de arestas [from, to] (n nós: 0..n-1)\nfunction buildAdj(n: number, edges: number[][], directed = true): number[][] {\n  const adj: number[][] = Array.from({ length: n }, () => [])\n  for (const [u, v] of edges) {\n    adj[u].push(v)\n    if (!directed) adj[v].push(u)\n  }\n  return adj\n}\n\n// 2) Ordenação topológica (Kahn): BFS sobre nós com indegree 0.\n//    Retorna [] se houver ciclo (nem todos os nós saem da fila).\nfunction topoSort(n: number, edges: number[][]): number[] {\n  const adj = buildAdj(n, edges)\n  const indegree = new Array(n).fill(0)\n  for (const [, v] of edges) indegree[v]++\n\n  const queue: number[] = []\n  for (let i = 0; i < n; i++) if (indegree[i] === 0) queue.push(i) // sem pré-requisitos\n  const order: number[] = []\n  for (let head = 0; head < queue.length; head++) {\n    const u = queue[head]\n    order.push(u)\n    for (const v of adj[u]) {\n      if (--indegree[v] === 0) queue.push(v) // último pré-requisito de v resolvido\n    }\n  }\n  return order.length === n ? order : [] // sobrou nó => ciclo\n}\n\n// 3) Union-Find (Disjoint Set Union) com path compression + union by size\nclass UnionFind {\n  parent: number[]\n  size: number[]\n  components: number\n  constructor(n: number) {\n    this.parent = Array.from({ length: n }, (_, i) => i)\n    this.size = new Array(n).fill(1)\n    this.components = n\n  }\n  find(x: number): number {\n    while (this.parent[x] !== x) {\n      this.parent[x] = this.parent[this.parent[x]] // path compression (halving)\n      x = this.parent[x]\n    }\n    return x\n  }\n  // Retorna false se já estavam no mesmo conjunto (=> aresta fecha ciclo)\n  union(a: number, b: number): boolean {\n    let ra = this.find(a), rb = this.find(b)\n    if (ra === rb) return false\n    if (this.size[ra] < this.size[rb]) [ra, rb] = [rb, ra]\n    this.parent[rb] = ra // pendura a árvore menor na maior\n    this.size[ra] += this.size[rb]\n    this.components--\n    return true\n  }\n}\n\n// 4) Ciclo em grafo DIRECIONADO com DFS de 3 cores:\n//    0 = não visitado, 1 = na pilha atual, 2 = finalizado. Achar um 1 => ciclo.\nfunction hasCycleDirected(n: number, edges: number[][]): boolean {\n  const adj = buildAdj(n, edges)\n  const state = new Array(n).fill(0)\n  const dfs = (u: number): boolean => {\n    state[u] = 1\n    for (const v of adj[u]) {\n      if (state[v] === 1) return true          // aresta de volta => ciclo\n      if (state[v] === 0 && dfs(v)) return true\n    }\n    state[u] = 2\n    return false\n  }\n  for (let i = 0; i < n; i++) if (state[i] === 0 && dfs(i)) return true\n  return false\n}",
+    "dart": "import 'dart:collection';\n\n// 1) Lista de adjacência a partir de arestas [from, to] (n nós: 0..n-1)\nList<List<int>> buildAdj(int n, List<List<int>> edges, {bool directed = true}) {\n  final adj = List.generate(n, (_) => <int>[]);\n  for (final e in edges) {\n    adj[e[0]].add(e[1]);\n    if (!directed) adj[e[1]].add(e[0]);\n  }\n  return adj;\n}\n\n// 2) Ordenação topológica (Kahn). Retorna [] se houver ciclo.\nList<int> topoSort(int n, List<List<int>> edges) {\n  final adj = buildAdj(n, edges);\n  final indegree = List.filled(n, 0);\n  for (final e in edges) indegree[e[1]]++;\n\n  final queue = Queue<int>();\n  for (var i = 0; i < n; i++) {\n    if (indegree[i] == 0) queue.add(i); // sem pré-requisitos\n  }\n  final order = <int>[];\n  while (queue.isNotEmpty) {\n    final u = queue.removeFirst();\n    order.add(u);\n    for (final v in adj[u]) {\n      if (--indegree[v] == 0) queue.add(v);\n    }\n  }\n  return order.length == n ? order : []; // sobrou nó => ciclo\n}\n\n// 3) Union-Find com path compression + union by size\nclass UnionFind {\n  final List<int> parent;\n  final List<int> size;\n  int components;\n  UnionFind(int n)\n      : parent = List.generate(n, (i) => i),\n        size = List.filled(n, 1),\n        components = n;\n\n  int find(int x) {\n    while (parent[x] != x) {\n      parent[x] = parent[parent[x]]; // path halving\n      x = parent[x];\n    }\n    return x;\n  }\n\n  // false se já estavam juntos (=> a aresta fecha um ciclo)\n  bool union(int a, int b) {\n    var ra = find(a), rb = find(b);\n    if (ra == rb) return false;\n    if (size[ra] < size[rb]) {\n      final t = ra;\n      ra = rb;\n      rb = t;\n    }\n    parent[rb] = ra;\n    size[ra] += size[rb];\n    components--;\n    return true;\n  }\n}\n\n// 4) Ciclo em grafo DIRECIONADO: DFS de 3 cores (0 novo, 1 na pilha, 2 pronto)\nbool hasCycleDirected(int n, List<List<int>> edges) {\n  final adj = buildAdj(n, edges);\n  final state = List.filled(n, 0);\n  bool dfs(int u) {\n    state[u] = 1;\n    for (final v in adj[u]) {\n      if (state[v] == 1) return true; // aresta de volta\n      if (state[v] == 0 && dfs(v)) return true;\n    }\n    state[u] = 2;\n    return false;\n  }\n\n  for (var i = 0; i < n; i++) {\n    if (state[i] == 0 && dfs(i)) return true;\n  }\n  return false;\n}",
+    "cs": "public class GraphsTemplate\n{\n    // 1) Lista de adjacência a partir de arestas [from, to] (n nós: 0..n-1)\n    public List<int>[] BuildAdj(int n, int[][] edges, bool directed = true)\n    {\n        var adj = new List<int>[n];\n        for (int i = 0; i < n; i++) adj[i] = new List<int>();\n        foreach (var e in edges)\n        {\n            int u = e[0], v = e[1];\n            adj[u].Add(v);\n            if (!directed) adj[v].Add(u);\n        }\n        return adj;\n    }\n\n    // 2) Ordenação topológica (Kahn): BFS sobre nós com indegree 0.\n    //    Retorna [] se houver ciclo (nem todos os nós saem da fila).\n    public int[] TopoSort(int n, int[][] edges)\n    {\n        var adj = BuildAdj(n, edges);\n        var indegree = new int[n];\n        foreach (var e in edges) indegree[e[1]]++;\n\n        var queue = new Queue<int>();\n        for (int i = 0; i < n; i++) if (indegree[i] == 0) queue.Enqueue(i); // sem pré-requisitos\n        var order = new List<int>();\n        while (queue.Count > 0)\n        {\n            int u = queue.Dequeue();\n            order.Add(u);\n            foreach (int v in adj[u])\n            {\n                if (--indegree[v] == 0) queue.Enqueue(v); // último pré-requisito de v resolvido\n            }\n        }\n        return order.Count == n ? order.ToArray() : Array.Empty<int>(); // sobrou nó => ciclo\n    }\n\n    // 4) Ciclo em grafo DIRECIONADO com DFS de 3 cores:\n    //    0 = não visitado, 1 = na pilha atual, 2 = finalizado. Achar um 1 => ciclo.\n    public bool HasCycleDirected(int n, int[][] edges)\n    {\n        var adj = BuildAdj(n, edges);\n        var state = new int[n];\n        bool Dfs(int u)\n        {\n            state[u] = 1;\n            foreach (int v in adj[u])\n            {\n                if (state[v] == 1) return true;           // aresta de volta => ciclo\n                if (state[v] == 0 && Dfs(v)) return true;\n            }\n            state[u] = 2;\n            return false;\n        }\n        for (int i = 0; i < n; i++) if (state[i] == 0 && Dfs(i)) return true;\n        return false;\n    }\n}\n\n// 3) Union-Find (Disjoint Set Union) com path compression + union by size\npublic class UnionFind\n{\n    private readonly int[] parent;\n    private readonly int[] size;\n    public int Components { get; private set; }\n\n    public UnionFind(int n)\n    {\n        parent = new int[n];\n        size = new int[n];\n        for (int i = 0; i < n; i++) { parent[i] = i; size[i] = 1; }\n        Components = n;\n    }\n\n    public int Find(int x)\n    {\n        while (parent[x] != x)\n        {\n            parent[x] = parent[parent[x]]; // path compression (halving)\n            x = parent[x];\n        }\n        return x;\n    }\n\n    // Retorna false se já estavam no mesmo conjunto (=> aresta fecha ciclo)\n    public bool Union(int a, int b)\n    {\n        int ra = Find(a), rb = Find(b);\n        if (ra == rb) return false;\n        if (size[ra] < size[rb]) (ra, rb) = (rb, ra);\n        parent[rb] = ra; // pendura a árvore menor na maior\n        size[ra] += size[rb];\n        Components--;\n        return true;\n    }\n}\n"
+  },
+  "bigO": "O(V + E) para Kahn/DFS; Union-Find: O(α(n)) ≈ O(1) amortizado por operação",
+  "bigOWhy": "Kahn e DFS visitam cada nó e cada aresta uma vez. No Union-Find, path compression + union by size deixam as árvores quase planas: o custo amortizado é a inversa de Ackermann, constante na prática.",
+  "quiz": [
+    {
+      "q": "\"There are n courses and a list of pairs [a, b] meaning b must be taken before a. Return a valid order to take all courses, or an empty list if impossible.\" Qual ferramenta?",
+      "options": [
+        "Union-Find",
+        "Topological sort (Kahn)",
+        "BFS de menor caminho",
+        "Dijkstra"
+      ],
+      "answer": 1,
+      "why": "\"Must be taken before\" é uma dependência num grafo direcionado, e \"valid order\" é uma ordenação topológica. Kahn ainda detecta o caso impossível: se sobrar nó com indegree > 0, há ciclo."
+    },
+    {
+      "q": "Arestas não direcionadas chegam uma por vez e você precisa responder, após cada uma, quantos componentes conectados existem. Qual a melhor estrutura?",
+      "options": [
+        "Rodar DFS do zero a cada aresta: O(E·(V+E))",
+        "Union-Find: cada union é ~O(1) amortizado",
+        "Ordenação topológica",
+        "Min-heap"
+      ],
+      "answer": 1,
+      "why": "Conectividade **incremental** é o caso de uso clássico do Union-Find: cada union que junta dois conjuntos diferentes reduz o contador de componentes em 1, em tempo quase constante."
+    },
+    {
+      "q": "Num grafo DIRECIONADO, por que um simples `visited` booleano não basta para detectar ciclo com DFS?",
+      "options": [
+        "Basta sim, é igual ao não direcionado",
+        "Porque chegar a um nó já visitado por outro ramo (já finalizado) não é ciclo; é preciso distinguir \"na pilha atual\" de \"finalizado\"",
+        "Porque DFS não funciona em grafos direcionados",
+        "Porque precisaria de pesos"
+      ],
+      "answer": 1,
+      "why": "Em A→B, A→C, C→B, o nó B é revisitado sem haver ciclo. Só é ciclo se o nó revisitado ainda estiver no caminho atual (estado 1 = \"cinza\"). Daí os 3 estados: novo, na pilha e pronto."
+    }
+  ],
+  "trace": {
+    "title": "Kahn: cursos 0..4 com arestas 0→1, 0→2, 1→3, 2→3, 3→4",
+    "array": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "steps": [
+      {
+        "note": "Indegree inicial: 0:0, 1:1, 2:1, 3:2, 4:1. Só o nó 0 não tem pré-requisito, então a fila começa com [0]."
+      },
+      {
+        "pointers": {
+          "u": 0
+        },
+        "range": [
+          0,
+          0
+        ],
+        "note": "Tira 0, order = [0]. Decrementa 1 e 2, que chegam a indegree 0 e entram na fila: [1, 2]."
+      },
+      {
+        "pointers": {
+          "u": 1
+        },
+        "range": [
+          0,
+          1
+        ],
+        "note": "Tira 1, order = [0,1]. Indegree de 3 cai de 2 para 1: ainda falta um pré-requisito."
+      },
+      {
+        "pointers": {
+          "u": 2
+        },
+        "range": [
+          0,
+          2
+        ],
+        "note": "Tira 2, order = [0,1,2]. Indegree de 3 chega a 0 e ele entra na fila."
+      },
+      {
+        "pointers": {
+          "u": 3
+        },
+        "range": [
+          0,
+          3
+        ],
+        "note": "Tira 3, order = [0,1,2,3]. O nó 4 chega a indegree 0 e entra."
+      },
+      {
+        "pointers": {
+          "u": 4
+        },
+        "range": [
+          0,
+          4
+        ],
+        "note": "Tira 4. order tem os 5 nós, então não há ciclo e [0,1,2,3,4] é uma ordem válida. Se sobrasse algum nó, existiria um ciclo."
+      }
+    ]
+  }
+}

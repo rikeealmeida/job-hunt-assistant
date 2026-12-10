@@ -1,0 +1,30 @@
+{
+  "id": "rate-limiter",
+  "track": "backend",
+  "title": "Design a distributed rate limiter",
+  "difficulty": "medium",
+  "prompt": "Design a rate limiter for our public API. Different clients have different limits — for example, the free tier gets **100 requests per minute** and paid tiers get more. The API runs on **dozens of servers behind a load balancer**, so the limit must be enforced globally, not per server.\n\nWhere does the rate limiter live, which algorithm would you use, and what happens when the rate limiter itself has problems?",
+  "steps": {
+    "requirements": "Pergunte: limitar por quê — API key, userId, IP, endpoint? Limites múltiplos (por segundo e por dia)? Precisão estrita ou aproximada aceitável (um pouco acima do limite tudo bem)? Comportamento ao estourar: rejeitar (429) ou enfileirar/degradar? Precisa ser global entre regiões? Não-funcionais: overhead mínimo por request (< 1-2 ms), alta disponibilidade, fail-open vs fail-closed definido.",
+    "estimates": "Ex.: 50k req/s no gateway, 1M de API keys ativas. Estado por chave: token bucket = tokens + último refill ≈ 16-32 bytes → 1M chaves ≈ 32 MB — cabe em um Redis com folga. 50k operações/s no Redis é tranquilo para um cluster pequeno (um nó faz ~100k ops/s simples). Latência de rede até o Redis ~0,5-1 ms.",
+    "api": "Não é uma API pública, é um componente: middleware no API Gateway (Kong, Envoy, Nginx) ou biblioteca nos serviços, chamando `allow(key, rule) → {allowed, remaining, resetAt}`. Resposta ao cliente: `429 Too Many Requests` com headers `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset` e `Retry-After`. Regras configuráveis: `{match: tier=free, endpoint=/search, limit: 100, window: 60s}` carregadas de um config service e cacheadas em memória.",
+    "data": "Redis como store compartilhado. Algoritmos (conheça os quatro): Fixed window counter — `INCR key:{minuto}` + EXPIRE; simples, mas permite 2× no limite das janelas. Sliding window log — sorted set com timestamps; preciso, mas memória O(requests). Sliding window counter — média ponderada da janela anterior e atual; ótimo compromisso. Token bucket — permite bursts controlados, padrão na indústria (AWS, Stripe). Atomicidade: ler-calcular-escrever num script Lua (ou `MULTI`) para evitar race condition entre servidores.",
+    "diagram": "Cliente → LB → API Gateway [Rate Limit middleware → Redis Cluster (sharded por key)] → serviços. Regras: Config Service → cache local no gateway com refresh. Métricas de rejeição → monitoramento. Opcional: limite local em memória por nó (limite/N) como primeira barreira barata, e Redis como limite global.",
+    "bottlenecks": "Redis como ponto único: cluster com réplicas; se cair, fail-open (deixa passar e loga — prioriza disponibilidade) ou fail-closed para endpoints sensíveis (login). Latência: pipeline, script Lua, ou contador local com sincronização em lote (aproximado). Hot key (um cliente gigante): sharding por key já distribui; para um único cliente enorme, limite local aproximado. Multi-região: limite por região (limite/regiões) ou sincronização assíncrona aceitando imprecisão. Relógio: use o tempo do Redis (TIME) ou do próprio script, não o de cada servidor."
+  },
+  "keyPoints": [
+    "Conhecer e comparar fixed window, sliding log, sliding window counter e token bucket.",
+    "Estado centralizado (Redis) com operações atômicas via Lua para consistência entre servidores.",
+    "Onde colocar: API Gateway/middleware, antes da lógica cara.",
+    "Respostas 429 com headers de limite e Retry-After para clientes bem-comportados.",
+    "Decisão explícita de fail-open vs fail-closed quando o limiter falha.",
+    "Regras configuráveis por tier/endpoint, carregadas sem deploy."
+  ],
+  "followUps": [
+    "Why token bucket instead of a fixed window? Show me the edge case.",
+    "What happens if Redis goes down?",
+    "How would you rate limit across three regions?",
+    "How do you avoid a race condition when two servers check the same key at the same time?",
+    "How would a mobile client behave correctly when it receives a 429?"
+  ]
+}

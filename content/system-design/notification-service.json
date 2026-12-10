@@ -1,0 +1,30 @@
+{
+  "id": "notification-service",
+  "track": "backend",
+  "title": "Design a notification service (push, email, SMS)",
+  "difficulty": "medium",
+  "prompt": "Design a notification service used by many internal teams. Any service can ask it to notify a user through **push (iOS/Android), email or SMS**. It must respect **user preferences** (opt-outs, quiet hours), support **templates**, avoid sending duplicates, and handle large campaigns — for example, a marketing blast to **10 million users** — without delaying critical messages like password resets or 2FA codes.",
+  "steps": {
+    "requirements": "Pergunte: canais (push, email, SMS, in-app)? Transacional vs marketing (prioridades diferentes)? Agendamento e fuso horário? Preferências por categoria e canal? Rastreamento de entrega/abertura? Fallback de canal (push falhou → SMS)? Não-funcionais: at-least-once com deduplicação (nunca mandar o mesmo SMS de 2FA duas vezes, nem perder), latência baixa para transacionais (< alguns segundos), campanhas não podem atrasar transacionais, respeitar limites dos provedores (APNs, FCM, SES, Twilio).",
+    "estimates": "Ex.: 50M notificações/dia ≈ 600/s média; campanha de 10M em 1 hora = ~2.800/s adicionais. SMS é caro (~US$0,01-0,05 cada) → dedupe e preferências economizam dinheiro de verdade. Logs de entrega: 50M × 300 bytes = 15 GB/dia → retenção limitada ou armazenamento frio. Tokens de device: ~2 por usuário.",
+    "api": "`POST /notifications {idempotencyKey, userId | segmentId, category: 'security'|'marketing'|..., templateId, data, channels?, priority: high|normal|low, sendAt?}` → `202 {notificationId}` (assíncrono). `GET /notifications/{id}` para status. `PUT /users/{id}/preferences`. `POST /devices {userId, token, platform}` para registro/atualização de tokens push. Webhooks dos provedores (`/webhooks/ses`, `/webhooks/twilio`) para status de entrega e bounces.",
+    "data": "Postgres: `templates (id, channel, locale, version, body)`, `preferences (user_id, category, channel, enabled, quiet_hours, timezone)`, `device_tokens (user_id, token, platform, last_seen)`. Store de idempotência: Redis `SETNX idempotencyKey` com TTL de 24 h ou unique constraint. Log de entrega (notification_id, channel, status, provider_msg_id, attempts) em store de alta escrita (Cassandra/DynamoDB) ou tabela particionada por data.",
+    "diagram": "Serviços → Notification API (valida, idempotência, grava) → fila por prioridade (Kafka/SQS: high, normal, bulk) → Router/Preference worker (busca preferências, quiet hours, renderiza template, escolhe canais) → filas por canal → Channel workers (Push → APNs/FCM; Email → SES/SendGrid; SMS → Twilio) com rate limit por provedor → Delivery log. Campanhas: Campaign Scheduler expande o segmento em lotes (paginando usuários) e publica na fila bulk. Webhooks dos provedores atualizam status; tokens inválidos são removidos.",
+    "bottlenecks": "Isolamento de prioridade: filas e workers separados para transacional e bulk — nunca a mesma fila. Rate limits dos provedores: token bucket por provedor e retries com backoff exponencial + jitter; DLQ após N tentativas. Duplicatas: idempotencyKey na entrada + dedupe no envio (at-least-once na fila). Tokens inválidos (APNs 410/FCM UNREGISTERED): limpar. Fan-out de campanha: expandir em lotes, throttle para não derrubar o próprio app (todo mundo abre ao mesmo tempo). Fuso horário/quiet hours: agendar por fuso. Falha de provedor: failover para provedor secundário."
+  },
+  "keyPoints": [
+    "API assíncrona (202) com idempotencyKey; filas desacoplam produtores e provedores.",
+    "Filas separadas por prioridade: transacional nunca espera campanha de marketing.",
+    "Preferências, opt-out e quiet hours checados antes de enviar (inclusive requisito legal: LGPD/GDPR, CAN-SPAM).",
+    "Retries com backoff + jitter, DLQ e rate limit por provedor externo.",
+    "Gestão do ciclo de vida de device tokens e processamento de webhooks de entrega/bounce.",
+    "Campanhas expandidas em lotes e com throttling."
+  ],
+  "followUps": [
+    "How do you guarantee a 2FA SMS is sent exactly once?",
+    "How would you send a campaign to 10 million users without slowing down transactional messages?",
+    "APNs starts returning errors for 20% of requests. What does your system do?",
+    "How do you respect quiet hours across time zones?",
+    "How would you add in-app notifications with unread counts?"
+  ]
+}

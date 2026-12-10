@@ -1,0 +1,74 @@
+[
+  {
+    "id": "tp-01",
+    "pattern": "two-pointers",
+    "prompt": "Given a list of product prices sorted in ascending order and a gift card value, find two products whose prices sum exactly to the card value, using O(1) extra space.",
+    "clue": "Pegadinha: parece two sum com hashmap, mas \"sorted\" + \"O(1) extra space\" denunciam two pointers: um no início, outro no fim; soma pequena → avança o esquerdo, soma grande → recua o direito."
+  },
+  {
+    "id": "tp-02",
+    "pattern": "two-pointers",
+    "prompt": "Determine whether a string reads the same forwards and backwards, ignoring case and any non-alphanumeric characters.",
+    "clue": "\"reads the same forwards and backwards\" → palíndromo: ponteiros nas duas pontas caminhando para o centro, pulando caracteres inválidos."
+  },
+  {
+    "id": "tp-03",
+    "pattern": "two-pointers",
+    "prompt": "Given a sorted array of timestamps, remove the duplicates in place so each value appears once, and return the new length.",
+    "clue": "\"sorted\" + \"in place\" → ponteiro de leitura e ponteiro de escrita andando na mesma direção (fast/slow). Duplicatas ficam adjacentes porque está ordenado."
+  },
+  {
+    "id": "tp-04",
+    "pattern": "two-pointers",
+    "prompt": "You are given an array where each value is the height of a vertical wall. Choose two walls that, together with the x-axis, hold the most water, and return that amount.",
+    "clue": "\"choose two walls\" maximizando área → comece com as pontas (largura máxima) e mova sempre o ponteiro da parede mais baixa, que é a que limita a área."
+  },
+  {
+    "id": "tp-05",
+    "pattern": "two-pointers",
+    "prompt": "Given an array of integers, return all unique triplets whose values sum to zero.",
+    "clue": "\"triplets ... sum to zero\" → ordene, fixe um elemento e resolva \"two sum em array ordenado\" com dois ponteiros no resto. O(n²) e sem hashmap para lidar bem com duplicatas."
+  },
+  {
+    "id": "tp-06",
+    "pattern": "two-pointers",
+    "prompt": "Two microservices each produce a sorted list of log timestamps. Merge them into a single sorted list.",
+    "clue": "Pegadinha: lembra heap (merge de listas), mas são só DUAS listas ordenadas: um ponteiro em cada, sempre pegando o menor. Heap só vale a pena com k listas."
+  },
+  {
+    "id": "tp-07",
+    "pattern": "two-pointers",
+    "prompt": "Move all zeros in an array to the end while keeping the relative order of the non-zero elements, modifying the array in place.",
+    "clue": "\"in place\" + \"keeping the relative order\" → ponteiro de escrita para o próximo não-zero e ponteiro de leitura varrendo o array (mesma direção)."
+  },
+  {
+    "id": "tp-08",
+    "pattern": "two-pointers",
+    "prompt": "Given an array of integers sorted in non-decreasing order (it may contain negatives), return an array of the squares of each number, also sorted, in O(n).",
+    "clue": "\"sorted\" + negativos + \"O(n)\" → os maiores quadrados estão nas PONTAS. Compare as duas extremidades e preencha o resultado de trás para frente."
+  },
+  {
+    "id": "tp-09",
+    "pattern": "two-pointers",
+    "prompt": "Reverse only the vowels of a string, leaving all other characters in their original positions.",
+    "clue": "\"reverse only the vowels\" → dois ponteiros vindo das pontas, cada um parando numa vogal, e troque."
+  },
+  {
+    "id": "tp-10",
+    "pattern": "two-pointers",
+    "prompt": "Given two strings s and t, determine whether s can be obtained by deleting some characters from t without reordering the rest.",
+    "clue": "Pegadinha: \"deleting characters\" lembra DP de subsequência (LCS), mas aqui é só verificar UMA string contra outra: um ponteiro em cada, avançando em s quando os caracteres batem. O(n), sem tabela."
+  },
+  {
+    "id": "tp-11",
+    "pattern": "two-pointers",
+    "prompt": "An array contains only the values 0, 1 and 2 representing ticket priorities. Sort it in place in a single pass without using a sort function.",
+    "clue": "\"only 0, 1 and 2\" + \"single pass\" + \"in place\" → Dutch National Flag: três ponteiros (low, mid, high) particionando o array."
+  },
+  {
+    "id": "tp-12",
+    "pattern": "two-pointers",
+    "prompt": "Two strings are typed into a text field where \"#\" means backspace. Determine whether both produce the same final text, using O(1) extra space.",
+    "clue": "Pegadinha: backspace sugere stack, mas \"O(1) extra space\" proíbe montar as strings. Dois ponteiros andando de TRÁS para frente, contando os \"#\" a pular."
+  }
+]

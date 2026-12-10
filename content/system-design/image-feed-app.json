@@ -1,0 +1,32 @@
+{
+  "id": "image-feed-app",
+  "track": "mobile",
+  "title": "Design an image-heavy feed (Instagram-like) on mobile",
+  "difficulty": "medium",
+  "prompt": "Design the **mobile client** for an image-heavy social feed, similar to Instagram's home feed. Users scroll an infinite list of posts, each with one or more photos, a caption, a like count and comments.\n\nFocus on the client: how you **paginate**, how you **load and cache images**, how the feed feels fast on a mid-range Android phone on a 3G connection, and what the API contract with the backend should look like.",
+  "steps": {
+    "requirements": "Pergunte: só leitura do feed ou também postar? Vídeo também (muda tudo: streaming, autoplay)? Feed ordenado por tempo ou ranqueado (afeta paginação)? Precisa funcionar offline (mostrar o último feed em cache)? Likes otimistas? Quais devices-alvo (Android low-end importa para memória). Não-funcionais: tempo até o primeiro conteúdo < 1 s com cache, scroll a 60 fps sem jank, uso de dados razoável (usuários em plano pré-pago), memória sem OOM.",
+    "estimates": "Imagem original 3-5 MB; servir variantes: thumb ~20 KB, feed ~100-150 KB (WebP/AVIF, largura 1080), full ~400 KB. Página de 10-20 posts ≈ 2 MB de imagens. Sessão de 5 min ≈ 100 posts ≈ 10-15 MB. Cache de disco de imagens: 200-300 MB com LRU; cache em memória: ~1/8 da RAM disponível do app. Decodificar 1080×1350 em ARGB_8888 = ~5,8 MB de bitmap — por isso fazer downsample para o tamanho da view é obrigatório.",
+    "api": "`GET /feed?cursor=<opaque>&limit=20` → `{items: [...], nextCursor}`. Cursor opaco (codifica timestamp+id ou posição do ranking), nunca offset: offset duplica/pula itens quando chegam posts novos. Cada item traz `media: [{url, width, height, blurhash, variants: {thumb, feed, full}}]` — width/height para reservar o espaço antes de carregar (evita layout shift), blurhash/cor dominante como placeholder. URLs de CDN com parâmetros de tamanho (`?w=720&fmt=webp`) para o cliente pedir o tamanho certo para a tela. `POST /posts/{id}/like` idempotente (PUT de estado, não toggle).",
+    "data": "Cliente: cache do feed em SQLite/MMKV (primeira página) para abrir instantaneamente e atualizar em background (stale-while-revalidate). Normalizar entidades (posts, users) para que um like num post atualize todas as telas que o mostram. Imagens: biblioteca dedicada — Glide/Coil (Android), SDWebImage/Kingfisher (iOS), FastImage/expo-image (RN), cached_network_image (Flutter) — com cache em memória (bitmaps decodificados) + disco (bytes). Chave do cache inclui a variante/tamanho.",
+    "diagram": "FeedScreen (FlatList/RecyclerView/ListView.builder virtualizada) → FeedViewModel → FeedRepository → [cache local | API]. ImageLoader → memória → disco → CDN → origem (S3). Prefetch: quando o usuário está a ~5 itens do fim, buscar a próxima página; pré-carregar imagens das próximas 3-5 células. Backend (contexto): Upload → S3 → worker de resize gera variantes → CDN na frente.",
+    "bottlenecks": "Jank: decodificação de imagem fora da main thread, downsample para o tamanho da view, listas virtualizadas com reciclagem e altura conhecida (getItemLayout / itemExtent). Memória: liberar bitmaps fora da tela, limitar cache em memória, responder a onTrimMemory/didReceiveMemoryWarning. Rede ruim: variante menor em conexão lenta (adaptar por tipo de rede), cancelar requests de células que saíram da tela, retry com backoff. Itens duplicados na paginação: dedupe por id no cliente. Pull-to-refresh vs novos posts no topo: banner 'novos posts' em vez de empurrar o scroll. Métricas: tempo até a primeira imagem, taxa de cache hit, frames perdidos."
+  },
+  "keyPoints": [
+    "Paginação por cursor (não offset) e prefetch antes de chegar ao fim da lista.",
+    "Servir variantes de imagem por tamanho/formato (WebP/AVIF) via CDN; o cliente pede o tamanho que vai exibir.",
+    "Cache em duas camadas (memória de bitmaps decodificados + disco LRU) com biblioteca madura.",
+    "Dimensões + blurhash no payload para reservar espaço e mostrar placeholder sem layout shift.",
+    "Lista virtualizada, decodificação fora da main thread, cancelamento de requests fora da tela.",
+    "Stale-while-revalidate: mostrar o feed em cache imediatamente e atualizar em background.",
+    "Ações otimistas (like) com rollback em erro e endpoints idempotentes."
+  ],
+  "followUps": [
+    "How would you add video with autoplay to this feed without killing battery and data?",
+    "Why cursor-based pagination instead of offset? What does the cursor contain?",
+    "How do you avoid OOM crashes on low-end Android devices?",
+    "How would you measure scroll performance in production?",
+    "How do you handle a like when the user is offline?",
+    "What changes if the feed is ranked by an ML model instead of reverse-chronological?"
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "id": "backtracking",
+  "title": "Backtracking",
+  "order": 8,
+  "core": true,
+  "summary": "Constrói soluções uma escolha por vez, explora recursivamente e desfaz a escolha ao voltar. É uma busca exaustiva com poda para gerar ou contar todas as configurações válidas.",
+  "clues": [
+    "**\"return all\"** subsets / permutations / combinations / partitions / arrangements",
+    "\"generate all valid ...\" (parênteses, IPs, palavras de um teclado de telefone)",
+    "n pequeno (n ≤ ~15-20): o enunciado **permite** custo exponencial",
+    "restrições a respeitar enquanto monta: N-Queens, Sudoku, palavra no grid (word search)",
+    "\"each number may be used once\" / \"may be reused\" / \"no duplicate combinations\"",
+    "precisa da lista das soluções, não só da quantidade (se for só contar ou otimizar, desconfie de DP)"
+  ],
+  "template": {
+    "ts": "// Backtracking: escolher -> explorar -> desfazer (choose / explore / unchoose).\n// Exemplo: combinações de `candidates` (sem repetir índice) que somam `target`.\nfunction combinationSum(candidates: number[], target: number): number[][] {\n  const result: number[][] = []\n  const path: number[] = []      // escolha parcial atual (o \"caminho\" na árvore de decisões)\n  candidates.sort((a, b) => a - b) // ordenar habilita poda e pular duplicatas\n\n  function backtrack(start: number, remaining: number): void {\n    // 1) Caso base: solução completa -> salve uma CÓPIA do path\n    if (remaining === 0) {\n      result.push([...path])\n      return\n    }\n    // 2) Tente cada escolha possível a partir de `start`\n    for (let i = start; i < candidates.length; i++) {\n      // Poda: ordenado, então os próximos também estouram -> pare\n      if (candidates[i] > remaining) break\n      // Pula duplicatas no MESMO nível da árvore (evita combinações repetidas)\n      if (i > start && candidates[i] === candidates[i - 1]) continue\n\n      path.push(candidates[i])                       // choose\n      backtrack(i + 1, remaining - candidates[i])    // explore (i + 1: não reusa o índice)\n      path.pop()                                     // unchoose\n    }\n  }\n\n  backtrack(0, target)\n  return result\n}\n\n// Moldes rápidos:\n// - Subsets:      salve path em TODA chamada; loop i = start..n-1; recursão com i + 1.\n// - Combinations: salve quando path.length === k; recursão com i + 1.\n// - Permutations: loop i = 0..n-1 com used[i]; salve quando path.length === n.\n// - Reuso ilimitado do mesmo item: recursão com i (não i + 1).",
+    "dart": "// Backtracking: escolher -> explorar -> desfazer (choose / explore / unchoose).\n// Exemplo: combinações de `candidates` (sem repetir índice) que somam `target`.\nList<List<int>> combinationSum(List<int> candidates, int target) {\n  final result = <List<int>>[];\n  final path = <int>[]; // escolha parcial atual\n  final nums = [...candidates]..sort(); // ordenar habilita poda e pular duplicatas\n\n  void backtrack(int start, int remaining) {\n    // 1) Caso base: solução completa -> salve uma CÓPIA do path\n    if (remaining == 0) {\n      result.add(List.of(path));\n      return;\n    }\n    // 2) Tente cada escolha possível a partir de `start`\n    for (var i = start; i < nums.length; i++) {\n      if (nums[i] > remaining) break; // poda: o resto também estoura\n      if (i > start && nums[i] == nums[i - 1]) continue; // duplicata no mesmo nível\n\n      path.add(nums[i]); // choose\n      backtrack(i + 1, remaining - nums[i]); // explore\n      path.removeLast(); // unchoose\n    }\n  }\n\n  backtrack(0, target);\n  return result;\n}\n\n// Moldes rápidos:\n// - Subsets:      salve path em TODA chamada; recursão com i + 1.\n// - Combinations: salve quando path.length == k; recursão com i + 1.\n// - Permutations: loop i = 0..n-1 com used[i]; salve quando path.length == n.\n// - Reuso ilimitado do mesmo item: recursão com i (não i + 1).",
+    "cs": "// Backtracking: escolher -> explorar -> desfazer (choose / explore / unchoose).\n// Exemplo: combinações de `candidates` (sem repetir índice) que somam `target`.\npublic class BacktrackingTemplate\n{\n    public IList<IList<int>> CombinationSum(int[] candidates, int target)\n    {\n        var result = new List<IList<int>>();\n        var path = new List<int>();   // escolha parcial atual (o \"caminho\" na árvore de decisões)\n        Array.Sort(candidates);       // ordenar habilita poda e pular duplicatas\n\n        void Backtrack(int start, int remaining)\n        {\n            // 1) Caso base: solução completa -> salve uma CÓPIA do path\n            if (remaining == 0)\n            {\n                result.Add(new List<int>(path));\n                return;\n            }\n            // 2) Tente cada escolha possível a partir de `start`\n            for (int i = start; i < candidates.Length; i++)\n            {\n                // Poda: ordenado, então os próximos também estouram -> pare\n                if (candidates[i] > remaining) break;\n                // Pula duplicatas no MESMO nível da árvore (evita combinações repetidas)\n                if (i > start && candidates[i] == candidates[i - 1]) continue;\n\n                path.Add(candidates[i]);                    // choose\n                Backtrack(i + 1, remaining - candidates[i]); // explore (i + 1: não reusa o índice)\n                path.RemoveAt(path.Count - 1);              // unchoose\n            }\n        }\n\n        Backtrack(0, target);\n        return result;\n    }\n}\n\n// Moldes rápidos:\n// - Subsets:      salve path em TODA chamada; loop i = start..n-1; recursão com i + 1.\n// - Combinations: salve quando path.Count == k; recursão com i + 1.\n// - Permutations: loop i = 0..n-1 com used[i]; salve quando path.Count == n.\n// - Reuso ilimitado do mesmo item: recursão com i (não i + 1).\n"
+  },
+  "bigO": "Exponencial: O(2ⁿ·n) para subsets, O(n!·n) para permutações; espaço O(n) de recursão (sem contar a saída)",
+  "bigOWhy": "A árvore de decisões tem 2ⁿ folhas (cada item entra ou não) ou n! (cada ordem). Copiar cada solução custa O(n). A pilha de recursão tem altura n. A poda reduz o caso prático, mas não o pior caso.",
+  "quiz": [
+    {
+      "q": "\"Given an array of distinct integers, return all possible orderings.\" Qual a complexidade de tempo esperada?",
+      "options": [
+        "O(n²)",
+        "O(2ⁿ)",
+        "O(n!·n)",
+        "O(n log n)"
+      ],
+      "answer": 2,
+      "why": "\"All possible orderings\" são permutações: há n! delas e copiar cada uma custa O(n). Nenhum algoritmo é melhor que o tamanho da saída."
+    },
+    {
+      "q": "Qual enunciado é sinal de backtracking (e não de DP)?",
+      "options": [
+        "\"Return the number of ways to climb n stairs\"",
+        "\"Return all combinations of k numbers from 1..n\"",
+        "\"Return the minimum coins to make amount\"",
+        "\"Return the length of the longest increasing subsequence\""
+      ],
+      "answer": 1,
+      "why": "Pedir para **listar todas** as combinações exige enumerá-las, e isso é backtracking. Contar maneiras ou achar mínimo/máximo geralmente tem subproblemas repetidos, o que aponta para DP."
+    },
+    {
+      "q": "No template, por que fazemos `result.push([...path])` e não `result.push(path)`?",
+      "options": [
+        "Por performance: a cópia é mais rápida",
+        "Porque `path` é mutado (push/pop) depois; sem cópia todas as entradas apontariam para o mesmo array, vazio no fim",
+        "Porque TypeScript não aceita arrays aninhados",
+        "Para ordenar o resultado"
+      ],
+      "answer": 1,
+      "why": "`path` é um único array reaproveitado em toda a recursão. Guardar a referência faz o resultado refletir o estado final dele, que é vazio após todos os pops. É um bug muito comum em entrevista."
+    }
+  ]
+}

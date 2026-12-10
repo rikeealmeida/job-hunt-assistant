@@ -1,0 +1,74 @@
+[
+  {
+    "id": "sw-01",
+    "pattern": "sliding-window",
+    "prompt": "Given a string, return the length of the longest substring that contains no repeated characters.",
+    "clue": "\"longest substring\" (contíguo) + condição \"no repeated characters\" → janela variável: expande à direita e encolhe à esquerda quando aparece repetição."
+  },
+  {
+    "id": "sw-02",
+    "pattern": "sliding-window",
+    "prompt": "Given daily revenue figures for a store and an integer k, return the maximum total revenue over any k consecutive days.",
+    "clue": "\"k consecutive days\" → janela de tamanho FIXO k: some o que entra, subtraia o que sai. O(n)."
+  },
+  {
+    "id": "sw-03",
+    "pattern": "sliding-window",
+    "prompt": "Given an array of positive integers and a target, return the length of the shortest contiguous subarray whose sum is at least the target.",
+    "clue": "\"shortest contiguous subarray\" + \"positive integers\" → janela variável: com positivos, encolher sempre diminui a soma, então dá para expandir até atingir o alvo e encolher enquanto ainda vale."
+  },
+  {
+    "id": "sw-04",
+    "pattern": "sliding-window",
+    "prompt": "Given strings s and t, return the smallest substring of s that contains every character of t (including duplicates).",
+    "clue": "\"smallest substring that contains every character\" → janela variável com contagem de caracteres: expande até cobrir t, encolhe enquanto continua cobrindo."
+  },
+  {
+    "id": "sw-05",
+    "pattern": "sliding-window",
+    "prompt": "Given an uppercase string and an integer k, you may replace at most k characters. Return the length of the longest substring containing only one repeated letter after the replacements.",
+    "clue": "\"longest substring\" + \"at most k replacements\" → janela válida enquanto (tamanho - frequência da letra mais comum) <= k."
+  },
+  {
+    "id": "sw-06",
+    "pattern": "sliding-window",
+    "prompt": "Given strings s and p, return all start indices in s where a substring is an anagram of p.",
+    "clue": "\"substring ... anagram of p\" → janela FIXA de tamanho |p| deslizando sobre s e comparando contagens de letras."
+  },
+  {
+    "id": "sw-07",
+    "pattern": "sliding-window",
+    "prompt": "A delivery driver visits a sequence of neighborhoods (given as zip codes). Find the longest stretch of consecutive stops that covers at most two distinct zip codes.",
+    "clue": "\"longest stretch of consecutive stops\" + \"at most two distinct\" → janela variável com um mapa de contagem; encolha quando passar de 2 distintos."
+  },
+  {
+    "id": "sw-08",
+    "pattern": "sliding-window",
+    "prompt": "An uptime monitor stores a binary array where 1 means the app was up during that minute. If you can ignore at most k downtime minutes, what is the longest consecutive stretch of uptime?",
+    "clue": "\"longest consecutive stretch\" + \"ignore at most k\" → janela variável que permite até k zeros dentro dela."
+  },
+  {
+    "id": "sw-09",
+    "pattern": "sliding-window",
+    "prompt": "Given a sorted list of request timestamps in seconds, find the maximum number of requests that fall within any 60-second period.",
+    "clue": "\"within any 60-second period\" sobre timestamps ordenados → janela: avance a esquerda enquanto ts[r] - ts[l] >= 60. Cada índice entra e sai uma vez."
+  },
+  {
+    "id": "sw-10",
+    "pattern": "sliding-window",
+    "prompt": "Given two strings s1 and s2, return true if s2 contains some contiguous substring that is a permutation of s1.",
+    "clue": "Pegadinha: tem cara de hashmap (contagens), mas o que importa é \"contiguous substring\" de tamanho |s1|: janela FIXA deslizando com contagens. O hashmap é só a ferramenta dentro da janela."
+  },
+  {
+    "id": "sw-11",
+    "pattern": "sliding-window",
+    "prompt": "A fitness app logs daily calories burned (always positive). Given a weekly goal, find the longest streak of consecutive days whose total stays at or below the goal.",
+    "clue": "Pegadinha: parece DP (\"melhor streak\"), mas \"consecutive days\" + \"always positive\" garantem monotonicidade: soma só cresce ao expandir e só cai ao encolher. Janela variável, O(n)."
+  },
+  {
+    "id": "sw-12",
+    "pattern": "sliding-window",
+    "prompt": "Given an array of positive integers and k, count the number of contiguous subarrays whose product is strictly less than k.",
+    "clue": "Pegadinha: dois índices lembram two pointers, mas aqui ambos andam na MESMA direção delimitando um trecho \"contiguous\": é janela. Para cada r, a janela válida [l..r] soma (r - l + 1) subarrays."
+  }
+]

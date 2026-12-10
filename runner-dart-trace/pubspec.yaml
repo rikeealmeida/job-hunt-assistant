@@ -1,0 +1,7 @@
+name: estudos_dart_trace
+description: Instrumenta código Dart para o visualizador de execução do app Estudos.
+publish_to: none
+environment:
+  sdk: ^3.5.0
+dependencies:
+  analyzer: '>=10.0.0 <20.0.0'

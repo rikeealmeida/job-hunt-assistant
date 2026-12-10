@@ -1,0 +1,139 @@
+{
+  "id": "n-queens-ii",
+  "title": "N-Queens II",
+  "difficulty": "hard",
+  "pattern": "backtracking",
+  "statement": "Place `n` chess queens on an `n x n` board so that no two queens attack each other — that is, no two share a row, a column or a diagonal.\n\nGiven `n`, return the **number of distinct placements** that satisfy this rule.",
+  "examples": [
+    {
+      "input": "n = 4",
+      "output": "2",
+      "explanation": "The two solutions are rows -> columns [1,3,0,2] and [2,0,3,1]."
+    },
+    {
+      "input": "n = 1",
+      "output": "1"
+    },
+    {
+      "input": "n = 3",
+      "output": "0"
+    }
+  ],
+  "constraints": [
+    "1 <= n <= 9"
+  ],
+  "hints": [
+    "Padrão: **backtracking** com poda. Toda solução tem exatamente uma rainha por linha, então decida linha por linha em qual coluna colocar — e abandone o ramo assim que houver conflito.",
+    "Mantenha 3 Sets (ou arrays booleanos): colunas ocupadas, diagonais `r - c` e anti-diagonais `r + c`. Checar conflito vira O(1). Chegou na linha n → conte 1.",
+    "bt(r):\n  se r == n: total++; retorne\n  para c de 0 a n-1:\n    se c em cols ou r-c em diag ou r+c em anti: continue\n    adicionar c, r-c, r+c\n    bt(r+1)\n    remover c, r-c, r+c\nbt(0); retorne total"
+  ],
+  "fn": {
+    "name": "totalNQueens",
+    "params": [
+      {
+        "name": "n",
+        "type": "int"
+      }
+    ],
+    "returns": "int"
+  },
+  "compare": "exact",
+  "tests": [
+    {
+      "input": [
+        1
+      ],
+      "expected": 1
+    },
+    {
+      "input": [
+        2
+      ],
+      "expected": 0
+    },
+    {
+      "input": [
+        3
+      ],
+      "expected": 0
+    },
+    {
+      "input": [
+        4
+      ],
+      "expected": 2
+    },
+    {
+      "input": [
+        5
+      ],
+      "expected": 10
+    },
+    {
+      "input": [
+        6
+      ],
+      "expected": 4
+    },
+    {
+      "input": [
+        7
+      ],
+      "expected": 40,
+      "hidden": true
+    },
+    {
+      "input": [
+        8
+      ],
+      "expected": 92,
+      "hidden": true
+    },
+    {
+      "input": [
+        9
+      ],
+      "expected": 352,
+      "hidden": true
+    }
+  ],
+  "solutions": {
+    "ts": "function totalNQueens(n: number): number {\n  const cols = new Set<number>()\n  const diag = new Set<number>() // r - c é constante numa diagonal \\\n  const anti = new Set<number>() // r + c é constante numa diagonal /\n  let total = 0\n  const backtrack = (r: number): void => {\n    if (r === n) {\n      total++ // uma rainha em cada linha sem conflitos\n      return\n    }\n    for (let c = 0; c < n; c++) {\n      if (cols.has(c) || diag.has(r - c) || anti.has(r + c)) continue // poda\n      cols.add(c); diag.add(r - c); anti.add(r + c)\n      backtrack(r + 1)\n      cols.delete(c); diag.delete(r - c); anti.delete(r + c) // desfaz\n    }\n  }\n  backtrack(0)\n  return total\n}\n",
+    "dart": "int totalNQueens(int n) {\n  final cols = <int>{};\n  final diag = <int>{}; // r - c é constante numa diagonal \\\n  final anti = <int>{}; // r + c é constante numa diagonal /\n  var total = 0;\n  void backtrack(int r) {\n    if (r == n) {\n      total++; // uma rainha em cada linha sem conflitos\n      return;\n    }\n    for (var c = 0; c < n; c++) {\n      if (cols.contains(c) || diag.contains(r - c) || anti.contains(r + c)) continue; // poda\n      cols.add(c);\n      diag.add(r - c);\n      anti.add(r + c);\n      backtrack(r + 1);\n      cols.remove(c); // desfaz\n      diag.remove(r - c);\n      anti.remove(r + c);\n    }\n  }\n\n  backtrack(0);\n  return total;\n}\n",
+    "cs": "public class Solution\n{\n    public int TotalNQueens(int n)\n    {\n        var cols = new bool[n];\n        var diag = new bool[2 * n]; // r - c + n é constante numa diagonal \\\n        var anti = new bool[2 * n]; // r + c é constante numa diagonal /\n        int total = 0;\n\n        void Backtrack(int r)\n        {\n            if (r == n)\n            {\n                total++; // uma rainha em cada linha sem conflitos\n                return;\n            }\n            for (int c = 0; c < n; c++)\n            {\n                if (cols[c] || diag[r - c + n] || anti[r + c]) continue; // poda\n                cols[c] = diag[r - c + n] = anti[r + c] = true;\n                Backtrack(r + 1);\n                cols[c] = diag[r - c + n] = anti[r + c] = false; // desfaz\n            }\n        }\n\n        Backtrack(0);\n        return total;\n    }\n}\n"
+  },
+  "bigO": "O(n!) time, O(n) space",
+  "bigOWhy": "Na linha r restam no máximo n - r colunas livres, então a árvore tem no máximo n! nós (bem menos com a poda das diagonais); os Sets e a recursão guardam O(n).",
+  "plan": {
+    "input": {
+      "accept": [
+        "number"
+      ],
+      "nudge": "Você recebe o tabuleiro pronto ou só um valor que define o tamanho dele?"
+    },
+    "ask": {
+      "accept": [
+        "count-exists",
+        "combinations"
+      ],
+      "nudge": "Pedem as disposições em si, ou apenas quantas existem?"
+    },
+    "complexity": {
+      "accept": [
+        "O(2^n)"
+      ],
+      "nudge": "Quantas disposições candidatas existem quando cada linha recebe uma rainha? Esse número cresce de forma polinomial em n?"
+    },
+    "pattern": {
+      "accept": [
+        "backtracking"
+      ],
+      "nudge": "Se uma rainha parcial já entra em conflito, vale a pena continuar preenchendo as linhas seguintes?"
+    }
+  },
+  "socratic": [
+    "Você recebe só o inteiro n: se cada linha precisa de exatamente uma rainha, qual decisão você toma em cada linha?",
+    "Pedem quantas disposições válidas existem: como verificar em O(1) se a coluna e as duas diagonais de uma casa já estão ocupadas?",
+    "O número de disposições cresce de forma exponencial; como cortar cedo os caminhos que já têm conflito para não explorar o resto deles?"
+  ]
+}

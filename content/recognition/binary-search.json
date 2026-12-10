@@ -1,0 +1,74 @@
+[
+  {
+    "id": "bs-01",
+    "pattern": "binary-search",
+    "prompt": "Given a sorted array of user IDs and a target ID, return its index or -1, in O(log n) time.",
+    "clue": "\"sorted\" + \"O(log n)\" → busca binária clássica, cortando o espaço pela metade a cada passo."
+  },
+  {
+    "id": "bs-02",
+    "pattern": "binary-search",
+    "prompt": "A sorted array of distinct values was rotated at an unknown pivot (e.g. [4,5,6,7,0,1,2]). Find the index of a target value in O(log n).",
+    "clue": "\"rotated sorted\" + \"O(log n)\" → busca binária modificada: a cada passo, uma das metades está ordenada; decida se o alvo está nela."
+  },
+  {
+    "id": "bs-03",
+    "pattern": "binary-search",
+    "prompt": "Packages with given weights must be shipped in order within D days. Find the minimum truck capacity that allows shipping all of them in time.",
+    "clue": "\"minimum capacity that allows\" → busca binária na RESPOSTA: se a capacidade c funciona, qualquer c maior também funciona (monotônico). Teste cada candidato com um loop guloso O(n)."
+  },
+  {
+    "id": "bs-04",
+    "pattern": "binary-search",
+    "prompt": "Your CI history has builds numbered 1 to n, and once a build is broken every later build is broken too. Using an isBroken(build) API, find the first broken build with as few calls as possible.",
+    "clue": "\"once broken, every later is broken\" + \"as few calls as possible\" → predicado monotônico (false...false, true...true): busca binária pela primeira posição true."
+  },
+  {
+    "id": "bs-05",
+    "pattern": "binary-search",
+    "prompt": "Given a sorted array that may contain duplicates, return the first and last index of a target value in O(log n).",
+    "clue": "\"sorted\" + \"first and last index\" + \"O(log n)\" → duas buscas binárias: lower bound e upper bound."
+  },
+  {
+    "id": "bs-06",
+    "pattern": "binary-search",
+    "prompt": "Compute the integer square root of a non-negative integer x (rounded down) without using any built-in power or sqrt function.",
+    "clue": "\"integer square root\" → buscar o maior m com m*m <= x em [0, x]: o predicado é monotônico, então busca binária."
+  },
+  {
+    "id": "bs-07",
+    "pattern": "binary-search",
+    "prompt": "In an array where adjacent elements are never equal, find any index whose value is greater than both neighbors, in O(log n).",
+    "clue": "\"O(log n)\" num array não ordenado → busca binária pela inclinação: se nums[mid] < nums[mid+1], há um pico à direita."
+  },
+  {
+    "id": "bs-08",
+    "pattern": "binary-search",
+    "prompt": "A matrix has each row sorted, and the first value of each row is greater than the last value of the previous row. Determine whether a target exists in it.",
+    "clue": "As linhas ordenadas e encadeadas formam um único array ordenado \"virtual\" de m*n posições → uma busca binária, convertendo índice em (linha, coluna)."
+  },
+  {
+    "id": "bs-09",
+    "pattern": "binary-search",
+    "prompt": "A sorted array of distinct numbers was rotated an unknown number of times. Return its minimum element in O(log n).",
+    "clue": "\"rotated sorted\" + \"minimum\" + \"O(log n)\" → compare nums[mid] com nums[right] para saber de que lado está o ponto de rotação."
+  },
+  {
+    "id": "bs-10",
+    "pattern": "binary-search",
+    "prompt": "Split an array of non-negative task durations into m contiguous groups so that the largest group sum is as small as possible. Return that sum.",
+    "clue": "Pegadinha: \"contiguous groups\" lembra sliding window (e há uma DP possível), mas \"largest ... as small as possible\" (minimizar o máximo) é a assinatura de busca binária na resposta + checagem gulosa."
+  },
+  {
+    "id": "bs-11",
+    "pattern": "binary-search",
+    "prompt": "Design a key-value store where set(key, value, timestamp) is called with increasing timestamps, and get(key, t) returns the value set at the largest timestamp <= t.",
+    "clue": "Pegadinha: parece só hashmap, mas o hashmap apenas acha a lista do key. \"largest timestamp <= t\" numa lista que já chega ordenada → busca binária (upper bound) dentro dela."
+  },
+  {
+    "id": "bs-12",
+    "pattern": "binary-search",
+    "prompt": "A mobile text label must fit in a fixed box. Given a fits(fontSize) function that is true for small sizes and false once the text overflows, find the largest font size between 1 and 1000 that fits.",
+    "clue": "\"true for small, false once it overflows\" → predicado monotônico num intervalo de inteiros: busca binária pelo último true, ~10 chamadas em vez de 1000."
+  }
+]

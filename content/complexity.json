@@ -1,0 +1,548 @@
+[
+  {
+    "id": "cx-01",
+    "lang": "ts",
+    "code": "function total(prices: number[]): number {\n  let sum = 0\n  for (const p of prices) sum += p\n  return sum\n}",
+    "answer": "O(n)",
+    "options": [
+      "O(1)",
+      "O(log n)",
+      "O(n)",
+      "O(n²)"
+    ],
+    "why": "Um único loop que visita cada elemento uma vez, com trabalho O(1) por iteração."
+  },
+  {
+    "id": "cx-02",
+    "lang": "dart",
+    "code": "int countPairs(List<int> nums, int target) {\n  var count = 0;\n  for (var i = 0; i < nums.length; i++) {\n    for (var j = i + 1; j < nums.length; j++) {\n      if (nums[i] + nums[j] == target) count++;\n    }\n  }\n  return count;\n}",
+    "answer": "O(n²)",
+    "options": [
+      "O(n)",
+      "O(n log n)",
+      "O(n²)",
+      "O(2ⁿ)"
+    ],
+    "why": "O loop interno começar em i + 1 só corta pela metade: (n-1) + (n-2) + ... + 1 = n(n-1)/2, que ainda é O(n²)."
+  },
+  {
+    "id": "cx-03",
+    "lang": "ts",
+    "code": "function steps(n: number): number {\n  let count = 0\n  while (n > 1) {\n    n = Math.floor(n / 2)\n    count++\n  }\n  return count\n}",
+    "answer": "O(log n)",
+    "options": [
+      "O(1)",
+      "O(log n)",
+      "O(n)",
+      "O(√n)"
+    ],
+    "why": "n é dividido por 2 a cada iteração, então o loop roda cerca de log₂ n vezes."
+  },
+  {
+    "id": "cx-04",
+    "lang": "dart",
+    "code": "bool hasDuplicate(List<int> ids) {\n  ids.sort();\n  for (var i = 1; i < ids.length; i++) {\n    if (ids[i] == ids[i - 1]) return true;\n  }\n  return false;\n}",
+    "answer": "O(n log n)",
+    "options": [
+      "O(n)",
+      "O(n log n)",
+      "O(n²)",
+      "O(log n)"
+    ],
+    "why": "O sort custa O(n log n) e o loop seguinte O(n). Quando os passos são sequenciais, vale o termo dominante: O(n log n)."
+  },
+  {
+    "id": "cx-05",
+    "lang": "ts",
+    "code": "function fib(n: number): number {\n  if (n <= 1) return n\n  return fib(n - 1) + fib(n - 2)\n}",
+    "answer": "O(2ⁿ)",
+    "options": [
+      "O(n)",
+      "O(n²)",
+      "O(2ⁿ)",
+      "O(n log n)"
+    ],
+    "why": "Cada chamada se divide em duas, e os mesmos subproblemas são recalculados várias vezes. A árvore de chamadas tem cerca de 2ⁿ nós (o limite justo é ~1.6ⁿ, mas o esperado é O(2ⁿ))."
+  },
+  {
+    "id": "cx-06",
+    "lang": "dart",
+    "code": "final memo = <int, int>{};\nint fib(int n) {\n  if (n <= 1) return n;\n  if (memo.containsKey(n)) return memo[n]!;\n  return memo[n] = fib(n - 1) + fib(n - 2);\n}",
+    "answer": "O(n)",
+    "options": [
+      "O(log n)",
+      "O(n)",
+      "O(n²)",
+      "O(2ⁿ)"
+    ],
+    "why": "Com memoização, cada valor de 0..n é calculado uma única vez, e o resto vira lookup O(1) no map. Total: O(n)."
+  },
+  {
+    "id": "cx-07",
+    "lang": "ts",
+    "code": "function common(a: string[], b: string[]): string[] {\n  const set = new Set(b)\n  const out: string[] = []\n  for (const x of a) if (set.has(x)) out.push(x)\n  return out\n}",
+    "answer": "O(n + m)",
+    "options": [
+      "O(n · m)",
+      "O(n + m)",
+      "O(n log m)",
+      "O(n²)"
+    ],
+    "why": "Montar o Set custa O(m) e cada has() é O(1) em média, então percorrer a custa O(n). Total: O(n + m)."
+  },
+  {
+    "id": "cx-08",
+    "lang": "dart",
+    "code": "List<int> common(List<int> a, List<int> b) {\n  final out = <int>[];\n  for (final x in a) {\n    if (b.contains(x)) out.add(x);\n  }\n  return out;\n}",
+    "answer": "O(n · m)",
+    "options": [
+      "O(n)",
+      "O(n + m)",
+      "O(n · m)",
+      "O(n log m)"
+    ],
+    "why": "Armadilha: List.contains é uma busca linear, O(m). Chamada n vezes, dá O(n · m). Trocar b por um Set derruba para O(n + m)."
+  },
+  {
+    "id": "cx-09",
+    "lang": "dart",
+    "code": "String joinAll(List<String> words) {\n  var s = '';\n  for (final w in words) {\n    s += w;\n  }\n  return s;\n}\n// n = total de caracteres no resultado",
+    "answer": "O(n²)",
+    "options": [
+      "O(n)",
+      "O(n log n)",
+      "O(n²)",
+      "O(1)"
+    ],
+    "why": "Strings em Dart são imutáveis: cada += cria uma string nova copiando tudo o que já foi acumulado. As cópias somam O(n²) no pior caso. StringBuffer (ou words.join()) resolve em O(n)."
+  },
+  {
+    "id": "cx-10",
+    "lang": "ts",
+    "code": "function stripAll(s: string): number {\n  let count = 0\n  while (s.length > 0) {\n    s = s.slice(1)\n    count++\n  }\n  return count\n}",
+    "answer": "O(n²)",
+    "options": [
+      "O(n)",
+      "O(n log n)",
+      "O(n²)",
+      "O(log n)"
+    ],
+    "why": "Armadilha: slice(1) cria uma cópia da string com n-1, n-2, ... caracteres. O loop roda n vezes e cada cópia é O(n): O(n²). Use um índice em vez de cortar a string."
+  },
+  {
+    "id": "cx-11",
+    "lang": "ts",
+    "code": "function pairWithSum(sorted: number[], target: number): boolean {\n  let l = 0, r = sorted.length - 1\n  while (l < r) {\n    const s = sorted[l] + sorted[r]\n    if (s === target) return true\n    if (s < target) l++\n    else r--\n  }\n  return false\n}",
+    "answer": "O(n)",
+    "options": [
+      "O(log n)",
+      "O(n)",
+      "O(n log n)",
+      "O(n²)"
+    ],
+    "why": "Two pointers: a cada iteração l sobe ou r desce, então a distância entre eles cai em 1. No máximo n iterações."
+  },
+  {
+    "id": "cx-12",
+    "lang": "dart",
+    "code": "int bfs(Map<int, List<int>> graph, int start) {\n  final visited = {start};\n  final queue = Queue<int>()..add(start);\n  while (queue.isNotEmpty) {\n    final node = queue.removeFirst();\n    for (final next in graph[node] ?? <int>[]) {\n      if (visited.add(next)) queue.add(next);\n    }\n  }\n  return visited.length;\n}",
+    "answer": "O(V + E)",
+    "options": [
+      "O(V)",
+      "O(V + E)",
+      "O(V · E)",
+      "O(V²)"
+    ],
+    "why": "Cada vértice entra na fila uma vez (O(V)) e a lista de adjacência de cada vértice é percorrida uma vez, o que soma todas as arestas (O(E))."
+  },
+  {
+    "id": "cx-13",
+    "lang": "ts",
+    "code": "function dfs(adj: number[][], node: number, seen: boolean[]): void {\n  seen[node] = true\n  for (const next of adj[node]) {\n    if (!seen[next]) dfs(adj, next, seen)\n  }\n}",
+    "answer": "O(V + E)",
+    "options": [
+      "O(V)",
+      "O(E log V)",
+      "O(V + E)",
+      "O(V²)"
+    ],
+    "why": "O seen garante que cada vértice é visitado uma vez, e cada aresta é examinada uma vez (duas se o grafo for não dirigido). Com lista de adjacência: O(V + E)."
+  },
+  {
+    "id": "cx-14",
+    "lang": "dart",
+    "code": "// import 'package:collection/collection.dart';\nList<int> topK(List<int> nums, int k) {\n  final heap = PriorityQueue<int>(); // min-heap\n  for (final x in nums) {\n    heap.add(x);\n    if (heap.length > k) heap.removeFirst();\n  }\n  return heap.toList();\n}",
+    "answer": "O(n log k)",
+    "options": [
+      "O(n)",
+      "O(n log n)",
+      "O(n log k)",
+      "O(k log n)"
+    ],
+    "why": "O heap nunca passa de k elementos, então add/removeFirst custam O(log k). Isso é feito n vezes: O(n log k). Melhor que ordenar tudo (O(n log n)) quando k é pequeno."
+  },
+  {
+    "id": "cx-15",
+    "lang": "ts",
+    "code": "// space?\nfunction unique(nums: number[]): number {\n  const seen = new Set<number>()\n  for (const x of nums) seen.add(x)\n  return seen.size\n}",
+    "answer": "O(n)",
+    "options": [
+      "O(1)",
+      "O(log n)",
+      "O(n)",
+      "O(n²)"
+    ],
+    "why": "Espaço: no pior caso (todos distintos) o Set guarda n elementos. Espaço extra O(n)."
+  },
+  {
+    "id": "cx-16",
+    "lang": "dart",
+    "code": "// space?\nint factorial(int n) {\n  if (n <= 1) return 1;\n  return n * factorial(n - 1);\n}",
+    "answer": "O(n)",
+    "options": [
+      "O(1)",
+      "O(log n)",
+      "O(n)",
+      "O(n²)"
+    ],
+    "why": "Espaço: não há estruturas, mas a recursão empilha n chamadas antes de começar a retornar. A call stack conta: O(n). A versão iterativa seria O(1)."
+  },
+  {
+    "id": "cx-17",
+    "lang": "ts",
+    "code": "// space?\nfunction reverseInPlace(arr: number[]): void {\n  let l = 0, r = arr.length - 1\n  while (l < r) {\n    ;[arr[l], arr[r]] = [arr[r], arr[l]]\n    l++\n    r--\n  }\n}",
+    "answer": "O(1)",
+    "options": [
+      "O(1)",
+      "O(log n)",
+      "O(n)",
+      "O(n²)"
+    ],
+    "why": "Espaço: só dois índices, e as trocas acontecem dentro do próprio array. Espaço extra constante."
+  },
+  {
+    "id": "cx-18",
+    "lang": "dart",
+    "code": "int indexOf(List<int> sorted, int target) {\n  var lo = 0, hi = sorted.length - 1;\n  while (lo <= hi) {\n    final mid = lo + (hi - lo) ~/ 2;\n    if (sorted[mid] == target) return mid;\n    if (sorted[mid] < target) lo = mid + 1; else hi = mid - 1;\n  }\n  return -1;\n}",
+    "answer": "O(log n)",
+    "options": [
+      "O(1)",
+      "O(log n)",
+      "O(n)",
+      "O(n log n)"
+    ],
+    "why": "Busca binária: o intervalo [lo, hi] cai pela metade a cada iteração, então são ~log₂ n iterações."
+  },
+  {
+    "id": "cx-19",
+    "lang": "ts",
+    "code": "function work(n: number): number {\n  let ops = 0\n  for (let i = 0; i < n; i++) {\n    for (let j = 1; j < n; j *= 2) {\n      ops++\n    }\n  }\n  return ops\n}",
+    "answer": "O(n log n)",
+    "options": [
+      "O(n)",
+      "O(n log n)",
+      "O(n²)",
+      "O(log n)"
+    ],
+    "why": "O loop externo roda n vezes e o interno dobra j até n, ou seja, log n vezes. n × log n."
+  },
+  {
+    "id": "cx-20",
+    "lang": "dart",
+    "code": "int checksum(List<int> data) {\n  var acc = 0;\n  for (var i = 0; i < data.length; i++) {\n    for (var b = 0; b < 32; b++) {\n      acc ^= (data[i] >> b) & 1;\n    }\n  }\n  return acc;\n}",
+    "answer": "O(n)",
+    "options": [
+      "O(n)",
+      "O(n log n)",
+      "O(n²)",
+      "O(32ⁿ)"
+    ],
+    "why": "Armadilha: dois loops aninhados não são sempre O(n²). O interno roda um número FIXO de vezes (32), que não depende de n. 32n = O(n)."
+  },
+  {
+    "id": "cx-21",
+    "lang": "ts",
+    "code": "function report(orders: string[], refunds: string[]): void {\n  for (const o of orders) console.log(o)\n  for (const r of refunds) console.log(r)\n}",
+    "answer": "O(n + m)",
+    "options": [
+      "O(n)",
+      "O(n + m)",
+      "O(n · m)",
+      "O(max(n, m)²)"
+    ],
+    "why": "Dois loops em sequência, não aninhados, sobre entradas diferentes: os custos se SOMAM. Como n e m são independentes, o certo é O(n + m)."
+  },
+  {
+    "id": "cx-22",
+    "lang": "dart",
+    "code": "int countLand(List<List<int>> grid) {\n  var land = 0;\n  for (final row in grid) {\n    for (final cell in row) {\n      if (cell == 1) land++;\n    }\n  }\n  return land;\n}\n// grid com n linhas e m colunas",
+    "answer": "O(n · m)",
+    "options": [
+      "O(n + m)",
+      "O(n · m)",
+      "O(n²)",
+      "O(m)"
+    ],
+    "why": "Cada uma das n · m células é visitada uma vez. Só vira O(n²) se o grid for quadrado."
+  },
+  {
+    "id": "cx-23",
+    "lang": "ts",
+    "code": "function countSubsets(nums: number[], i = 0, sum = 0, target = 10): number {\n  if (i === nums.length) return sum === target ? 1 : 0\n  return countSubsets(nums, i + 1, sum + nums[i], target)\n       + countSubsets(nums, i + 1, sum, target)\n}",
+    "answer": "O(2ⁿ)",
+    "options": [
+      "O(n)",
+      "O(n²)",
+      "O(2ⁿ)",
+      "O(n!)"
+    ],
+    "why": "Cada elemento gera duas chamadas (incluir ou não incluir), com profundidade n: 2ⁿ folhas, e cada chamada faz trabalho O(1)."
+  },
+  {
+    "id": "cx-24",
+    "lang": "dart",
+    "code": "void permute(List<int> cur, List<int> rest, List<List<int>> out) {\n  if (rest.isEmpty) {\n    out.add(List.of(cur)); // copia a permutação\n    return;\n  }\n  for (var i = 0; i < rest.length; i++) {\n    final next = rest[i];\n    final remaining = [...rest]..removeAt(i);\n    permute([...cur, next], remaining, out);\n  }\n}",
+    "answer": "O(n · n!)",
+    "options": [
+      "O(2ⁿ)",
+      "O(n!)",
+      "O(n · n!)",
+      "O(n²)"
+    ],
+    "why": "Há n! permutações, e cada uma é copiada (O(n)) ao ser salva. Por isso O(n · n!), não só O(n!). 2ⁿ seria para subsets."
+  },
+  {
+    "id": "cx-25",
+    "lang": "ts",
+    "code": "function longestUnique(s: string): number {\n  const seen = new Set<string>()\n  let l = 0, best = 0\n  for (let r = 0; r < s.length; r++) {\n    while (seen.has(s[r])) seen.delete(s[l++])\n    seen.add(s[r])\n    best = Math.max(best, r - l + 1)\n  }\n  return best\n}",
+    "answer": "O(n)",
+    "options": [
+      "O(n)",
+      "O(n log n)",
+      "O(n²)",
+      "O(n · k)"
+    ],
+    "why": "Armadilha: tem um while dentro do for, mas l só avança, nunca volta. Cada caractere entra na janela uma vez e sai no máximo uma vez: 2n operações no total (análise amortizada)."
+  },
+  {
+    "id": "cx-26",
+    "lang": "dart",
+    "code": "int minCapacity(List<int> weights, int days) {\n  var lo = weights.reduce(max), hi = weights.reduce((a, b) => a + b);\n  while (lo < hi) {\n    final mid = (lo + hi) ~/ 2;\n    var need = 1, load = 0;\n    for (final w in weights) {\n      if (load + w > mid) { need++; load = 0; }\n      load += w;\n    }\n    if (need <= days) hi = mid; else lo = mid + 1;\n  }\n  return lo;\n}\n// n = weights.length, S = soma dos pesos",
+    "answer": "O(n log S)",
+    "options": [
+      "O(log S)",
+      "O(n log n)",
+      "O(n log S)",
+      "O(n · S)"
+    ],
+    "why": "Busca binária na resposta: o intervalo [max, S] é cortado ao meio ~log S vezes, e cada teste percorre os n pesos. n × log S."
+  },
+  {
+    "id": "cx-27",
+    "lang": "ts",
+    "code": "// space?\nconst memo = new Map<number, number>()\nfunction climb(n: number): number {\n  if (n <= 2) return n\n  if (memo.has(n)) return memo.get(n)!\n  const r = climb(n - 1) + climb(n - 2)\n  memo.set(n, r)\n  return r\n}",
+    "answer": "O(n)",
+    "options": [
+      "O(1)",
+      "O(log n)",
+      "O(n)",
+      "O(2ⁿ)"
+    ],
+    "why": "Espaço: o memo guarda até n entradas e a recursão chega a n de profundidade. O(n) + O(n) = O(n). A versão bottom-up com duas variáveis seria O(1)."
+  },
+  {
+    "id": "cx-28",
+    "lang": "ts",
+    "code": "function firstRepeat(ids: number[]): number {\n  for (let i = 0; i < ids.length; i++) {\n    if (ids.indexOf(ids[i]) !== i) return ids[i]\n  }\n  return -1\n}",
+    "answer": "O(n²)",
+    "options": [
+      "O(n)",
+      "O(n log n)",
+      "O(n²)",
+      "O(log n)"
+    ],
+    "why": "Armadilha: indexOf é uma busca linear O(n) escondida dentro do loop. n × n = O(n²). Com um Set, cairia para O(n)."
+  },
+  {
+    "id": "cx-29",
+    "lang": "dart",
+    "code": "int work(int n) {\n  var ops = 0;\n  for (var i = n; i > 0; i ~/= 2) {\n    for (var j = 0; j < i; j++) {\n      ops++;\n    }\n  }\n  return ops;\n}",
+    "answer": "O(n)",
+    "options": [
+      "O(log n)",
+      "O(n)",
+      "O(n log n)",
+      "O(n²)"
+    ],
+    "why": "Armadilha: parece O(n log n), mas o loop interno roda i vezes, e i cai pela metade: n + n/2 + n/4 + ... ≤ 2n. Série geométrica = O(n)."
+  },
+  {
+    "id": "cx-30",
+    "lang": "ts",
+    "code": "function sortedPrefixes(nums: number[]): number[][] {\n  const out: number[][] = []\n  for (let i = 1; i <= nums.length; i++) {\n    out.push(nums.slice(0, i).sort((a, b) => a - b))\n  }\n  return out\n}",
+    "answer": "O(n² log n)",
+    "options": [
+      "O(n log n)",
+      "O(n²)",
+      "O(n² log n)",
+      "O(n³)"
+    ],
+    "why": "Para cada i (n vezes), ordena um prefixo de tamanho i: O(i log i). A soma fica O(n² log n). Ordenar dentro de um loop é um sinal de alerta."
+  },
+  {
+    "id": "cx-31",
+    "lang": "dart",
+    "code": "// space?\nList<List<int>> multiplicationTable(int n) {\n  return List.generate(\n    n,\n    (i) => List.generate(n, (j) => (i + 1) * (j + 1)),\n  );\n}",
+    "answer": "O(n²)",
+    "options": [
+      "O(n)",
+      "O(n log n)",
+      "O(n²)",
+      "O(1)"
+    ],
+    "why": "Espaço: o resultado é uma matriz n × n, ou seja, n² inteiros alocados."
+  },
+  {
+    "id": "cx-32",
+    "lang": "ts",
+    "code": "function visit(lo: number, hi: number): number {\n  if (hi - lo <= 1) return 1\n  const mid = Math.floor((lo + hi) / 2)\n  return visit(lo, mid) + visit(mid, hi)\n}\n// chamada: visit(0, n)",
+    "answer": "O(n)",
+    "options": [
+      "O(log n)",
+      "O(n)",
+      "O(n log n)",
+      "O(2ⁿ)"
+    ],
+    "why": "Armadilha: divide ao meio, mas faz DUAS chamadas e O(1) de trabalho em cada. T(n) = 2T(n/2) + O(1) → a árvore tem ~2n nós: O(n). Seria O(log n) com uma chamada só, e O(n log n) se houvesse trabalho O(n) por nível, como no merge sort."
+  },
+  {
+    "id": "cx-33",
+    "lang": "dart",
+    "code": "List<int> mergeSort(List<int> a) {\n  if (a.length <= 1) return a;\n  final mid = a.length ~/ 2;\n  final l = mergeSort(a.sublist(0, mid));\n  final r = mergeSort(a.sublist(mid));\n  final out = <int>[];\n  var i = 0, j = 0;\n  while (i < l.length && j < r.length) {\n    out.add(l[i] <= r[j] ? l[i++] : r[j++]);\n  }\n  return out..addAll(l.sublist(i))..addAll(r.sublist(j));\n}",
+    "answer": "O(n log n)",
+    "options": [
+      "O(n)",
+      "O(n log n)",
+      "O(n²)",
+      "O(log n)"
+    ],
+    "why": "São log n níveis de divisão, e cada nível faz O(n) de trabalho somando os merges. T(n) = 2T(n/2) + O(n) = O(n log n)."
+  },
+  {
+    "id": "cx-34",
+    "lang": "ts",
+    "code": "function mostFrequent(words: string[]): string {\n  const count = new Map<string, number>()\n  for (const w of words) count.set(w, (count.get(w) ?? 0) + 1)\n  let best = '', max = 0\n  for (const [w, c] of count) if (c > max) { best = w; max = c }\n  return best\n}",
+    "answer": "O(n)",
+    "options": [
+      "O(n)",
+      "O(n log n)",
+      "O(n²)",
+      "O(n log k)"
+    ],
+    "why": "Uma passada para contar (get/set O(1) em média) e outra sobre o map, que tem no máximo n chaves. Não precisa de sort nem de heap para achar só o máximo."
+  },
+  {
+    "id": "cx-35",
+    "lang": "dart",
+    "code": "// space?\nbool isAnagram(String a, String b) {\n  if (a.length != b.length) return false;\n  final freq = List.filled(26, 0); // só letras minúsculas a-z\n  for (var i = 0; i < a.length; i++) {\n    freq[a.codeUnitAt(i) - 97]++;\n    freq[b.codeUnitAt(i) - 97]--;\n  }\n  return freq.every((c) => c == 0);\n}",
+    "answer": "O(1)",
+    "options": [
+      "O(1)",
+      "O(log n)",
+      "O(n)",
+      "O(26n)"
+    ],
+    "why": "Espaço: o array tem tamanho fixo 26, independente do tamanho das strings. Alfabeto fixo = espaço O(1)."
+  },
+  {
+    "id": "cx-36",
+    "lang": "ts",
+    "code": "// MinHeap<[dist, node]> com push/pop em O(log tamanho)\nfunction dijkstra(adj: [number, number][][], src: number): number[] {\n  const dist = Array(adj.length).fill(Infinity)\n  dist[src] = 0\n  const heap = new MinHeap<[number, number]>([[0, src]])\n  while (heap.size) {\n    const [d, u] = heap.pop()!\n    if (d > dist[u]) continue\n    for (const [v, w] of adj[u]) {\n      if (d + w < dist[v]) { dist[v] = d + w; heap.push([dist[v], v]) }\n    }\n  }\n  return dist\n}",
+    "answer": "O((V + E) log V)",
+    "options": [
+      "O(V + E)",
+      "O(V²)",
+      "O((V + E) log V)",
+      "O(V · E)"
+    ],
+    "why": "Cada aresta pode gerar um push no heap (O(log V)), e cada vértice é finalizado com pops (O(log V)). Diferente do BFS O(V + E): o heap acrescenta o fator log V."
+  },
+  {
+    "id": "cx-37",
+    "lang": "cs",
+    "code": "public List<string> TopScorers(List<Player> players, int rounds)\n{\n    var result = new List<string>();\n    for (int r = 0; r < rounds; r++)\n    {\n        // ordena a lista inteira a cada rodada\n        var best = players.OrderByDescending(p => p.Score).First();\n        result.Add(best.Name);\n    }\n    return result;\n}\n// n = players.Count, k = rounds",
+    "answer": "O(k · n log n)",
+    "options": [
+      "O(n log n)",
+      "O(k · n)",
+      "O(k · n log n)",
+      "O(k + n log n)"
+    ],
+    "why": "OrderByDescending ordena os n jogadores inteiros (O(n log n)) em CADA uma das k rodadas, mesmo que você só pegue o First(). Como a lista não muda, ordene uma vez fora do loop; e para pegar só o máximo, MaxBy é O(n)."
+  },
+  {
+    "id": "cx-38",
+    "lang": "cs",
+    "code": "public bool ContainsDuplicateWithin(int[] nums, int k)\n{\n    var lastSeen = new Dictionary<int, int>(); // valor -> último índice\n    for (int i = 0; i < nums.Length; i++)\n    {\n        if (lastSeen.TryGetValue(nums[i], out int j) && i - j <= k)\n            return true;\n        lastSeen[nums[i]] = i;\n    }\n    return false;\n}",
+    "answer": "O(n)",
+    "options": [
+      "O(n)",
+      "O(n · k)",
+      "O(n log n)",
+      "O(n²)"
+    ],
+    "why": "Uma passada só; TryGetValue e a atribuição no Dictionary são O(1) em média. O k entra só numa comparação de inteiros, não num loop interno."
+  },
+  {
+    "id": "cx-39",
+    "lang": "cs",
+    "code": "// space?\npublic string Join(string[] words)\n{\n    var sb = new StringBuilder();\n    foreach (var w in words)\n    {\n        if (sb.Length > 0) sb.Append(',');\n        sb.Append(w);\n    }\n    return sb.ToString();\n}\n// n = tamanho total da saída",
+    "answer": "O(n)",
+    "options": [
+      "O(1)",
+      "O(log n)",
+      "O(n)",
+      "O(n²)"
+    ],
+    "why": "Espaço: o StringBuilder guarda os n caracteres da saída (mais folga de capacidade que dobra, ainda O(n)). Com `s += w` no loop o espaço vivo final também seria O(n), mas o TEMPO viraria O(n²) por copiar a string a cada concatenação."
+  },
+  {
+    "id": "cx-40",
+    "lang": "cs",
+    "code": "public int CountPairsBelow(int[] sorted, int limit)\n{\n    int count = 0;\n    for (int i = 0; i < sorted.Length; i++)\n    {\n        for (int j = i + 1; j < sorted.Length; j++)\n        {\n            if (sorted[i] + sorted[j] >= limit) break; // ordenado: os próximos também estouram\n            count++;\n        }\n    }\n    return count;\n}",
+    "answer": "O(n²)",
+    "options": [
+      "O(n)",
+      "O(n log n)",
+      "O(n²)",
+      "O(log n)"
+    ],
+    "why": "O break ajuda na prática, mas no pior caso (limit enorme) o loop interno nunca para: n + (n-1) + ... = O(n²). Two pointers resolveria em O(n)."
+  },
+  {
+    "id": "cx-41",
+    "lang": "cs",
+    "code": "// space?\npublic long CountPaths(int rows, int cols)\n{\n    var memo = new Dictionary<(int, int), long>();\n    long Go(int r, int c)\n    {\n        if (r == rows - 1 || c == cols - 1) return 1;\n        if (memo.TryGetValue((r, c), out var v)) return v;\n        return memo[(r, c)] = Go(r + 1, c) + Go(r, c + 1);\n    }\n    return Go(0, 0);\n}\n// m = rows, n = cols",
+    "answer": "O(m · n)",
+    "options": [
+      "O(m + n)",
+      "O(m · n)",
+      "O(2^(m + n))",
+      "O(1)"
+    ],
+    "why": "Espaço: o memo guarda até um valor por célula (r, c), O(m · n). A pilha de recursão é só O(m + n) (profundidade do caminho), dominada pelo memo."
+  },
+  {
+    "id": "cx-42",
+    "lang": "cs",
+    "code": "public List<int> Common(List<int> a, List<int> b)\n{\n    var result = new List<int>();\n    foreach (var x in a)\n    {\n        if (b.Contains(x)) // List<T>.Contains\n            result.Add(x);\n    }\n    return result;\n}\n// n = a.Count, m = b.Count",
+    "answer": "O(n · m)",
+    "options": [
+      "O(n + m)",
+      "O(n · m)",
+      "O(n log m)",
+      "O(n)"
+    ],
+    "why": "List<T>.Contains é uma busca linear O(m), chamada n vezes. Montando antes um `new HashSet<int>(b)`, cada Contains vira O(1) e o total cai para O(n + m)."
+  }
+]

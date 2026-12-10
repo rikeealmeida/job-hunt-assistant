@@ -1,0 +1,458 @@
+{
+  "id": "word-ladder",
+  "title": "Word Ladder",
+  "difficulty": "hard",
+  "pattern": "bfs",
+  "statement": "A **transformation sequence** from `beginWord` to `endWord` is a list of words `beginWord -> w1 -> w2 -> ... -> endWord` where each consecutive pair differs in **exactly one letter**, and every word after `beginWord` belongs to the dictionary `wordList`. (`beginWord` itself does not need to be in `wordList`.)\n\nReturn the **number of words** in the shortest transformation sequence, or `0` if no sequence exists.",
+  "examples": [
+    {
+      "input": "beginWord = \"hit\", endWord = \"cog\", wordList = [\"hot\",\"dot\",\"dog\",\"lot\",\"log\",\"cog\"]",
+      "output": "5",
+      "explanation": "hit -> hot -> dot -> dog -> cog has 5 words."
+    },
+    {
+      "input": "beginWord = \"hit\", endWord = \"cog\", wordList = [\"hot\",\"dot\",\"dog\",\"lot\",\"log\"]",
+      "output": "0",
+      "explanation": "\"cog\" is not in the dictionary."
+    }
+  ],
+  "constraints": [
+    "1 <= beginWord.length <= 10",
+    "endWord.length == beginWord.length",
+    "1 <= wordList.length <= 5000",
+    "All words have the same length and contain only lowercase English letters",
+    "beginWord != endWord"
+  ],
+  "hints": [
+    "Padrão: **BFS** em grafo implícito. Cada palavra é um nó; há aresta entre palavras que diferem em uma letra. Menor número de passos em grafo sem peso = BFS.",
+    "Não monte o grafo inteiro (O(n²·L)). Para cada palavra retirada da fila, gere os vizinhos trocando cada posição por 'a'..'z' e consulte um Set do dicionário. Remova a palavra do Set ao enfileirar (serve de visitado).",
+    "dict = Set(wordList); se endWord não está: retorne 0\nfila = [(beginWord, 1)]\nenquanto fila:\n  (w, d) = desenfileirar\n  se w == endWord: retorne d\n  para i em posições, para ch em 'a'..'z':\n    v = w com w[i] = ch\n    se v em dict: remover v de dict; enfileirar (v, d+1)\nretorne 0"
+  ],
+  "fn": {
+    "name": "ladderLength",
+    "params": [
+      {
+        "name": "beginWord",
+        "type": "string"
+      },
+      {
+        "name": "endWord",
+        "type": "string"
+      },
+      {
+        "name": "wordList",
+        "type": "string[]"
+      }
+    ],
+    "returns": "int"
+  },
+  "compare": "exact",
+  "tests": [
+    {
+      "input": [
+        "hit",
+        "cog",
+        [
+          "hot",
+          "dot",
+          "dog",
+          "lot",
+          "log",
+          "cog"
+        ]
+      ],
+      "expected": 5
+    },
+    {
+      "input": [
+        "hit",
+        "cog",
+        [
+          "hot",
+          "dot",
+          "dog",
+          "lot",
+          "log"
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "input": [
+        "a",
+        "c",
+        [
+          "a",
+          "b",
+          "c"
+        ]
+      ],
+      "expected": 2
+    },
+    {
+      "input": [
+        "hot",
+        "dog",
+        [
+          "hot",
+          "dog"
+        ]
+      ],
+      "expected": 0
+    },
+    {
+      "input": [
+        "hot",
+        "dog",
+        [
+          "hot",
+          "dot",
+          "dog"
+        ]
+      ],
+      "expected": 3
+    },
+    {
+      "input": [
+        "lost",
+        "miss",
+        [
+          "most",
+          "mist",
+          "miss",
+          "lost",
+          "fist",
+          "fish"
+        ]
+      ],
+      "expected": 4
+    },
+    {
+      "input": [
+        "red",
+        "tax",
+        [
+          "ted",
+          "tex",
+          "red",
+          "tax",
+          "tad",
+          "den",
+          "rex",
+          "pee"
+        ]
+      ],
+      "expected": 4,
+      "hidden": true
+    },
+    {
+      "input": [
+        "ab",
+        "cd",
+        [
+          "ad",
+          "cb",
+          "cd"
+        ]
+      ],
+      "expected": 3,
+      "hidden": true
+    },
+    {
+      "input": [
+        "cat",
+        "dog",
+        [
+          "cot",
+          "cog",
+          "dog",
+          "cat",
+          "dat"
+        ]
+      ],
+      "expected": 4,
+      "hidden": true
+    },
+    {
+      "input": [
+        "aaaa",
+        "dbaa",
+        [
+          "dbaa",
+          "babd",
+          "cced",
+          "ccdb",
+          "ecba",
+          "eaed",
+          "abdc",
+          "cdee",
+          "cade",
+          "ecbe",
+          "dcee",
+          "cbda",
+          "eaba",
+          "cebc",
+          "bcbe",
+          "cbeb",
+          "eaeb",
+          "bbcb",
+          "ecde",
+          "bcba",
+          "adeb",
+          "aace",
+          "eeee",
+          "daaa",
+          "cdbd",
+          "baed",
+          "beac",
+          "ddbd",
+          "abcc",
+          "bdba",
+          "adbc",
+          "ebce",
+          "ccca",
+          "edab",
+          "ebae",
+          "cabb",
+          "ecbc",
+          "dcca",
+          "beec",
+          "bcab",
+          "dcdd",
+          "bebe",
+          "bdec",
+          "badd",
+          "adca",
+          "bddb",
+          "edea",
+          "eaea",
+          "bdbe",
+          "acee",
+          "ecca",
+          "cadd",
+          "dddd",
+          "dead",
+          "beba",
+          "debd",
+          "bdbb",
+          "eaca",
+          "eddc",
+          "ccad",
+          "eaad",
+          "ceec",
+          "eace",
+          "cabd",
+          "bbcd",
+          "dced",
+          "bbbd",
+          "bbbc",
+          "daca",
+          "daee",
+          "cbad",
+          "eeec",
+          "edec",
+          "edbc",
+          "dcec",
+          "deda",
+          "dada",
+          "aaca",
+          "daac",
+          "bbde",
+          "ceae",
+          "dbeb",
+          "dbab",
+          "caee",
+          "aebd",
+          "aade",
+          "aeed",
+          "ebdd",
+          "ccbe",
+          "bbec",
+          "ccdc",
+          "acbb",
+          "aedb",
+          "dedc",
+          "bdbd",
+          "eeeb",
+          "bcdc",
+          "eceb",
+          "cdae",
+          "eada",
+          "ebcd",
+          "bacd",
+          "ddca",
+          "aaad",
+          "aeee",
+          "dbbe",
+          "aadd",
+          "abbc",
+          "ccde",
+          "bbed",
+          "abbb",
+          "cdce",
+          "decc",
+          "eded",
+          "adbd",
+          "acaa",
+          "ecda",
+          "ebde",
+          "decd",
+          "cbcd",
+          "eecb",
+          "beab",
+          "dcaa",
+          "beea",
+          "aeeb",
+          "adec",
+          "bede",
+          "daec",
+          "aeea",
+          "ccab",
+          "acad",
+          "accc",
+          "caad",
+          "ebbb",
+          "ceda",
+          "ccaa",
+          "cbcb",
+          "aebe",
+          "bcec",
+          "acde",
+          "dbcb",
+          "baeb",
+          "bbda",
+          "cbed",
+          "cdba",
+          "cbca",
+          "adcc",
+          "dbba",
+          "cedb",
+          "dcbc",
+          "ecac",
+          "baab",
+          "acab",
+          "cdeb",
+          "ccec",
+          "aebc",
+          "cbce",
+          "bdda",
+          "abeb",
+          "addb"
+        ]
+      ],
+      "expected": 3,
+      "hidden": true
+    },
+    {
+      "input": [
+        "eeee",
+        "bbad",
+        [
+          "bdcc",
+          "aead",
+          "eeae",
+          "eddc",
+          "abac",
+          "dedb",
+          "decb",
+          "ebcd",
+          "eeea",
+          "dabc",
+          "aabd",
+          "ddda",
+          "eccb",
+          "bcce",
+          "bcac",
+          "ccdd",
+          "ddee",
+          "ceba",
+          "cedd",
+          "eeec",
+          "eadb",
+          "ddce",
+          "bced",
+          "ecee",
+          "cbbb",
+          "ceea",
+          "bcae",
+          "aeaa",
+          "edee",
+          "bdbe",
+          "acbd",
+          "bddd",
+          "bcab",
+          "ebae",
+          "cccc",
+          "edbd",
+          "edeb",
+          "edab",
+          "dccb",
+          "ecce",
+          "ebeb",
+          "beec",
+          "adac",
+          "babe",
+          "dddc",
+          "dece",
+          "bdca",
+          "dcab",
+          "ebdd",
+          "abcb",
+          "ebcb",
+          "baeb",
+          "baed",
+          "edcb",
+          "eabe",
+          "dada",
+          "caeb",
+          "bddc",
+          "beea",
+          "bbad"
+        ]
+      ],
+      "expected": 0,
+      "hidden": true
+    }
+  ],
+  "solutions": {
+    "ts": "function ladderLength(beginWord: string, endWord: string, wordList: string[]): number {\n  const dict = new Set(wordList) // palavras ainda não visitadas\n  if (!dict.has(endWord)) return 0\n  const queue: [string, number][] = [[beginWord, 1]]\n  dict.delete(beginWord)\n  for (let head = 0; head < queue.length; head++) {\n    const [word, steps] = queue[head]\n    if (word === endWord) return steps\n    // vizinhos: troca uma posição por cada letra de 'a' a 'z'\n    for (let i = 0; i < word.length; i++) {\n      for (let ch = 97; ch <= 122; ch++) {\n        const next = word.slice(0, i) + String.fromCharCode(ch) + word.slice(i + 1)\n        if (dict.has(next)) {\n          dict.delete(next) // marca visitado ao enfileirar\n          queue.push([next, steps + 1])\n        }\n      }\n    }\n  }\n  return 0\n}\n",
+    "dart": "int ladderLength(String beginWord, String endWord, List<String> wordList) {\n  final dict = wordList.toSet(); // palavras ainda não visitadas\n  if (!dict.contains(endWord)) return 0;\n  final words = <String>[beginWord];\n  final steps = <int>[1];\n  dict.remove(beginWord);\n  for (var head = 0; head < words.length; head++) {\n    final word = words[head];\n    if (word == endWord) return steps[head];\n    // vizinhos: troca uma posição por cada letra de 'a' a 'z'\n    for (var i = 0; i < word.length; i++) {\n      for (var ch = 97; ch <= 122; ch++) {\n        final next = word.substring(0, i) + String.fromCharCode(ch) + word.substring(i + 1);\n        if (dict.remove(next)) { // remove = marca visitado ao enfileirar\n          words.add(next);\n          steps.add(steps[head] + 1);\n        }\n      }\n    }\n  }\n  return 0;\n}\n",
+    "cs": "public class Solution {\n    public int LadderLength(string beginWord, string endWord, string[] wordList) {\n        var dict = new HashSet<string>(wordList); // palavras ainda não visitadas\n        if (!dict.Contains(endWord)) return 0;\n        var queue = new Queue<(string word, int steps)>();\n        queue.Enqueue((beginWord, 1));\n        dict.Remove(beginWord);\n        while (queue.Count > 0) {\n            var (word, steps) = queue.Dequeue();\n            if (word == endWord) return steps; // BFS: primeira chegada = menor sequência\n            var chars = word.ToCharArray();\n            // vizinhos: troca uma posição por cada letra de 'a' a 'z'\n            for (int i = 0; i < chars.Length; i++) {\n                char original = chars[i];\n                for (char ch = 'a'; ch <= 'z'; ch++) {\n                    if (ch == original) continue;\n                    chars[i] = ch;\n                    var next = new string(chars);\n                    if (dict.Remove(next)) queue.Enqueue((next, steps + 1)); // marca visitado ao enfileirar\n                }\n                chars[i] = original; // desfaz a troca\n            }\n        }\n        return 0;\n    }\n}\n"
+  },
+  "bigO": "O(n · L² · 26) time, O(n · L) space",
+  "bigOWhy": "Cada uma das n palavras é desenfileirada uma vez; para ela geramos L · 26 candidatas, cada uma montada/hasheada em O(L). Set e fila guardam até n palavras de tamanho L.",
+  "plan": {
+    "input": {
+      "accept": [
+        "string-array",
+        "graph",
+        "string"
+      ],
+      "nudge": "Além das duas palavras, o que mais vem na entrada, e que relação liga uma palavra a outra?"
+    },
+    "ask": {
+      "accept": [
+        "path",
+        "optimal"
+      ],
+      "nudge": "O retorno é um sim/não, todas as sequências, ou o tamanho de uma sequência específica?"
+    },
+    "complexity": {
+      "accept": [
+        "O(n)"
+      ],
+      "nudge": "Precisa comparar cada palavra com todas as outras, ou dá para gerar as vizinhas de uma palavra direto, letra a letra?"
+    },
+    "pattern": {
+      "accept": [
+        "bfs"
+      ],
+      "nudge": "Se cada troca de letra custa o mesmo, em que ordem explorar as palavras para que a primeira chegada a endWord seja a mais curta?"
+    }
+  },
+  "socratic": [
+    "Pense em cada palavra como um ponto: quando duas palavras estão \"ligadas\"? A beginWord precisa estar na lista?",
+    "A resposta conta palavras, não trocas: qual o valor se endWord nem estiver em wordList? E qual sequência é a pedida entre todas as possíveis?",
+    "Comparar todas as palavras entre si custa O(N²·L): dá para achar as vizinhas de uma palavra trocando cada posição por cada letra de a a z?"
+  ]
+}

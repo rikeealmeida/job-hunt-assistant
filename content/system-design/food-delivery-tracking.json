@@ -1,0 +1,32 @@
+{
+  "id": "food-delivery-tracking",
+  "track": "mobile",
+  "title": "Design a food-delivery app with live courier tracking",
+  "difficulty": "hard",
+  "prompt": "Design a food-delivery platform like Uber Eats or iFood, with a focus on **live courier tracking**. There are three apps: the customer app, the courier app and the restaurant app. When an order is out for delivery, the customer sees the courier moving on a map in near real time, with an ETA.\n\nHow does the courier app report its location, how does that reach the customer, and how do you keep it reliable and battery-friendly?",
+  "steps": {
+    "requirements": "Pergunte: escopo — só o fluxo de tracking ou também catálogo/checkout/matching de entregador? Frequência de atualização aceitável para o cliente (a cada 3-5 s é suficiente)? Precisão do ETA? Quantas entregas simultâneas? O entregador pode ter várias entregas ao mesmo tempo (batching)? Não-funcionais: latência fim a fim < 5 s, bateria do entregador (ele fica 8 h com GPS ligado), tolerância a rede ruim (túneis, 3G), privacidade (só mostrar localização durante a entrega ativa).",
+    "estimates": "Ex.: 100k entregadores ativos no pico, cada um enviando localização a cada 4 s → 25k updates/s. Payload ~100 bytes → 2,5 MB/s de entrada — pouco em banda, mas muito em escritas: não gravar cada ponto num banco relacional. Clientes acompanhando: ~150k pedidos ativos, cada um recebendo 1 update/4 s. Histórico de trajeto: 100k × 7.200 pontos/8 h ≈ 720M pontos/dia → time-series/armazenamento frio.",
+    "api": "Courier app: `POST /couriers/me/locations` em lote `[{lat, lng, accuracy, speed, heading, ts}]` (batching quando offline ou a cada N s) ou via WebSocket/MQTT para menor overhead. Customer app: assinar `GET /orders/{id}/tracking` via WebSocket ou SSE (só servidor → cliente, SSE basta) recebendo `{lat, lng, heading, eta, status}`; fallback para polling a cada 5-10 s. Status do pedido (aceito, preparando, saiu, entregue) por eventos + push notifications para mudanças relevantes.",
+    "data": "Última localização do entregador: Redis (`courier:{id}` → posição, TTL 30 s) + índice geoespacial (Redis GEO/H3/geohash) para matching de entregadores próximos. Pedidos e status: Postgres (transacional). Trajeto histórico: Kafka → armazenamento colunar/time-series (para disputas, analytics e treinar o modelo de ETA). Mapeamento pedido → entregador → assinantes em memória no serviço de tracking.",
+    "diagram": "Courier app (FusedLocationProvider / CLLocationManager, serviço em foreground no Android) → Location Ingest (stateless) → Kafka (tópico particionado por courierId) → [Location Store (Redis) | ETA Service | Arquivo histórico]. Tracking Service consome o tópico, descobre quais pedidos estão vinculados ao entregador e empurra para os clientes conectados via WebSocket/SSE (pub/sub Redis entre nós). Customer app: interpola/anima o marcador entre pontos (dead reckoning) para parecer contínuo mesmo com updates a cada 4 s.",
+    "bottlenecks": "Bateria do entregador: frequência adaptativa (parado → raro; em movimento → 3-5 s), usar accuracy balanceada, batching de envios, foreground service obrigatório no Android e 'Always' + significant changes no iOS. Rede ruim: buffer local com timestamps e envio em lote ao voltar; o cliente descarta pontos antigos fora de ordem (comparar ts). GPS ruidoso: filtro (Kalman) e snap-to-road. Hot partitions: particionar por courierId. Escala do fan-out: só 1-2 assinantes por pedido, então é fácil; o difícil é o volume de ingestão. ETA: modelo com tráfego, tempo de preparo do restaurante e histórico."
+  },
+  "keyPoints": [
+    "Separar ingestão de localização (alto volume, efêmera) de dados transacionais do pedido (Postgres).",
+    "Última posição em Redis com TTL e índice geoespacial; histórico via stream (Kafka) para armazenamento frio.",
+    "Frequência de GPS adaptativa e batching para preservar bateria; foreground service no Android.",
+    "Entrega ao cliente por WebSocket/SSE com fallback para polling; interpolação do marcador no app.",
+    "Tolerância a rede ruim: buffer local com timestamp, descarte de pontos fora de ordem.",
+    "Status do pedido como máquina de estados com eventos e push notifications nas transições importantes.",
+    "Privacidade: compartilhar localização só durante a entrega ativa."
+  ],
+  "followUps": [
+    "How would you compute and update the ETA?",
+    "The courier enters a tunnel for two minutes. What does the customer see?",
+    "How do you find the nearest available couriers for a new order?",
+    "Why SSE instead of WebSocket for the customer app? When would you choose WebSocket?",
+    "How do you handle iOS background location restrictions?",
+    "How would you detect GPS spoofing by couriers?"
+  ]
+}

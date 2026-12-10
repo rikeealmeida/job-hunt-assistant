@@ -1,0 +1,32 @@
+{
+  "id": "offline-first-sales-app",
+  "track": "mobile",
+  "title": "Design an offline-first field sales app",
+  "difficulty": "hard",
+  "prompt": "We have around **5,000 sales reps** who visit customers in regions with poor or no connectivity. They need a mobile app to browse the product catalog and price lists, look up customer data, and **create orders while offline**. When the device reconnects, orders must reach the ERP, and catalog/price updates must come down.\n\nDesign the mobile app and the sync layer. How do you handle **conflicts** — for example, two reps editing the same customer, or a price that changed while the rep was offline?",
+  "steps": {
+    "requirements": "Pergunte: quais entidades são editáveis offline (pedidos, clientes, visitas) e quais são só leitura (catálogo, preços, estoque)? Quanto tempo um rep fica offline (horas? dias?) — isso define o tamanho do cache e a validade dos preços. Pedido criado offline pode ser rejeitado depois (crédito, estoque)? Quem é a fonte da verdade: o ERP. Precisa de fotos/assinatura? Multi-dispositivo por rep? Requisitos não-funcionais: nunca perder um pedido (durabilidade local > tudo), app usável com 0 de rede, sync em background com bateria limitada, segurança (dados de clientes no device → criptografia, wipe remoto). Deixe explícito o que fica fora: pagamentos, rotas.",
+    "estimates": "5.000 reps × ~20 pedidos/dia = 100k pedidos/dia → ~1,2/s em média, pico de 10-20/s no fim do dia quando todos reconectam (thundering herd). Catálogo: ~50k SKUs × ~1 KB = 50 MB inicial, comprimido ~10 MB; deltas diários pequenos (KB). Clientes por rep: ~500-2.000 (só a carteira dele, não a base toda). Imagens de produto: o grosso do armazenamento — baixar sob demanda com cache LRU (ex. 500 MB máximo). Backend não é o gargalo; o desafio é a correção do sync.",
+    "api": "Sync baseado em cursor, não em 'me dá tudo': `GET /sync/pull?since=<cursor>&entities=products,prices,customers` → retorna mudanças (upserts + tombstones de deleções) + novo cursor; paginar em lotes de ~500. `POST /sync/push` com um lote de operações da outbox: `{opId (UUID gerado no device), entity, type: create|update, payload, baseVersion}` → resposta por operação: `applied | conflict (com versão do servidor) | rejected (motivo)`. `opId` garante idempotência: reenviar o mesmo lote após timeout não duplica pedido. Pedidos usam ID gerado no cliente (UUID/ULID) para não depender do servidor para existir.",
+    "data": "Device: SQLite (Drift/WatermelonDB/Room) como fonte da verdade da UI — a tela lê sempre do banco local, nunca da rede. Tabelas: entidades espelhadas com colunas `version`, `updatedAt`, `syncStatus (pending|synced|failed)`; tabela `outbox` (opId, entidade, payload, tentativas, erro) processada em ordem FIFO; tabela `sync_state` com cursor por entidade. Servidor: Postgres com `version` incremental por linha e um `change_log` (ou `updated_at` + índice) para gerar deltas; tombstones para deleções. Pedido é append-only (melhor modelo para offline: criar não conflita); cliente usa merge por campo ou last-write-wins com versão.",
+    "diagram": "UI ↔ Repository ↔ SQLite local. Sync Engine (WorkManager no Android / BGTaskScheduler no iOS + trigger ao reconectar) faz: 1) push da outbox → 2) pull de deltas → 3) aplica em transação. Backend: API Gateway → Sync Service (stateless) → Postgres → fila (Kafka/SQS) → ERP Adapter que integra com o ERP legado de forma assíncrona (o ERP é lento e pode estar fora). O pedido fica 'recebido' no Sync Service e 'confirmado' quando o ERP processa; o status volta ao app no próximo pull ou via push notification silenciosa.",
+    "bottlenecks": "Conflitos: pedidos são create-only (sem conflito); preço mudou offline → servidor recalcula e marca o pedido como 'precisa revisão' ou aceita o preço da tabela vigente na criação (regra de negócio — pergunte!). Cliente editado por dois reps → versão otimista: se baseVersion ≠ versão atual, merge por campo (campos diferentes = ok) ou devolver conflito para o usuário resolver. Thundering herd ao reconectar: jitter + backoff exponencial, lotes limitados. Sync inicial pesado: snapshot comprimido pré-gerado em CDN em vez de paginar 50k linhas. Migração de schema local com dados pendentes na outbox — nunca apagar a outbox numa migração. Observabilidade: idade da outbox mais antiga por device, taxa de conflitos."
+  },
+  "keyPoints": [
+    "O banco local é a fonte da verdade da UI; a rede é só um mecanismo de replicação.",
+    "Outbox pattern + IDs gerados no cliente + opId idempotente = nenhum pedido perdido ou duplicado.",
+    "Sync incremental por cursor/versão com tombstones para deleções; snapshot inicial via CDN.",
+    "Estratégia de conflito definida por entidade: append-only para pedidos, versão otimista/merge por campo para cadastros, servidor autoritativo para preço/estoque.",
+    "Integração com ERP assíncrona via fila: o app não pode depender da disponibilidade do ERP.",
+    "Background sync respeitando bateria (WorkManager/BGTaskScheduler, constraints de rede), com backoff + jitter.",
+    "Segurança de dados offline: SQLCipher/criptografia, token com refresh, wipe remoto."
+  ],
+  "followUps": [
+    "How would you handle a schema migration on the device when there are still unsynced orders in the outbox?",
+    "A rep has been offline for two weeks. What happens when they come back online?",
+    "How do you let the user know an order they created offline was later rejected by the ERP?",
+    "Would you use CRDTs here? Why or why not?",
+    "How would you test the sync engine, including flaky network conditions?",
+    "How do you handle the same rep using two devices?"
+  ]
+}

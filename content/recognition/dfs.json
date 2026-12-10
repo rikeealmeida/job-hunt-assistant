@@ -1,0 +1,74 @@
+[
+  {
+    "id": "dfs-01",
+    "pattern": "dfs",
+    "prompt": "Given a grid of \"1\" (land) and \"0\" (water), count the number of islands, where land cells connect horizontally or vertically.",
+    "clue": "\"count the number of islands\" → contar componentes conexos num grid. Não há distância envolvida, então DFS (flood fill marcando visitados) é o mais simples. BFS também funciona, mas não é necessário."
+  },
+  {
+    "id": "dfs-02",
+    "pattern": "dfs",
+    "prompt": "Return the maximum depth of a binary tree, measured as the number of nodes on the longest root-to-leaf path.",
+    "clue": "\"maximum depth\" → a resposta de cada nó depende das respostas dos filhos: recursão DFS, 1 + max(esq, dir)."
+  },
+  {
+    "id": "dfs-03",
+    "pattern": "dfs",
+    "prompt": "Given a binary tree and a target sum, determine whether there is a root-to-leaf path whose node values add up to the target.",
+    "clue": "\"root-to-leaf path\" → descer pela árvore carregando a soma restante: DFS natural até as folhas."
+  },
+  {
+    "id": "dfs-04",
+    "pattern": "dfs",
+    "prompt": "Determine whether a binary tree is a valid binary search tree.",
+    "clue": "Validar BST → DFS passando os limites (min, max) permitidos para cada subárvore."
+  },
+  {
+    "id": "dfs-05",
+    "pattern": "dfs",
+    "prompt": "Given a binary tree and two of its nodes, return their lowest common ancestor.",
+    "clue": "\"lowest common ancestor\" → DFS pós-ordem: se p e q aparecem em lados diferentes de um nó, ele é o LCA."
+  },
+  {
+    "id": "dfs-06",
+    "pattern": "dfs",
+    "prompt": "A company org chart is a tree where each employee has a salary and a list of direct reports. Compute the total salary cost of a given manager and everyone below them.",
+    "clue": "\"everyone below them\" numa árvore → agregar a subárvore inteira: DFS somando o próprio valor e o retorno dos filhos."
+  },
+  {
+    "id": "dfs-07",
+    "pattern": "dfs",
+    "prompt": "A comment thread allows replies to replies with unlimited nesting. Given the thread as a tree, return the deepest reply level.",
+    "clue": "\"unlimited nesting\" + \"deepest\" → profundidade de árvore: DFS recursivo."
+  },
+  {
+    "id": "dfs-08",
+    "pattern": "dfs",
+    "prompt": "Given a grid of 0s and 1s, return the area of the largest island (connected group of 1s).",
+    "clue": "\"largest island\" → explorar cada componente por completo para medir seu tamanho: DFS retornando a contagem de células."
+  },
+  {
+    "id": "dfs-09",
+    "pattern": "dfs",
+    "prompt": "Return the length of the longest path between any two nodes of a binary tree (the path may not pass through the root).",
+    "clue": "\"longest path between any two nodes\" → diâmetro: DFS que retorna a altura de cada nó e atualiza o melhor (altEsq + altDir) no caminho."
+  },
+  {
+    "id": "dfs-10",
+    "pattern": "dfs",
+    "prompt": "Given a board of \"X\" and \"O\", flip to \"X\" every region of \"O\" that is not connected to the border.",
+    "clue": "Pegadinha: parece BFS por ser grid, mas não há \"mínimo de passos\". É conectividade: DFS a partir dos \"O\" da borda marcando os seguros; o resto vira \"X\"."
+  },
+  {
+    "id": "dfs-11",
+    "pattern": "dfs",
+    "prompt": "Return every root-to-leaf path of a binary tree as a string like \"1->2->5\".",
+    "clue": "Pegadinha: \"every path\" lembra backtracking, mas aqui não há escolhas a gerar: os caminhos já estão definidos pela árvore. É só uma travessia DFS carregando o caminho atual."
+  },
+  {
+    "id": "dfs-12",
+    "pattern": "dfs",
+    "prompt": "Given the roots of two binary trees, determine whether they are structurally identical with equal values at every node.",
+    "clue": "\"structurally identical\" → comparar recursivamente nó a nó: DFS simultâneo nas duas árvores."
+  }
+]

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "dp-01",
+    "pattern": "dp",
+    "prompt": "You can climb 1 or 2 steps at a time. In how many distinct ways can you reach the top of an n-step staircase?",
+    "clue": "\"in how many distinct ways\" → contar, não listar: ways(n) = ways(n-1) + ways(n-2). Subproblemas sobrepostos = DP."
+  },
+  {
+    "id": "dp-02",
+    "pattern": "dp",
+    "prompt": "Houses along a street hold different amounts of money. You cannot rob two adjacent houses. Return the maximum amount you can rob.",
+    "clue": "\"maximum\" + restrição \"not two adjacent\" → cada casa é uma decisão que depende das anteriores: dp[i] = max(dp[i-1], dp[i-2] + v[i])."
+  },
+  {
+    "id": "dp-03",
+    "pattern": "dp",
+    "prompt": "Given coin denominations and an amount, return the fewest number of coins needed to make that amount, or -1.",
+    "clue": "\"fewest number of coins\" → otimização com subproblemas sobrepostos: dp[a] = 1 + min(dp[a - moeda]). Guloso falha com certas moedas."
+  },
+  {
+    "id": "dp-04",
+    "pattern": "dp",
+    "prompt": "Return the length of the longest strictly increasing subsequence of an array (elements need not be adjacent).",
+    "clue": "\"longest ... subsequence\" (não contígua) → DP: dp[i] = 1 + max(dp[j]) para j < i com nums[j] < nums[i] (ou O(n log n) com patience sorting)."
+  },
+  {
+    "id": "dp-05",
+    "pattern": "dp",
+    "prompt": "Given two strings, return the length of their longest common subsequence.",
+    "clue": "\"longest common subsequence\" de DUAS strings → DP 2D: dp[i][j] olhando os prefixos."
+  },
+  {
+    "id": "dp-06",
+    "pattern": "dp",
+    "prompt": "Return the minimum number of insertions, deletions, or substitutions needed to turn one word into another.",
+    "clue": "\"minimum number of insertions, deletions, or substitutions\" → edit distance: DP 2D sobre prefixos."
+  },
+  {
+    "id": "dp-07",
+    "pattern": "dp",
+    "prompt": "A robot starts at the top-left of a grid with obstacles and can move only right or down. Count the distinct paths to the bottom-right.",
+    "clue": "\"count the distinct paths\" + \"only right or down\" → dp[r][c] = dp[r-1][c] + dp[r][c-1]. Contar caminhos sem ciclos = DP."
+  },
+  {
+    "id": "dp-08",
+    "pattern": "dp",
+    "prompt": "Given a string and a dictionary of words, determine whether the string can be split into a sequence of dictionary words.",
+    "clue": "\"can be split into\" → dp[i] = existe j < i com dp[j] true e s[j..i] no dicionário. Prefixos reaproveitados."
+  },
+  {
+    "id": "dp-09",
+    "pattern": "dp",
+    "prompt": "A product team has a list of features, each with an engineering cost and an expected value, and a fixed budget. Each feature can be built at most once. Maximize the total value.",
+    "clue": "\"each at most once\" + \"budget\" + \"maximize value\" → mochila 0/1: DP sobre (item, orçamento restante)."
+  },
+  {
+    "id": "dp-10",
+    "pattern": "dp",
+    "prompt": "Given an array of daily profit and loss values (which can be negative), return the maximum sum of any contiguous run of days.",
+    "clue": "Pegadinha: \"contiguous\" lembra sliding window, mas valores negativos impedem decidir quando encolher. Kadane é DP: melhorTerminandoAqui = max(x, melhorAnterior + x)."
+  },
+  {
+    "id": "dp-11",
+    "pattern": "dp",
+    "prompt": "A message of digits is encoded with A=1 ... Z=26. Return the number of ways it can be decoded.",
+    "clue": "Pegadinha: parece backtracking (gerar decodificações), mas pede \"the number of ways\". Contar = DP: dp[i] = dp[i-1] (1 dígito válido) + dp[i-2] (2 dígitos válidos)."
+  },
+  {
+    "id": "dp-12",
+    "pattern": "dp",
+    "prompt": "Given a grid of non-negative costs, find the minimum total cost path from top-left to bottom-right moving only right or down.",
+    "clue": "Pegadinha: \"minimum path\" em grid lembra BFS/Dijkstra, mas \"only right or down\" elimina ciclos: dp[r][c] = custo + min(cima, esquerda). BFS nem serve, pois há pesos."
+  }
+]

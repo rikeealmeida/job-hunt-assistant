@@ -1,0 +1,74 @@
+[
+  {
+    "id": "iv-01",
+    "pattern": "intervals",
+    "prompt": "Given a list of time ranges [start, end], merge all overlapping ranges and return the result.",
+    "clue": "\"merge all overlapping ranges\" → ordene por início e funda enquanto o próximo começa antes do fim atual."
+  },
+  {
+    "id": "iv-02",
+    "pattern": "intervals",
+    "prompt": "Given a sorted list of non-overlapping booked slots, insert a new slot and merge if necessary.",
+    "clue": "\"insert ... and merge\" → três fases: copie os que terminam antes, funda os que sobrepõem, copie o resto."
+  },
+  {
+    "id": "iv-03",
+    "pattern": "intervals",
+    "prompt": "Given a list of meeting times, determine whether a person can attend all of them.",
+    "clue": "\"attend all\" = nenhuma sobreposição → ordene por início e confira se algum começa antes do anterior terminar."
+  },
+  {
+    "id": "iv-04",
+    "pattern": "intervals",
+    "prompt": "Given a list of meeting times, return the minimum number of conference rooms required.",
+    "clue": "\"minimum number of rooms\" = máximo de intervalos simultâneos → sweep line com eventos (início +1, fim -1) ou ordenar por início + min-heap dos fins. O padrão a reconhecer é intervalos."
+  },
+  {
+    "id": "iv-05",
+    "pattern": "intervals",
+    "prompt": "Given a list of intervals, return the minimum number you must remove so that the rest do not overlap.",
+    "clue": "\"remove ... so the rest do not overlap\" → guloso clássico de intervalos: ordene por FIM e mantenha sempre o que termina primeiro."
+  },
+  {
+    "id": "iv-06",
+    "pattern": "intervals",
+    "prompt": "Balloons are spread along the x-axis as [xStart, xEnd]. An arrow shot at x bursts every balloon covering x. Return the minimum number of arrows to burst all balloons.",
+    "clue": "\"minimum arrows\" sobre faixas [start, end] → ordene por fim e atire no fim do primeiro; conta grupos de intervalos sobrepostos."
+  },
+  {
+    "id": "iv-07",
+    "pattern": "intervals",
+    "prompt": "Two calendars each contain sorted, non-overlapping busy blocks. Return all time ranges where both people are busy.",
+    "clue": "\"where both are busy\" → interseção de duas listas de intervalos: dois índices, e avança quem termina primeiro."
+  },
+  {
+    "id": "iv-08",
+    "pattern": "intervals",
+    "prompt": "Given each employee's sorted list of working hours, return the finite time ranges when all employees are free.",
+    "clue": "\"when all are free\" → junte todos os intervalos, ordene, funda, e os buracos entre eles são o tempo livre."
+  },
+  {
+    "id": "iv-09",
+    "pattern": "intervals",
+    "prompt": "A delivery company has the shift start and end time of every driver for a day. Find the maximum number of drivers on duty at the same moment.",
+    "clue": "\"maximum ... at the same moment\" → sweep line: transforme cada turno em eventos (+1 no início, -1 no fim), ordene e acompanhe o pico."
+  },
+  {
+    "id": "iv-10",
+    "pattern": "intervals",
+    "prompt": "A video app records the segments [start, end] in seconds a user watched, possibly rewatching parts. Return the total number of unique seconds watched.",
+    "clue": "\"unique seconds\" com trechos que se repetem → funda os intervalos sobrepostos e some os comprimentos."
+  },
+  {
+    "id": "iv-11",
+    "pattern": "intervals",
+    "prompt": "A car with a given seat capacity drives east. Each trip has a passenger count, pickup point, and drop-off point. Return whether all trips can be completed.",
+    "clue": "Pegadinha: parece heap/simulação, mas cada trip é um intervalo [pickup, dropoff) com peso. Sweep line: +passageiros no início, -passageiros no fim, e verifique se a capacidade estoura."
+  },
+  {
+    "id": "iv-12",
+    "pattern": "intervals",
+    "prompt": "Session logs contain the login and logout times of each user. Find the longest continuous period during which at least one user was online.",
+    "clue": "Pegadinha: \"longest continuous period\" lembra sliding window, mas os dados são faixas [login, logout], não um array contíguo. Funda as sessões sobrepostas e pegue o maior bloco."
+  }
+]

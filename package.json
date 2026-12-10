@@ -1,0 +1,44 @@
+{
+  "name": "job-hunt-assistant",
+  "version": "0.1.0",
+  "description": "Local-first job hunt and interview study assistant: aggregates remote job listings, scores them against your profile with explainable reasons, and builds AI study plans via the Claude CLI.",
+  "license": "MIT",
+  "author": "Henrique Almeida",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -k -n server,web -c green,blue \"tsx watch server/index.ts\" \"vite\"",
+    "start": "vite build && tsx server/index.ts --serve-dist",
+    "test": "vitest run",
+    "validate": "tsx scripts/validate-content.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@excalidraw/excalidraw": "^0.18.1",
+    "@hono/node-server": "^2.1.11",
+    "@monaco-editor/react": "^4.7.0",
+    "acorn": "^8.19.0",
+    "acorn-walk": "^8.3.5",
+    "esbuild": "^0.28.2",
+    "hono": "^4.13.23",
+    "marked": "^18.4.0",
+    "monaco-editor": "^0.58.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "concurrently": "^10.1.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

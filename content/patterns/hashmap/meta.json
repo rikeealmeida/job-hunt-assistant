@@ -1,0 +1,102 @@
+{
+  "id": "hashmap",
+  "title": "HashMap / HashSet",
+  "order": 1,
+  "core": true,
+  "summary": "Guarde o que você já viu num Map/Set para responder \"isso já apareceu?\" ou \"quantas vezes?\" em O(1), trocando um loop aninhado por uma única passada.",
+  "clues": [
+    "a solução ingênua tem **dois loops aninhados** comparando pares (O(n²)) e pedem algo melhor",
+    "\"existe um par/elemento que **somado/combinado** dá X?\" (procure o **complemento**)",
+    "**contar frequências**, \"aparece mais de uma vez\", \"duplicados\", \"mais frequente\"",
+    "**agrupar** itens equivalentes (anagramas, mesma chave, mesma assinatura)",
+    "comparar duas coleções: \"**mesmos caracteres**\", \"é permutação de\", \"interseção\"",
+    "array **não ordenado** e a ordem original importa (não dá para ordenar e usar two pointers)",
+    "prefix sum + \"**quantos subarrays** somam K\" (Map de somas prefixo já vistas)"
+  ],
+  "template": {
+    "ts": "// HashMap: troque uma busca O(n) por um lookup O(1).\n// Duas formas clássicas: (1) \"já vi o complemento?\" e (2) contar frequências.\n\n// (1) Complemento: para cada x, pergunte se (alvo - x) já apareceu.\nfunction findPair(nums: number[], target: number): number[] {\n  const seen = new Map<number, number>() // valor -> índice onde apareceu\n  for (let i = 0; i < nums.length; i++) {\n    const need = target - nums[i]\n    if (seen.has(need)) return [seen.get(need)!, i] // achou o par\n    seen.set(nums[i], i) // registra DEPOIS de checar (evita usar o mesmo item 2x)\n  }\n  return []\n}\n\n// (2) Frequência / agrupamento: conte ou agrupe por uma chave.\nfunction groupByKey(words: string[]): string[][] {\n  const groups = new Map<string, string[]>()\n  for (const w of words) {\n    const key = [...w].sort().join('') // a \"assinatura\" que define o grupo\n    if (!groups.has(key)) groups.set(key, [])\n    groups.get(key)!.push(w)\n  }\n  return [...groups.values()]\n}\n",
+    "dart": "// HashMap: troque uma busca O(n) por um lookup O(1).\n// Duas formas clássicas: (1) \"já vi o complemento?\" e (2) contar frequências.\n\n// (1) Complemento: para cada x, pergunte se (alvo - x) já apareceu.\nList<int> findPair(List<int> nums, int target) {\n  final seen = <int, int>{}; // valor -> índice onde apareceu\n  for (var i = 0; i < nums.length; i++) {\n    final need = target - nums[i];\n    final j = seen[need];\n    if (j != null) return [j, i]; // achou o par\n    seen[nums[i]] = i; // registra DEPOIS de checar (evita usar o mesmo item 2x)\n  }\n  return [];\n}\n\n// (2) Frequência / agrupamento: conte ou agrupe por uma chave.\nList<List<String>> groupByKey(List<String> words) {\n  final groups = <String, List<String>>{};\n  for (final w in words) {\n    final key = (w.split('')..sort()).join(); // a \"assinatura\" do grupo\n    groups.putIfAbsent(key, () => []).add(w);\n  }\n  return groups.values.toList();\n}\n",
+    "cs": "// HashMap: troque uma busca O(n) por um lookup O(1).\n// Duas formas clássicas: (1) \"já vi o complemento?\" e (2) contar frequências.\npublic class HashMapTemplate\n{\n    // (1) Complemento: para cada x, pergunte se (alvo - x) já apareceu.\n    public int[] FindPair(int[] nums, int target)\n    {\n        var seen = new Dictionary<int, int>(); // valor -> índice onde apareceu\n        for (int i = 0; i < nums.Length; i++)\n        {\n            int need = target - nums[i];\n            if (seen.TryGetValue(need, out int j)) return new[] { j, i }; // achou o par\n            seen[nums[i]] = i; // registra DEPOIS de checar (evita usar o mesmo item 2x)\n        }\n        return Array.Empty<int>();\n    }\n\n    // (2) Frequência / agrupamento: conte ou agrupe por uma chave.\n    public List<List<string>> GroupByKey(string[] words)\n    {\n        var groups = new Dictionary<string, List<string>>();\n        foreach (var w in words)\n        {\n            var chars = w.ToCharArray();\n            Array.Sort(chars);\n            var key = new string(chars); // a \"assinatura\" que define o grupo\n            if (!groups.TryGetValue(key, out var list))\n            {\n                list = new List<string>();\n                groups[key] = list;\n            }\n            list.Add(w);\n        }\n        return groups.Values.ToList();\n    }\n}\n"
+  },
+  "bigO": "O(n) tempo, O(n) espaço",
+  "bigOWhy": "Uma passada pelo input; cada inserção/consulta no Map é O(1) amortizado. O custo é a memória para guardar até n chaves.",
+  "quiz": [
+    {
+      "q": "Dado um array NÃO ordenado, retorne os índices de dois números que somam target. Qual abordagem é O(n)?",
+      "options": [
+        "Ordenar e usar two pointers",
+        "Map de valor → índice, procurando target - x",
+        "Binary search para cada elemento",
+        "Dois loops aninhados com break antecipado"
+      ],
+      "answer": 1,
+      "why": "Ordenar custa O(n log n) e perde os índices originais. O Map responde \"o complemento já apareceu?\" em O(1), numa única passada."
+    },
+    {
+      "q": "Enunciado: \"Agrupe as strings que são anagramas entre si.\" Qual pista denuncia o padrão?",
+      "options": [
+        "\"strings\" → sliding window",
+        "\"agrupe\" itens equivalentes → Map de assinatura (ex.: letras ordenadas) → lista",
+        "\"anagramas\" → backtracking para gerar permutações",
+        "\"entre si\" → grafo com DFS"
+      ],
+      "answer": 1,
+      "why": "Agrupar por equivalência é Map<chave canônica, lista>. Gerar permutações seria exponencial e desnecessário."
+    },
+    {
+      "q": "Você troca dois loops aninhados por um único loop com um Set. Como muda a complexidade?",
+      "options": [
+        "O(n²) tempo/O(1) espaço → O(n) tempo/O(n) espaço",
+        "O(n²) → O(n log n), espaço igual",
+        "Nada muda, o Set também é O(n) por consulta",
+        "O(n) → O(1) tempo"
+      ],
+      "answer": 0,
+      "why": "É o trade-off clássico: memória extra O(n) em troca de consultas O(1) amortizadas, derrubando o tempo de quadrático para linear."
+    }
+  ],
+  "trace": {
+    "title": "Par que soma 10 (Map de complementos)",
+    "array": [
+      3,
+      8,
+      4,
+      1,
+      6,
+      5
+    ],
+    "steps": [
+      {
+        "pointers": {
+          "i": 0
+        },
+        "note": "x=3, preciso de 7. Map vazio → guardo {3:0}."
+      },
+      {
+        "pointers": {
+          "i": 1
+        },
+        "note": "x=8, preciso de 2. Não está no Map → guardo {8:1}."
+      },
+      {
+        "pointers": {
+          "i": 2
+        },
+        "note": "x=4, preciso de 6. Não está → guardo {4:2}."
+      },
+      {
+        "pointers": {
+          "i": 3
+        },
+        "note": "x=1, preciso de 9. Não está → guardo {1:3}."
+      },
+      {
+        "pointers": {
+          "i": 4,
+          "j": 2
+        },
+        "note": "x=6, preciso de 4. Está no Map no índice 2! Resposta [2, 4], sem nenhum loop aninhado."
+      }
+    ]
+  }
+}

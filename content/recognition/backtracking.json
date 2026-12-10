@@ -1,0 +1,74 @@
+[
+  {
+    "id": "bt-01",
+    "pattern": "backtracking",
+    "prompt": "Given an array of distinct integers, return all possible subsets.",
+    "clue": "\"all possible subsets\" → gerar TODAS as combinações: backtracking com a escolha \"incluo ou não incluo\" em cada elemento."
+  },
+  {
+    "id": "bt-02",
+    "pattern": "backtracking",
+    "prompt": "Given a list of distinct characters, return every possible ordering of them.",
+    "clue": "\"every possible ordering\" → permutações: backtracking escolhendo um elemento não usado por posição e desfazendo a escolha."
+  },
+  {
+    "id": "bt-03",
+    "pattern": "backtracking",
+    "prompt": "Given coin denominations and a target, list every combination of coins (each denomination usable unlimited times) that sums to the target.",
+    "clue": "\"list every combination\" → enumerar, não contar: backtracking. (Se pedisse \"quantas\" ou \"mínimo de moedas\", seria DP.)"
+  },
+  {
+    "id": "bt-04",
+    "pattern": "backtracking",
+    "prompt": "Place n queens on an n x n chessboard so that no two queens attack each other, and return all valid boards.",
+    "clue": "\"return all valid boards\" com restrições → backtracking: coloque uma rainha por linha, pode (prune) quando conflita e desfaça."
+  },
+  {
+    "id": "bt-05",
+    "pattern": "backtracking",
+    "prompt": "Fill the empty cells of a 9x9 Sudoku board so that every row, column, and 3x3 box contains the digits 1-9 exactly once.",
+    "clue": "Preencher células com restrições → tente um dígito, avance, e volte atrás quando nenhum dígito servir: backtracking clássico."
+  },
+  {
+    "id": "bt-06",
+    "pattern": "backtracking",
+    "prompt": "Given a grid of letters and a word, determine whether the word can be formed by adjacent cells, without using the same cell more than once.",
+    "clue": "Pegadinha: parece DFS em grid, mas \"without using the same cell more than once\" num MESMO caminho exige marcar e DESMARCAR a célula ao voltar. Isso é backtracking, não um flood fill."
+  },
+  {
+    "id": "bt-07",
+    "pattern": "backtracking",
+    "prompt": "Given n, generate all strings of n pairs of parentheses that are well-formed.",
+    "clue": "\"generate all\" com regra de validade → backtracking: adicione \"(\" se ainda houver, \")\" se não fechar demais."
+  },
+  {
+    "id": "bt-08",
+    "pattern": "backtracking",
+    "prompt": "Given a string of digits 2-9, return all letter combinations they could represent on an old phone keypad.",
+    "clue": "\"all ... combinations\" → uma escolha de letra por dígito, explorando todas: backtracking."
+  },
+  {
+    "id": "bt-09",
+    "pattern": "backtracking",
+    "prompt": "Partition a string so that every piece is a palindrome, and return all possible partitions.",
+    "clue": "\"all possible partitions\" → escolha onde cortar, verifique se o pedaço é palíndromo, recurse no resto e desfaça."
+  },
+  {
+    "id": "bt-10",
+    "pattern": "backtracking",
+    "prompt": "Given a string of digits, return all valid IPv4 addresses that can be formed by inserting three dots.",
+    "clue": "\"all valid ... by inserting\" → escolher posições de corte com poda (cada octeto 0-255, sem zeros à esquerda): backtracking."
+  },
+  {
+    "id": "bt-11",
+    "pattern": "backtracking",
+    "prompt": "You can climb 1 or 2 steps at a time. List every distinct sequence of steps that reaches the top of an n-step staircase.",
+    "clue": "Pegadinha: \"climbing stairs\" costuma ser DP, mas aqui pede para LISTAR cada sequência, não contar. Enumerar soluções = backtracking. (Contar seria DP.)"
+  },
+  {
+    "id": "bt-12",
+    "pattern": "backtracking",
+    "prompt": "A pizza app has a menu of toppings with prices. List every distinct set of toppings (each used at most once) whose total equals the customer budget exactly.",
+    "clue": "\"list every distinct set\" + soma exata → combination sum sem repetição: backtracking, pulando duplicatas e podando quando passar do orçamento."
+  }
+]

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "bfs-01",
+    "pattern": "bfs",
+    "prompt": "In an n x n grid of 0s (open) and 1s (blocked), return the length of the shortest path from the top-left to the bottom-right cell, moving in 8 directions.",
+    "clue": "\"shortest path\" em grid sem pesos → BFS: a primeira vez que você alcança o destino é com o menor número de passos."
+  },
+  {
+    "id": "bfs-02",
+    "pattern": "bfs",
+    "prompt": "Return the values of a binary tree grouped level by level, from top to bottom.",
+    "clue": "\"level by level\" → BFS com fila, processando a fila em lotes do tamanho de cada nível."
+  },
+  {
+    "id": "bfs-03",
+    "pattern": "bfs",
+    "prompt": "In a grid, 2 is a rotten orange, 1 is fresh, and 0 is empty. Every minute, fresh oranges adjacent to rotten ones rot. Return the minutes until no fresh orange remains, or -1.",
+    "clue": "\"every minute ... adjacent\" → espalhamento simultâneo a partir de várias fontes: BFS multi-source, cada nível da fila = 1 minuto."
+  },
+  {
+    "id": "bfs-04",
+    "pattern": "bfs",
+    "prompt": "Given a start word, an end word, and a dictionary, return the minimum number of single-letter changes to transform start into end, where every intermediate word must be in the dictionary.",
+    "clue": "\"minimum number of ... changes\" com cada passo custando 1 → BFS sobre palavras (vizinhas diferem em 1 letra)."
+  },
+  {
+    "id": "bfs-05",
+    "pattern": "bfs",
+    "prompt": "Return the values visible when looking at a binary tree from its right side, top to bottom.",
+    "clue": "\"from its right side\" → o último nó de cada nível: BFS por níveis pegando o último da fila de cada lote."
+  },
+  {
+    "id": "bfs-06",
+    "pattern": "bfs",
+    "prompt": "A lock has 4 wheels with digits 0-9. Each move turns one wheel by one slot. Given a set of dead-end combinations, return the minimum moves from \"0000\" to a target.",
+    "clue": "\"minimum moves\" com movimentos de custo igual → BFS sobre os estados (cada combinação é um nó com 8 vizinhos)."
+  },
+  {
+    "id": "bfs-07",
+    "pattern": "bfs",
+    "prompt": "On an infinite chessboard, return the minimum number of knight moves needed to reach square (x, y) from (0, 0).",
+    "clue": "\"minimum number of moves\" → BFS sobre posições; cada movimento de cavalo custa 1."
+  },
+  {
+    "id": "bfs-08",
+    "pattern": "bfs",
+    "prompt": "In a social app, friendships are mutual. Given two users, return the minimum number of friendship hops between them.",
+    "clue": "\"minimum number of hops\" num grafo sem pesos → BFS a partir de um usuário até encontrar o outro."
+  },
+  {
+    "id": "bfs-09",
+    "pattern": "bfs",
+    "prompt": "You are in a maze grid at a given cell. Return the number of steps to the nearest exit on the border, or -1 if none is reachable.",
+    "clue": "\"nearest exit\" → menor distância em grid sem pesos: BFS, e a primeira borda alcançada é a mais próxima."
+  },
+  {
+    "id": "bfs-10",
+    "pattern": "bfs",
+    "prompt": "Given a binary matrix, return a matrix where each cell holds the distance to the nearest 0.",
+    "clue": "\"distance to the nearest 0\" para TODAS as células → BFS multi-source começando de todos os 0 ao mesmo tempo."
+  },
+  {
+    "id": "bfs-11",
+    "pattern": "bfs",
+    "prompt": "A city map lists which intersections are connected by roads, and every road takes the same 10 minutes to drive. Find the fastest route between two intersections.",
+    "clue": "Pegadinha: \"fastest route\" sugere Dijkstra (graphs), mas \"every road takes the same 10 minutes\" significa pesos iguais. Com pesos iguais, BFS já dá o caminho mínimo, sem heap."
+  },
+  {
+    "id": "bfs-12",
+    "pattern": "bfs",
+    "prompt": "Return the minimum depth of a binary tree: the number of nodes on the shortest path from the root to any leaf.",
+    "clue": "Pegadinha: parece \"maximum depth\" (DFS), mas \"minimum depth\" favorece BFS: pare na primeira folha encontrada, sem explorar a árvore toda."
+  }
+]

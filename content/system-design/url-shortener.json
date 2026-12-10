@@ -1,0 +1,30 @@
+{
+  "id": "url-shortener",
+  "track": "backend",
+  "title": "Design a URL shortener (bit.ly)",
+  "difficulty": "easy",
+  "prompt": "Design a URL shortening service like bit.ly. Given a long URL, the service returns a short link such as `https://sho.rt/aZ3kQ9`. When someone opens the short link, they are redirected to the original URL.\n\nSupport custom aliases and optional expiration, and give us basic click analytics. Assume it becomes popular: **100 million new links per month**.",
+  "steps": {
+    "requirements": "Pergunte: alias customizado? Expiração? Usuários autenticados ou anônimos? Analytics em tempo real ou com atraso aceitável? O mesmo URL longo gera o mesmo código ou um novo? Pode deletar/editar destino? Não-funcionais: redirect muito rápido (p99 < 50 ms), altíssima disponibilidade no redirect (se cair, quebra links do mundo todo), códigos não previsíveis (evitar enumeração), leitura >> escrita (~100:1).",
+    "estimates": "100M links/mês ≈ 40 escritas/s (pico ~200/s). Leituras 100:1 → ~4.000 redirects/s, pico ~20k/s. Registro ~500 bytes × 100M × 12 × 5 anos = 6B links ≈ 3 TB. Tamanho do código: base62 com 7 caracteres = 62^7 ≈ 3,5 trilhões — sobra. Cache: 20% dos links geram 80% do tráfego → links quentes de um dia cabem em poucos GB de Redis.",
+    "api": "`POST /api/links {longUrl, customAlias?, expiresAt?}` → `201 {code, shortUrl}`. `GET /{code}` → `301` (cacheável pelo navegador, menos carga mas perde analytics) ou `302/307` (toda visita passa pelo servidor, analytics precisos) — explique a escolha. `GET /api/links/{code}/stats`. `DELETE /api/links/{code}`. Rate limit no POST por IP/API key para evitar abuso (spam/phishing).",
+    "data": "Tabela `links (code PK, long_url, user_id, created_at, expires_at)` — acesso por chave → KV store (DynamoDB/Cassandra) ou Postgres particionado; ambos servem. Geração de código: (1) contador global + base62 — único e curto, mas previsível e o contador é ponto central (mitigar com ranges pré-alocados por servidor, ex. ZooKeeper/tabela de ranges entregando blocos de 1M IDs); (2) hash (MD5/SHA) do URL truncado — colisões, precisa checar; (3) aleatório 7 chars + insert condicional (falha se existir, tenta de novo). Clicks: não gravar síncrono na tabela de links — emitir evento para fila e agregar.",
+    "diagram": "Cliente → CDN/edge (pode cachear redirects populares) → LB → Redirect Service (stateless) → Redis (cache code → url) → DB em miss. Em cada redirect, publicar evento `click {code, ts, referrer, country, ua}` em Kafka → consumidor agrega em OLAP (ClickHouse) para stats. Write path: API Service → Key Generation (ranges pré-alocados) → DB.",
+    "bottlenecks": "Leitura: cache-aside no Redis + CDN; links muito quentes em cache local in-memory. Geração de chave: ranges evitam coordenação por request. Expiração: checar expires_at no redirect + job de limpeza preguiçoso (ou TTL nativo do KV). Abuso: lista de bloqueio de domínios, scan de malware assíncrono. Hot key de analytics: agregar em memória e flush periódico. Disponibilidade: multi-região com réplica de leitura; o write path pode degradar sem afetar redirects."
+  },
+  "keyPoints": [
+    "Sistema read-heavy: otimizar o redirect com cache (Redis + CDN) e serviço stateless.",
+    "Estratégia de geração de código explicada com trade-offs (contador+base62 com ranges, hash, aleatório com checagem).",
+    "301 vs 302: cacheabilidade vs precisão de analytics.",
+    "Analytics fora do caminho crítico: evento assíncrono para fila e agregação em OLAP.",
+    "Estimativa do espaço de chaves (62^7) e do armazenamento em anos.",
+    "Proteção contra abuso: rate limiting, códigos não enumeráveis, bloqueio de domínios maliciosos."
+  ],
+  "followUps": [
+    "How do you guarantee two servers never generate the same short code?",
+    "Would you return 301 or 302? What changes for analytics?",
+    "How would you handle a link that suddenly gets 1 million clicks per minute?",
+    "How do you prevent people from enumerating all links?",
+    "How would you make the redirect path work across multiple regions?"
+  ]
+}

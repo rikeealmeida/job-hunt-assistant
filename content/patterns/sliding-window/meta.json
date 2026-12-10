@@ -1,0 +1,180 @@
+{
+  "id": "sliding-window",
+  "title": "Sliding Window",
+  "order": 3,
+  "core": true,
+  "summary": "Mantenha uma janela contígua [left, right] e atualize seu estado de forma incremental: o que entra pela direita e o que sai pela esquerda, sem recalcular tudo.",
+  "clues": [
+    "subarray/substring **contíguo** (a palavra-chave mais forte)",
+    "\"**maior/menor** subarray/substring que satisfaz X\"",
+    "\"janela de **tamanho k**\", \"a cada k elementos consecutivos\"",
+    "\"**sem caracteres repetidos**\", \"no máximo K distintos\", \"contém todas as letras de T\"",
+    "soma/média/contagem de um trecho consecutivo com **valores não negativos**",
+    "força bruta testaria todos os O(n²) subarrays"
+  ],
+  "template": {
+    "ts": "// Sliding Window de tamanho VARIÁVEL: menor janela com soma >= target.\n// Expande com right; enquanto a janela é válida, registra e encolhe com left.\nfunction minWindowLength(nums: number[], target: number): number {\n  let left = 0\n  let sum = 0 // estado da janela (pode ser soma, Map de contagens, Set...)\n  let best = Infinity\n  for (let right = 0; right < nums.length; right++) {\n    sum += nums[right] // 1) inclui o novo elemento\n    while (sum >= target) {\n      // 2) janela válida: registra resposta e tenta encolher\n      best = Math.min(best, right - left + 1)\n      sum -= nums[left++]\n    }\n  }\n  return best === Infinity ? 0 : best\n}\n// Para \"MAIOR janela válida\": o while encolhe enquanto a janela está INVÁLIDA\n// e a resposta é registrada depois dele: best = max(best, right - left + 1).\n\n// Janela de tamanho FIXO k: some o que entra, subtraia o que sai.\nfunction maxSumOfK(nums: number[], k: number): number {\n  let sum = 0\n  let best = -Infinity\n  for (let right = 0; right < nums.length; right++) {\n    sum += nums[right]\n    if (right >= k) sum -= nums[right - k] // remove quem saiu da janela\n    if (right >= k - 1) best = Math.max(best, sum)\n  }\n  return best\n}\n",
+    "dart": "import 'dart:math';\n\n// Sliding Window de tamanho VARIÁVEL: menor janela com soma >= target.\n// Expande com right; enquanto a janela é válida, registra e encolhe com left.\nint minWindowLength(List<int> nums, int target) {\n  var left = 0;\n  var sum = 0; // estado da janela (pode ser soma, Map de contagens, Set...)\n  int? best;\n  for (var right = 0; right < nums.length; right++) {\n    sum += nums[right]; // 1) inclui o novo elemento\n    while (sum >= target) {\n      // 2) janela válida: registra resposta e tenta encolher\n      final len = right - left + 1;\n      best = best == null ? len : min(best, len);\n      sum -= nums[left++];\n    }\n  }\n  return best ?? 0;\n}\n// Para \"MAIOR janela válida\": o while encolhe enquanto a janela está INVÁLIDA\n// e a resposta é registrada depois dele: best = max(best, right - left + 1).\n\n// Janela de tamanho FIXO k: some o que entra, subtraia o que sai.\nint maxSumOfK(List<int> nums, int k) {\n  var sum = 0;\n  int? best;\n  for (var right = 0; right < nums.length; right++) {\n    sum += nums[right];\n    if (right >= k) sum -= nums[right - k]; // remove quem saiu da janela\n    if (right >= k - 1) best = best == null ? sum : max(best, sum);\n  }\n  return best ?? 0;\n}\n",
+    "cs": "// Sliding Window de tamanho VARIÁVEL: menor janela com soma >= target.\n// Expande com right; enquanto a janela é válida, registra e encolhe com left.\npublic class SlidingWindowTemplate\n{\n    public int MinWindowLength(int[] nums, int target)\n    {\n        int left = 0;\n        int sum = 0; // estado da janela (pode ser soma, Dictionary de contagens, HashSet...)\n        int best = int.MaxValue;\n        for (int right = 0; right < nums.Length; right++)\n        {\n            sum += nums[right]; // 1) inclui o novo elemento\n            while (sum >= target)\n            {\n                // 2) janela válida: registra resposta e tenta encolher\n                best = Math.Min(best, right - left + 1);\n                sum -= nums[left++];\n            }\n        }\n        return best == int.MaxValue ? 0 : best;\n    }\n    // Para \"MAIOR janela válida\": o while encolhe enquanto a janela está INVÁLIDA\n    // e a resposta é registrada depois dele: best = Math.Max(best, right - left + 1).\n\n    // Janela de tamanho FIXO k: some o que entra, subtraia o que sai.\n    public int MaxSumOfK(int[] nums, int k)\n    {\n        int sum = 0;\n        int best = int.MinValue;\n        for (int right = 0; right < nums.Length; right++)\n        {\n            sum += nums[right];\n            if (right >= k) sum -= nums[right - k]; // remove quem saiu da janela\n            if (right >= k - 1) best = Math.Max(best, sum);\n        }\n        return best;\n    }\n}\n"
+  },
+  "bigO": "O(n) tempo, O(k) espaço",
+  "bigOWhy": "right avança n vezes e left também avança no máximo n vezes no total: cada elemento entra e sai da janela uma vez. O espaço é o estado da janela (ex.: Map com até k chaves).",
+  "quiz": [
+    {
+      "q": "\"Encontre o comprimento da maior substring sem caracteres repetidos.\" Qual a pista e o padrão?",
+      "options": [
+        "\"substring\" contígua + \"maior\" com restrição → sliding window variável com Set/Map",
+        "\"caracteres\" → contar com HashMap, sem janela",
+        "\"maior\" → DP",
+        "\"repetidos\" → ordenar e two pointers"
+      ],
+      "answer": 0,
+      "why": "Substring é contígua; expanda com right e, quando aparecer repetido, encolha com left até a janela voltar a ser válida."
+    },
+    {
+      "q": "Em \"menor subarray com soma >= S\", o array tem números NEGATIVOS. O que quebra?",
+      "options": [
+        "Nada, sliding window funciona igual",
+        "Encolher a janela pode AUMENTAR a soma, então a decisão de mover left deixa de ser segura",
+        "A complexidade vira O(n log n)",
+        "Só precisa trocar while por if"
+      ],
+      "answer": 1,
+      "why": "A janela depende de monotonicidade: expandir aumenta a soma, encolher diminui. Com negativos isso falha; use prefix sum + estrutura auxiliar (ex.: deque monotônico)."
+    },
+    {
+      "q": "O loop tem um while dentro de um for. Por que a janela variável continua O(n)?",
+      "options": [
+        "Porque o while raramente executa",
+        "Porque left só avança e nunca volta: no total o while roda no máximo n vezes",
+        "Porque o Map é O(1)",
+        "Não é: é O(n²) no pior caso"
+      ],
+      "answer": 1,
+      "why": "Análise amortizada: somando todas as iterações, left percorre o array uma única vez. São 2n movimentos no total."
+    }
+  ],
+  "trace": {
+    "title": "Menor subarray com soma >= 7",
+    "array": [
+      2,
+      3,
+      1,
+      2,
+      4,
+      3
+    ],
+    "steps": [
+      {
+        "pointers": {
+          "L": 0,
+          "R": 0
+        },
+        "range": [
+          0,
+          0
+        ],
+        "note": "soma=2 < 7 → expande R."
+      },
+      {
+        "pointers": {
+          "L": 0,
+          "R": 2
+        },
+        "range": [
+          0,
+          2
+        ],
+        "note": "Entraram 3 e 1: soma=6, ainda < 7 → expande R."
+      },
+      {
+        "pointers": {
+          "L": 0,
+          "R": 3
+        },
+        "range": [
+          0,
+          3
+        ],
+        "note": "soma=8 >= 7! Janela válida, tamanho 4 → melhor=4. Tenta encolher."
+      },
+      {
+        "pointers": {
+          "L": 1,
+          "R": 3
+        },
+        "range": [
+          1,
+          3
+        ],
+        "note": "Saiu o 2: soma=6 < 7. Inválida → volta a expandir R."
+      },
+      {
+        "pointers": {
+          "L": 1,
+          "R": 4
+        },
+        "range": [
+          1,
+          4
+        ],
+        "note": "Entrou o 4: soma=10 >= 7 (tamanho 4). Encolhe."
+      },
+      {
+        "pointers": {
+          "L": 2,
+          "R": 4
+        },
+        "range": [
+          2,
+          4
+        ],
+        "note": "Saiu o 3: soma=7, ainda válida, tamanho 3 → melhor=3. Encolhe de novo."
+      },
+      {
+        "pointers": {
+          "L": 3,
+          "R": 4
+        },
+        "range": [
+          3,
+          4
+        ],
+        "note": "Saiu o 1: soma=6 < 7 → expande R."
+      },
+      {
+        "pointers": {
+          "L": 3,
+          "R": 5
+        },
+        "range": [
+          3,
+          5
+        ],
+        "note": "Entrou o 3: soma=9 >= 7 (tamanho 3). Encolhe."
+      },
+      {
+        "pointers": {
+          "L": 4,
+          "R": 5
+        },
+        "range": [
+          4,
+          5
+        ],
+        "note": "Saiu o 2: soma=7, válida, tamanho 2 → melhor=2."
+      },
+      {
+        "pointers": {
+          "L": 5,
+          "R": 5
+        },
+        "range": [
+          5,
+          5
+        ],
+        "note": "Saiu o 4: soma=3 < 7 e R chegou ao fim. Resposta: 2 ([4, 3]). Cada elemento entrou e saiu uma vez."
+      }
+    ]
+  }
+}
