@@ -1,5 +1,7 @@
 import type { RawJob } from '../types.ts'
 import { htmlToText, decodeEntities, get, postJson, iso, sleep } from './util.ts'
+import { profile, weights } from '../../config.ts'
+import { stackTerms, siteTerms, cityPaths, type Site } from './queries.ts'
 
 // Fontes de maior volume: Remote Rocketship, EURES,
 // Catho, Sólides, InfoJobs e Arc.dev. Todas por página pública ou API pública, sem login, permitidas no
@@ -204,8 +206,11 @@ async function each<T>(items: T[], fn: (x: T) => Promise<RawJob[]>, pauseMs = 80
 }
 const html = (url: string) => get(url, { Accept: 'text/html' })
 
+/** Sua stack (config/jobs.json → stackWeights) no formato do site, mais as buscas gerais de cada um. */
+const terms = (site: Site, extra: string[] = []) => [...new Set([...siteTerms(site, stackTerms(weights())), ...extra])]
+
 const rocketship = () => each(
-  ['flutter', '.net', 'react', 'full stack', 'frontend', 'mobile', 'node'].flatMap((t) => [1, 2].map((p) => `jobTitle=${enc(t)}&locations=Brazil${p > 1 ? `&page=${p}` : ''}`)),
+  terms('rocketship', ['full stack']).flatMap((t) => [1, 2].map((p) => `jobTitle=${enc(t)}&locations=Brazil${p > 1 ? `&page=${p}` : ''}`)),
   async (qs) => parseRocketship(await html(`https://www.remoterocketship.com/remote-jobs/?${qs}`)))
 
 // robots.txt do europa.eu pede 10 s entre requisições
@@ -216,16 +221,16 @@ const eures = () => each(['nl', 'de', 'ie', 'pt', 'es'].flatMap((c) => ['develop
     positionOfferingCodes: [], locationCodes: [country], euresFlagCodes: [], otherBenefitsCodes: [], requiredLanguages: [], minNumberPost: null, sessionId: 'estudos',
   })), 10_000)
 
-const catho = () => each(['flutter', 'c-sharp', 'dotnet', 'react', 'desenvolvedor-full-stack', 'node-js', 'desenvolvedor/sao-jose-dos-campos-sp'],
+const catho = () => each(terms('catho', ['desenvolvedor-full-stack', ...[cityPaths(profile().homeCity)?.catho ?? []].flat()]),
   async (path) => parseCatho(await html(`https://www.catho.com.br/vagas/${path}/`)))
 
-const solides = () => each(['flutter', '.net', 'react', 'node', 'full-stack'].flatMap((t) => [1, 2].map((p) => `${t}${p > 1 ? `?page=${p}` : ''}`)),
+const solides = () => each(terms('solides', ['full-stack']).flatMap((t) => [1, 2].map((p) => `${t}${p > 1 ? `?page=${p}` : ''}`)),
   async (path) => parseSolides(await html(`https://vagas.solides.com.br/vagas/${path}`)))
 
-const infojobs = () => each(['flutter', 'desenvolvedor-.net', 'react', 'desenvolvedor-full-stack', 'node', 'desenvolvedor-em-sao-jose-dos-campos,-sp'],
+const infojobs = () => each(terms('infojobs', ['desenvolvedor-full-stack', ...[cityPaths(profile().homeCity)?.infojobs ?? []].flat()]),
   async (slug) => parseInfoJobs(await html(`https://www.infojobs.com.br/vagas-de-emprego-${slug}.aspx?campo=griddate&orden=desc`)))
 
-const arc = () => each(['flutter', 'c-sharp', 'reactjs', 'nodejs', 'typescript'], async (c) => parseArc(await html(`https://arc.dev/remote-jobs/${c}`)))
+const arc = () => each(terms('arc'), async (c) => parseArc(await html(`https://arc.dev/remote-jobs/${c}`)))
 
 export const BIG_SOURCES: Record<string, () => Promise<RawJob[]>> = {
   'Remote Rocketship': rocketship,

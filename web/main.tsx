@@ -24,6 +24,7 @@ const JobPrep = lazy(() => import('./pages/JobPrep.tsx'))
 const StudyPlans = lazy(() => import('./pages/StudyPlans.tsx'))
 const StudyPlan = lazy(() => import('./pages/StudyPlan.tsx'))
 const Lesson = lazy(() => import('./pages/Lesson.tsx'))
+const Setup = lazy(() => import('./pages/Setup.tsx'))
 
 const NAV: [string | null, [string, string, string][]][] = [
   [null, [['/', '⌂', 'Hoje']]],
@@ -40,6 +41,7 @@ const NAV: [string | null, [string, string, string][]][] = [
   ['Carreira', [
     ['/vagas', '◈', 'Vagas'],
     ['/planos', '▤', 'Planos de estudo'],
+    ['/configurar', '⚙', 'Configuração'],
   ]],
 ]
 
@@ -108,6 +110,7 @@ function Shell() {
             <Route path="/simulado" element={<MockList />} />
             <Route path="/simulado/:id" element={<MockRun />} />
             <Route path="/rapido" element={<Quick />} />
+            <Route path="/configurar" element={<Setup />} />
           </Routes>
         </Suspense>
       </main>

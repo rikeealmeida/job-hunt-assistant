@@ -40,10 +40,5 @@
   "alertMin": 90,
   "alertEveryHours": 3,
   "management": -25,
-  "noStack": -10,
-  "ruralEligible": 60,
-  "ruralAlmost": 20,
-  "sponsorNL": 25,
-  "sponsorIE": 15,
-  "sponsorPT": 15
+  "noStack": -10
 }

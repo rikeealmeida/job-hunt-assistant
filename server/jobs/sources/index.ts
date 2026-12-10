@@ -1,16 +1,16 @@
 import type { RawJob } from '../types.ts'
-import { fetchJobBank } from '../rural.ts'
 
 import { htmlToText, decodeEntities, get, getJson, iso } from './util.ts'
 import { BIG_SOURCES } from './big.ts'
 import { weights } from '../../config.ts'
+import { stackTerms, siteTerms } from './queries.ts'
 export { htmlToText, decodeEntities }
 
 // ---------------- fontes ----------------
 
 async function remotive(): Promise<RawJob[]> {
   const out: RawJob[] = []
-  for (const q of ['flutter', '.net', 'c#', 'react', 'node', 'mobile']) {
+  for (const q of siteTerms('remotive', stackTerms(weights()))) {
     const d = await getJson(`https://remotive.com/api/remote-jobs?category=software-dev&search=${encodeURIComponent(q)}&limit=60`)
     for (const j of d.jobs ?? []) {
       out.push({
@@ -128,7 +128,6 @@ export const SOURCES: Record<string, () => Promise<RawJob[]>> = {
   Arbeitnow: arbeitnow,
   'We Work Remotely': weWorkRemotely,
   'HN Who is hiring': hackerNews,
-  'Job Bank (rural CA)': () => fetchJobBank(get),
   ...BIG_SOURCES,
 }
 

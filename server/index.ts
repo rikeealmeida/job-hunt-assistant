@@ -11,22 +11,21 @@ import { warmCsHost } from './runner/cs-host.ts'
 import { traceProblem } from './trace/index.ts'
 import * as attempts from './progress/attempts.ts'
 import { TARGET_MIN, planComment } from './progress/leva1.ts'
-import { claudeApi, hasDesignPng } from './api-claude.ts'
+import { claudeApi, hasDesignPng, call } from './api-claude.ts'
+import { setupRoutes } from './setup/routes.ts'
 import { speechApi, storiesApi, mocksApi } from './speech/routes.ts'
 import { applicationsApi, alertsApi, prepApi } from './jobs/routes.ts'
-import { ruralApi } from './jobs/rural-routes.ts'
 import { studyPlansApi } from './studyplans/routes.ts'
-import * as sponsors from './jobs/sponsors.ts'
 import * as funnel from './jobs/funnel.ts'
 import { weeklySummary } from './progress/weekly.ts'
-import { weights, profile } from './config.ts'
+import { weights, profile, CONFIG_DIR } from './config.ts'
 import * as challenges from './challenges.ts'
 import * as jobs from './jobs/service.ts'
 import { browseJobs, parseBrowseQuery } from './jobs/browse.ts'
 import { refreshLinkedIn, lastLinkedIn, linkedinRunning } from './jobs/linkedin.ts'
 import { refreshBrowser, lastBrowser, browserRunning, BROWSER_SITES, type SiteId } from './jobs/browser.ts'
 import { getDb, kvGet, kvSet } from './db.ts'
-import { APP_DIR } from './paths.ts'
+import { APP_DIR, DATA } from './paths.ts'
 import type { Lang, Problem } from '../shared/types.ts'
 import { PATTERN_IDS, PLAN_ASK, PLAN_COMPLEXITY, PLAN_INPUT } from '../shared/content.ts'
 
@@ -300,13 +299,14 @@ api.route('/mocks', mocksApi)
 api.route('/applications', applicationsApi)
 api.route('/alerts', alertsApi)
 api.route('/prep', prepApi)
-api.route('/rural', ruralApi)
 api.route('/study-plans', studyPlansApi)
-// patrocinadoras na Europa (listas oficiais NL/IE/PT)
-let sponsorsRunning: Promise<unknown> | null = null
-const refreshSponsors = () => (sponsorsRunning ??= sponsors.refreshSponsors().then(() => jobs.rescoreAll()).finally(() => { sponsorsRunning = null }))
-api.get('/sponsors', (c) => c.json({ ...sponsors.sponsorsSummary(), running: !!sponsorsRunning }))
-api.post('/sponsors/refresh', async (c) => { await refreshSponsors(); return c.json({ ok: true, ...sponsors.sponsorsSummary() }) })
+// configuração guiada a partir do currículo
+api.route('/setup', setupRoutes({
+  configDir: CONFIG_DIR,
+  dataDir: DATA,
+  onSaved: () => jobs.rescoreAll(),
+  suggest: (prompt, body, extra) => call('setupSuggest', prompt, body, extra),
+}))
 api.get('/weekly', (c) => c.json(weeklySummary(new Date().toLocaleDateString('sv-SE'))))
 app.route('/api', api)
 
@@ -323,10 +323,9 @@ const port = Number(process.env.PORT ?? 4317)
 serve({ fetch: app.fetch, hostname: '127.0.0.1', port }, () => {
   console.log(`[job-hunt-assistant] API em http://127.0.0.1:${port}${process.argv.includes('--serve-dist') ? ' (servindo o app)' : ''}`)
   funnel.migrateApplied()
-  jobs.rescoreAll() // aplica a lista atual das comunidades do programa rural
+  jobs.rescoreAll() // aplica a configuração atual (pesos e stack)
   if (!process.argv.includes('--no-refresh')) {
     jobs.refreshIfStale(12)
-    if (sponsors.sponsorsStale(30)) void refreshSponsors() // listas oficiais mudam ~1x por mês
     // Leva 3: com o app aberto, busca de novo a cada N horas e avisa vagas novas ≥ alertMin
     setInterval(() => void jobs.refreshOpenSources(), Number((weights() as any).alertEveryHours ?? 3) * 3600_000).unref()
   }

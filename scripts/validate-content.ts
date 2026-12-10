@@ -9,7 +9,6 @@ import { parseType } from '../server/runner/signature.ts'
 import { runProblem } from '../server/runner/index.ts'
 import { stopCsHost } from '../server/runner/cs-host.ts'
 import { parseFrontmatter } from '../server/content.ts'
-import { validateRural } from '../server/jobs/rural.ts'
 
 const filter = process.argv[2] ?? ''
 const errors: string[] = []
@@ -204,17 +203,6 @@ if (want('phrases')) {
     else for (const a of x.accept) if (/[\[\]()]/.test(a)) err(w, `accept não pode ter colchetes/parênteses (é falado): ${a}`)
   }
   console.log(`frases verificadas: ${list.length}`)
-}
-
-if (want('rural')) {
-  const p = join(CONTENT, 'rural-canada.json')
-  if (existsSync(p)) {
-    const d = JSON.parse(readFileSync(p, 'utf8'))
-    for (const e of validateRural(d)) err('rural-canada.json', e)
-    const n = d.communities?.length ?? 0
-    if (n !== 14) warn.push(`⚠ rural-canada.json: ${n} de 14 comunidades`)
-    console.log(`comunidades rurais verificadas: ${n}`)
-  }
 }
 
 if (want('problems')) {

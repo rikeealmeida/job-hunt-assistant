@@ -77,7 +77,7 @@ describe('scoreJob', () => {
 
   it('home city comes from the profile: another city behaves exactly the same', () => {
     const recife = { name: 'Recife', aliases: ['recife', 'rec'], minMonthlyBrl: 6000 }
-    const s = (p: Partial<RawJob>) => scoreJob(extractFeatures(job(p), recife), undefined, null, null, recife)
+    const s = (p: Partial<RawJob>) => scoreJob(extractFeatures(job(p), recife), undefined, recife)
     const ok = s({ location: 'Recife - PE', description: 'Híbrido. Salário R$ 7.000/mês. React, TypeScript. Vale refeição, plano de saúde.' })
     const same = score({ location: 'Campinas - SP', description: 'Híbrido. Salário R$ 7.000/mês. React, TypeScript. Vale refeição, plano de saúde.' })
     expect(ok.score).toBe(same.score)
@@ -103,7 +103,7 @@ describe('scoreJob', () => {
     const none = { name: '', aliases: [], minMonthlyBrl: 0 }
     const f = extractFeatures(job({ location: 'Campinas', description: 'Presencial. React.' }), none)
     expect(f.inHomeCity).toBe(false)
-    expect(scoreJob(f, undefined, null, null, none).reasons.some((r) => /fora de sua cidade/.test(r.label))).toBe(true)
+    expect(scoreJob(f, undefined, none).reasons.some((r) => /fora de sua cidade/.test(r.label))).toBe(true)
   })
 
   it('remote paid in BRL is heavily penalized', () => {
@@ -322,5 +322,22 @@ describe('auditoria da lista (09/12/2026)', () => {
     expect(score({ title: 'Werkstudent (m/w/d) – Softwaretest', description: 'Remote. TypeScript.' }).discard).toBe(true)
     expect(score({ title: 'Estágio em Desenvolvimento', description: 'Remoto. React.' }).discard).toBe(true)
     expect(score({ title: 'Desenvolvedor Júnior', description: 'Remoto. React.' }).discard).toBe(false)
+  })
+})
+
+describe('stack de quem configurou outra área (configuração guiada)', () => {
+  it('tecnologia reconhecida mas com peso 0 não conta como "stack bate"', () => {
+    const w = { ...weights(), stackWeights: { Python: 12, Flutter: 0 } as any, extraStack: { Python: '\\bpython\\b' } as any }
+    setConfigOverride({ weights: w })
+    try {
+      const desc = 'We build mobile apps with Flutter and Dart. '.repeat(10)
+      const r = scoreJob(extractFeatures(job({ title: 'Flutter Developer', description: desc })), w)
+      expect(r.reasons.find((x) => /stack não bate/.test(x.label))).toBeDefined()
+      const ok = scoreJob(extractFeatures(job({ title: 'Backend Developer', description: `Python and Flutter. ${desc}` })), w)
+      expect(ok.reasons.find((x) => /Python ✔/.test(x.label))?.delta).toBe(12)
+      expect(ok.reasons.find((x) => /Flutter ✔/.test(x.label))).toBeUndefined()
+    } finally {
+      resetConfig()
+    }
   })
 })

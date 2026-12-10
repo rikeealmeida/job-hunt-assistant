@@ -115,8 +115,6 @@ const ADDED_COLUMNS: [string, string, string][] = [
   ['problem_state', 'steps_opened', 'INTEGER NOT NULL DEFAULT 0'],
   ['jobs', 'tags', 'TEXT'],
   ['jobs', 'salary_text', 'TEXT'],
-  ['jobs', 'rural', 'TEXT'],
-  ['jobs', 'sponsor', 'TEXT'],
 ]
 
 function migrate(d: DatabaseSync) {

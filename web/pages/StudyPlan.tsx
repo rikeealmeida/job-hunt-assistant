@@ -40,7 +40,7 @@ export default function StudyPlan() {
         <Bar value={pct} />
         <span className="muted" style={{ fontSize: 12.5, whiteSpace: 'nowrap' }}>{p.done} de {p.total} tarefas · {pct}% · v{p.version} · {p.model}</span>
       </div>
-      {p.titleOnly && <div className="rural-warn">Plano feito <b>só pelo título</b> da vaga (veio sem descrição). Se conseguir o texto da vaga, gere de novo colando a descrição.</div>}
+      {p.titleOnly && <div className="warn-box">Plano feito <b>só pelo título</b> da vaga (veio sem descrição). Se conseguir o texto da vaga, gere de novo colando a descrição.</div>}
 
       <div className="box">
         <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
@@ -52,7 +52,7 @@ export default function StudyPlan() {
         </div>
         {!p.interviewDate && <div className="muted" style={{ fontSize: 12.5, marginTop: 6 }}>Opcional. Sem data, siga as etapas no seu ritmo. Com data, o Claude pode reorganizar o que falta para caber até lá.</div>}
         {p.reorg && (
-          <div className="rural-diff">
+          <div className="diff-box">
             <div><b>Proposta:</b> {p.reorg.note}</div>
             <ol style={{ margin: '6px 0', paddingLeft: 20 }}>{p.reorg.orderTitles.slice(0, 12).map((t: string, i: number) => <li key={i}>{t}</li>)}</ol>
             {p.reorg.orderTitles.length > 12 && <div className="muted">… e mais {p.reorg.orderTitles.length - 12}</div>}

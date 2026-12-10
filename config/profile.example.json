@@ -6,8 +6,9 @@
   "learningNotes": "Tem pouca prática de entrevista em inglês; o maior desafio é montar as frases rápido ao falar, não vocabulário.",
   "jobFocus": "foco em React e TypeScript (frontend ou full stack com Node); também Flutter/mobile; nível pleno, júnior ou sem nível",
   "homeCity": {
-    "_comment": "City where on-site/hybrid jobs are acceptable. aliases are matched as whole words, case and accent insensitive. Set name to \"\" to disable.",
+    "_comment": "City where on-site/hybrid jobs are acceptable. aliases are matched as whole words, case and accent insensitive. state (UF) lets Catho and InfoJobs search jobs in the city. Set name to \"\" to disable.",
     "name": "Campinas",
+    "state": "SP",
     "aliases": ["campinas"],
     "minMonthlyBrl": 5000
   },

@@ -3,30 +3,22 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { api, gained } from '../api.ts'
 import { ClaudeAction, InfoTip, Loading, Menu, ScoreRing, timeAgo } from '../components/ui.tsx'
 import { Funnel } from './Funnel.tsx'
-import { Rural } from './Rural.tsx'
 import { PlanButton, plansByJob } from '../components/PlanButton.tsx'
 import { JobFilters, isFiltered, useJobBrowse } from '../components/JobFilters.tsx'
 
 export default function Jobs() {
   const [params, setParams] = useSearchParams()
   const aba = params.get('aba')
-  const status = (aba === 'funil' ? 'applied' : aba === 'descartadas' ? 'discarded' : aba === 'rural' ? 'rural' : 'new') as 'new' | 'applied' | 'discarded' | 'rural'
-  const setStatus = (s: string) => setParams(s === 'applied' ? { aba: 'funil' } : s === 'discarded' ? { aba: 'descartadas' } : s === 'rural' ? { aba: 'rural' } : {})
+  const status = (aba === 'funil' ? 'applied' : aba === 'descartadas' ? 'discarded' : 'new') as 'new' | 'applied' | 'discarded'
+  const setStatus = (s: string) => setParams(s === 'applied' ? { aba: 'funil' } : s === 'discarded' ? { aba: 'descartadas' } : {})
   const [d, setD] = useState<any>()
   const [refreshing, setRefreshing] = useState(false)
   const [plans, setPlans] = useState<Record<string, number>>({})
   useEffect(() => { plansByJob().then(setPlans) }, [status])
-  const [sp, setSp] = useState<any>()
-  const [spBusy, setSpBusy] = useState(false)
-  useEffect(() => { api('/sponsors').then(setSp) }, [])
-  async function refreshSp() {
-    setSpBusy(true)
-    try { setSp(await api('/sponsors/refresh', { body: {} })); gained(0, 'Listas de patrocinadoras atualizadas'); load() } finally { setSpBusy(false) }
-  }
 
   const [tick, setTick] = useState(0)
   const br = useJobBrowse(tick)
-  const load = () => { setTick((t) => t + 1); return api(`/jobs?status=${status === 'rural' ? 'new' : status}`).then(setD) }
+  const load = () => { setTick((t) => t + 1); return api(`/jobs?status=${status}`).then(setD) }
   useEffect(() => { load() }, [status])
   useEffect(() => {
     if (!d?.refreshing) return
@@ -45,7 +37,6 @@ export default function Jobs() {
   }
   async function setJob(key: string, s: string) {
     await api(`/jobs/${encodeURIComponent(key)}/status`, { body: { status: s } })
-    if (status === 'rural') { gained(0, s === 'applied' ? 'Marcada como aplicada ✔' : 'Descartada'); return }
     if (status === 'new') br.remove(key)
     else setD({ ...d, jobs: d.jobs.filter((j: any) => j.key !== key) })
     gained(0, s === 'applied' ? 'Marcada como aplicada ✔' : s === 'discarded' ? 'Descartada' : 'Restaurada')
@@ -72,11 +63,6 @@ export default function Jobs() {
               <p><b>Lidas pelo Claude no Chrome:</b>{browsers.map(([k, name, x]: any) => (
                 <span key={k}>{' · '}{name}: {!x ? 'nunca' : <>{timeAgo(x.at)} {x.ok ? `(${x.count ?? 0})` : x.count ? <span className="amber" title={x.error ?? ''}>(parcial: {x.count})</span> : <span className="red" title={x.error ?? ''}>(falhou)</span>}</>}</span>
               ))}</p>
-              {sp && <p><b>Patrocinadoras na Europa</b> (listas oficiais):{(['NL', 'IE', 'PT'] as const).map((c) => {
-                const x = sp.countries?.[c]
-                const name = { NL: 'Holanda (IND)', IE: 'Irlanda (permits)', PT: 'Portugal (Tech Visa)' }[c]
-                return <span key={c}>{' · '}{x?.url ? <a href={x.url} target="_blank" rel="noreferrer">{name}</a> : name}: {x ? `${x.count.toLocaleString('pt-BR')}${x.error ? ' ⚠' : ''}` : '—'}</span>
-              })} · {sp.updatedAt ? `conferidas em ${sp.updatedAt}` : 'nunca baixadas'}</p>}
               <p>O LinkedIn e os outros sites são lidos pelo Claude no seu Google Chrome já logado (extensão Claude in Chrome; o Arc não funciona), em ritmo humano e <b>só leitura</b>. A candidatura é sempre feita por você, pelo link.</p>
             </InfoTip>
           </div>
@@ -90,17 +76,15 @@ export default function Jobs() {
             {([['indeed', 'Indeed'], ['google', 'Google Vagas'], ['glassdoor', 'Glassdoor']] as const).map(([k, name]) => (
               <ClaudeAction key={k} variant="menuItem" icon="◈" label={name} path={`/jobs/browser/${k}`} defaultModel="sonnet" body={() => ({})} onDone={readDone} />
             ))}
-            <div className="menu-sep" />
-            <button className="menu-item" disabled={spBusy || sp?.running} onClick={refreshSp}>⟳ {spBusy || sp?.running ? 'baixando listas…' : 'Atualizar listas de patrocinadoras'}</button>
           </>}
         </Menu>
       </div>
       <div className="tabs">
-        {([['new', 'Melhores'], ['rural', 'Programa rural (Canadá)'], ['applied', 'Funil de candidaturas'], ['discarded', 'Descartadas']] as const).map(([k, l]) => (
+        {([['new', 'Melhores'], ['applied', 'Funil de candidaturas'], ['discarded', 'Descartadas']] as const).map(([k, l]) => (
           <button key={k} className={status === k ? 'on' : ''} onClick={() => setStatus(k)}>{l}{counts[k] !== undefined && <span className="n">{counts[k]}</span>}</button>
         ))}
       </div>
-      {status === 'applied' ? <Funnel /> : status === 'rural' ? <Rural onJob={setJob} /> : <>
+      {status === 'applied' ? <Funnel /> : <>
       {status === 'new' && <JobFilters f={br.f} setF={br.setF} facets={br.data?.facets} />}
       {status === 'new' && br.data && (
         <div className="count">
@@ -123,11 +107,7 @@ export default function Jobs() {
           <div className={`job ${topMode && i < 5 ? 'top' : ''}`}>
             <ScoreRing value={j.score} />
             <div className="body">
-              <h3>
-                {j.title}
-                {j.rural && <span className={`tag-badge ${j.rural.status === 'eligible' ? 'ok' : 'warn'}`}>{j.rural.status === 'eligible' ? '✔ Programa rural' : '~ Quase rural'}</span>}
-                {j.sponsor && <span className="tag-badge" title={`${j.sponsor.name} — lista oficial`}>{{ NL: '🇳🇱 Patrocina visto', IE: '🇮🇪 Patrocinou visto', PT: '🇵🇹 Tech Visa' }[j.sponsor.country as 'NL' | 'IE' | 'PT']}</span>}
-              </h3>
+              <h3>{j.title}</h3>
               <div className="meta">{j.company} · {j.location?.slice(0, 90) || '—'} · {j.source} · {timeAgo(j.posted_at)}</div>
               <div className="chips">{j.reasons.map((r: any, k: number) => <span key={k} className={`chip ${r.delta > 0 ? 'pos' : r.delta < 0 ? 'neg' : 'zero'}`}>{r.label}{r.delta ? ` ${r.delta > 0 ? '+' : ''}${r.delta}` : ''}</span>)}</div>
               {j.description && <details><summary>descrição</summary>{j.description}</details>}

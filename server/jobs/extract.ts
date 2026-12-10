@@ -79,6 +79,9 @@ const BUILTIN_STACK: [string, RegExp][] = [
   ['Angular', /\bangular(js)?\b/],
 ]
 
+/** Nomes que o detector embutido já reconhece (não precisam de regex em `extraStack`). */
+export const BUILTIN_STACK_NAMES = BUILTIN_STACK.map(([n]) => n)
+
 /** Detector embutido + `extraStack` de config/jobs.json (nome → regex). */
 let stackCache: { src: unknown; list: [string, RegExp][] } | undefined
 function stackDetectors(): [string, RegExp][] {

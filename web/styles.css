@@ -350,17 +350,10 @@ table.t tr:hover td { background: #ffffff04; }
 .weekly b { color: var(--bright); font-family: var(--mono); }
 .focus { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: #1f6feb18; border: 1px solid #1f6feb44; font-size: 13px; color: var(--bright); }
 
-/* programa rural (Canadá) */
-.rural-badge { font: 600 11px Inter; padding: 2px 7px; border-radius: 999px; margin-right: 4px; vertical-align: 2px; }
-.rural-badge.eligible { background: rgba(63,185,80,.18); color: #3fb950; border: 1px solid rgba(63,185,80,.5); }
-.rural-badge.almost { background: rgba(210,153,34,.15); color: #d29922; border: 1px solid rgba(210,153,34,.45); }
-.rural-missing { margin: 6px 0 0; padding-left: 18px; font-size: 12.5px; color: #d29922; }
-.rural-warn { border: 1px solid rgba(210,153,34,.5); background: rgba(210,153,34,.1); border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; font-size: 13px; }
-.rural-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
-.rural-card { padding: 12px 14px; }
-.rural-diff { margin-top: 8px; border-top: 1px dashed var(--border); padding-top: 8px; font-size: 12.5px; }
+/* avisos e diferenças (planos) */
+.warn-box { border: 1px solid rgba(210,153,34,.5); background: rgba(210,153,34,.1); border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; font-size: 13px; }
+.diff-box { margin-top: 8px; border-top: 1px dashed var(--border); padding-top: 8px; font-size: 12.5px; }
 .pos-text { color: #3fb950; } .neg-text { color: #d29922; }
-.rural-badge.sponsor { background: rgba(88,166,255,.15); color: #58a6ff; border: 1px solid rgba(88,166,255,.45); }
 /* planos de estudo */
 .plan-card { margin-bottom: 10px; }
 .plan-bar { height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; margin: 10px 0 6px; }
@@ -493,7 +486,6 @@ select { padding: 5px 8px; border-radius: 7px; color: var(--text); }
 .ck { border-color: #3a3d48; }
 .task.done .ck { background: var(--accent); border-color: var(--accent); }
 .ach span { background: var(--raised); border-color: var(--border2); color: var(--soft); }
-.rural-badge.sponsor { background: var(--accent-soft); color: var(--purple); border-color: var(--accent-line); }
 
 /* menus e popovers */
 .menu-wrap { position: relative; display: inline-flex; }
@@ -611,3 +603,49 @@ h2.t { font-size: 10.5px; text-transform: uppercase; letter-spacing: .07em; colo
 .task .xp { white-space: nowrap; }
 .plan-head > div:nth-child(2) { flex: 1 1 320px; }
 .plan-head .acts { flex: none; }
+
+/* ---------- Configuração guiada ---------- */
+input[type=number] { background: var(--raised); border: 1px solid var(--border2); color: #fff; border-radius: 8px; padding: 7px 10px; font: 13.5px Inter, sans-serif; width: 100%; }
+.setup .box + .box, .setup .box + details.box, .setup details.box + .setup-save { margin-top: 14px; }
+.setup-sec h2.t { display: flex; align-items: center; gap: 6px; }
+.setup-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 14px; }
+.setup-field { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; color: var(--muted); }
+.setup-field.wide { grid-column: 1 / -1; }
+.setup-field + .setup-field { margin-top: 0; }
+.setup-start .setup-field + .setup-field { margin-top: 12px; }
+.setup-start { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; align-items: start; }
+.setup-start .box + .box { margin-top: 0; }
+.drop { display: flex; align-items: center; gap: 12px; border: 1px dashed var(--border2); border-radius: 10px; padding: 18px; cursor: pointer; color: var(--muted); background: var(--raised); transition: border-color .15s; }
+.drop:hover { border-color: var(--accent); }
+.drop input { display: none; }
+.drop .ico { font-size: 22px; color: var(--accent); }
+.drop b { color: var(--bright); }
+.or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; margin: 14px 0 10px; }
+.or::before, .or::after { content: ''; flex: 1; border-top: 1px solid var(--border); }
+.setup-go { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 16px 0 6px; }
+.small { font-size: 12px; }
+.stack-ed { display: flex; flex-direction: column; gap: 6px; max-width: 560px; }
+.stack-r { display: grid; grid-template-columns: 180px 1fr 28px 32px; gap: 10px; align-items: center; }
+.stack-r input[type=range] { accent-color: var(--accent); width: 100%; }
+.stack-r b { text-align: right; color: var(--bright); font-variant-numeric: tabular-nums; }
+.stack-ed > .btn, .rows-ed > .btn { align-self: flex-start; margin-top: 4px; }
+.sen-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.search-blk + .search-blk { margin-top: 16px; }
+.rows-ed { display: flex; flex-direction: column; gap: 6px; }
+.rows-hd, .rows-r { display: flex; gap: 8px; align-items: center; }
+.rows-hd span, .rows-r > span { flex: 1; min-width: 0; }
+.rows-hd { font-size: 11.5px; color: var(--muted); }
+.rows-hd .x, .rows-r .x { flex: none; width: 32px; }
+.rows-r input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; }
+.mono-ta { font-family: var(--mono) !important; font-size: 12.5px !important; }
+.setup-save { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 14px 0 30px; }
+.setup-notes { border-color: var(--accent-line); background: var(--accent-soft); color: var(--bright); }
+.setup-notes .claude-mark { color: var(--accent-2); margin-right: 4px; }
+.setup-done { border-color: #6fd19f55; margin-bottom: 14px; }
+.setup-banner { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; border-color: var(--accent-line); color: var(--text); }
+.setup-banner:hover { text-decoration: none; border-color: var(--accent); }
+.setup-banner .ico { font-size: 22px; color: var(--accent-2); }
+.setup-banner > div { flex: 1; }
+@media (max-width: 900px) { .setup-start, .setup-grid, .sen-grid { grid-template-columns: 1fr; } .stack-r { grid-template-columns: 1fr 1fr 28px 32px; } }
+.stack-r input[type=range] { -webkit-appearance: none; appearance: none; height: 4px; border-radius: 4px; background: var(--border2); }
+.stack-r input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bright); cursor: pointer; }

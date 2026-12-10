@@ -18,15 +18,13 @@ resume.md
 resume.*
 curriculo.*
 *.pdf
-
 # your personal config (the committed templates are config/*.example.json)
 /config/profile.json
 /config/jobs.json
-
+/config/backup/
 # secrets / local env
 .env
 .env.*
-
 # tooling
 .DS_Store
 .superpowers/

@@ -54,7 +54,7 @@ export default function JobPrep() {
           <div className="tabs">
             {([['plano', 'Plano de estudo'], ['curriculo', 'Currículo ajustado'], ['carta', 'Carta']] as const).map(([x, l]) => <button key={x} className={tab === x ? 'on' : ''} onClick={() => setTab(x)}>{l}</button>)}
           </div>
-          {tab === 'plano' && <div className="box"><div className="rural-warn" style={{ marginBottom: 12 }}>📚 O plano completo, com tarefas no app e progresso, fica em <b>Planos de estudo</b>: <PlanLink jobKey={key} /></div><Markdown text={prep.plan} />{prep.notes && <><h3>O que o Claude mudou e o que falta</h3><Markdown text={prep.notes} /></>}</div>}
+          {tab === 'plano' && <div className="box"><div className="warn-box" style={{ marginBottom: 12 }}>📚 O plano completo, com tarefas no app e progresso, fica em <b>Planos de estudo</b>: <PlanLink jobKey={key} /></div><Markdown text={prep.plan} />{prep.notes && <><h3>O que o Claude mudou e o que falta</h3><Markdown text={prep.notes} /></>}</div>}
           {tab === 'curriculo' && (
             <div className="grid2" style={{ gridTemplateColumns: '1fr 1fr' }}>
               <textarea className="mono" style={{ minHeight: 640, fontSize: 12 }} value={resume} onChange={(e) => { setResume(e.target.value); save(e.target.value, letter) }} />

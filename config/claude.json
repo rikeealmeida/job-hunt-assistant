@@ -16,10 +16,10 @@
     "mockInterviewer": "opus",
     "mockReport": "opus",
     "jobPrep": "sonnet",
-    "ruralUpdate": "sonnet",
     "studyPlan": "opus",
     "studyLesson": "sonnet",
-    "studyReorg": "opus"
+    "studyReorg": "opus",
+    "setupSuggest": "sonnet"
   },
   "timeoutSeconds": {
     "default": 180,
@@ -28,9 +28,9 @@
     "challengeReview": 400,
     "jobPrep": 300,
     "mockReport": 300,
-    "ruralUpdate": 900,
     "studyPlan": 600,
     "studyLesson": 400,
-    "studyReorg": 300
+    "studyReorg": 300,
+    "setupSuggest": 300
   }
 }

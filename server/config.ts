@@ -9,7 +9,13 @@ import profileExample from '../config/profile.example.json' with { type: 'json' 
 
 export type Weights = typeof jobsExample
 
-export interface HomeCity { name: string; aliases: string[]; minMonthlyBrl: number }
+export interface HomeCity {
+  name: string
+  /** UF (ex.: "SP"): Catho e InfoJobs buscam por cidade + UF. Vazio: sem busca por cidade nesses sites. */
+  state?: string
+  aliases: string[]
+  minMonthlyBrl: number
+}
 export interface LinkedInSearch { query: string; place: string; days: number; remote?: boolean }
 export interface IndeedSearch { label: string; country: string; q: string; l: string; days: number }
 export interface GoogleSearch { label: string; q: string }

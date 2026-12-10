@@ -28,6 +28,7 @@ export default function Today() {
   const pats = useFetch<any[]>('/patterns')
   const jobs = useFetch<any>('/jobs?status=new')
   const prof = useFetch<{ name: string }>('/profile')
+  const setup = useFetch<{ configured: boolean }>('/setup/status')
   useEffect(() => on('progress', () => { s.reload(); t.reload() }), [])
   if (!s.data || !t.data || !pats.data) return <Loading error={s.error ?? t.error} />
   const S = s.data
@@ -48,6 +49,13 @@ export default function Today() {
         <span className="pill b">+{S.xpToday} XP hoje</span>
         <Link className="btn" to="/rapido" title="5 enunciados, 2 de Big O, 1 revisão e 3 frases faladas">⚡ Só tenho 10 min</Link>
       </div>
+      {setup.data && !setup.data.configured && (
+        <Link to="/configurar" className="box setup-banner">
+          <span className="ico">⚙</span>
+          <div><b>Configure o app com o seu currículo</b><div className="muted">O Claude sugere seu perfil, sua stack, os pesos das vagas e as buscas. Você revisa antes de salvar.</div></div>
+          <span className="btn primary">Começar →</span>
+        </Link>
+      )}
       <div className="today-grid">
         <div className="box">
           <h2 className="t">Sessão de hoje</h2>
